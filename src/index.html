@@ -668,7 +668,6 @@
     <header ondblclick="handleWindowMaximize()" class="h-10 bg-[#FAF7F5] border-b border-[#000A3A] flex items-center justify-between px-3 titlebar-drag-region flex-shrink-0 select-none">
       <!-- Left: App Icon & Brand -->
       <div class="flex items-center gap-2">
-        <img src="../assets/logo.svg" alt="IdeaDrop Logo" class="w-6 h-6 object-contain shrink-0" />
         <span class="font-display font-bold text-xs text-[#000A3A] tracking-wider uppercase">IdeaDrop</span>
       </div>
 
@@ -698,8 +697,7 @@
 
         <!-- App Brand Header -->
         <div class="sidebar-header flex items-center justify-between pt-1 w-full">
-          <div class="flex items-center gap-2.5">
-            <img src="../assets/logo.svg" alt="IdeaDrop Logo" class="w-8 h-8 object-contain shrink-0" />
+          <div class="flex items-center gap-2">
             <span id="sidebarBrandTitle" class="font-display font-bold text-xl tracking-tight text-[#000A3A]">IdeaDrop</span>
           </div>
           <button id="btnToggleSidebar" onclick="toggleSidebarCompact()" title="Toggle Sidebar" class="w-8 h-8 rounded-xl neo-border-card hover:bg-black/5 flex items-center justify-center text-xs transition neo-btn">
@@ -1152,7 +1150,9 @@
       <!-- Modal Header -->
       <div class="flex items-center justify-between px-6 py-3.5 border-b border-[#000A3A] bg-white shrink-0">
         <div class="flex items-center gap-3">
-          <img src="../assets/logo.svg" alt="IdeaDrop Logo" class="w-9 h-9 object-contain shrink-0" />
+          <div class="w-8 h-8 rounded-xl bg-[#C9C9FD] neo-border-pill flex items-center justify-center p-0.5 shadow-[1.5px_1.5px_0px_#000A3A]">
+            <img src="../assets/mascot/standing.png" alt="Wisp" class="w-full h-full object-contain" />
+          </div>
           <div>
             <h3 class="font-display font-bold text-base text-[#000A3A] leading-tight">IdeaDrop Settings</h3>
             <p class="text-[11px] text-[#6B696F]">Keyboard Shortcuts, Interface & Storage</p>

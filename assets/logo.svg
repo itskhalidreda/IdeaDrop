@@ -1,4 +1,4 @@
-<svg width="318" height="320" viewBox="0 0 318 320" fill="none" xmlns="http://www.w3.org/2000/svg">
+<svg viewBox="-8 -8 336 338" fill="none" xmlns="http://www.w3.org/2000/svg">
 <g filter="url(#filter0_d_66_113)">
 <rect x="6" y="6" width="295.945" height="295.945" rx="59" fill="#C9C9FD"/>
 <rect x="6" y="6" width="295.945" height="295.945" rx="59" stroke="#000A3A" stroke-width="12"/>
@@ -10,7 +10,7 @@
 <path d="M77.3473 180.083C85.9687 179.039 93.8022 185.187 94.8365 193.81C95.8708 202.433 89.7134 210.259 81.0895 211.283C72.48 212.305 64.6696 206.16 63.6371 197.552C62.6045 188.944 68.7402 181.126 77.3473 180.083Z" fill="#C9C9FD"/>
 <path d="M227.689 180.005C236.254 179.396 243.708 185.808 244.385 194.368C245.062 202.927 238.709 210.432 230.155 211.177C221.504 211.93 213.897 205.49 213.212 196.834C212.527 188.177 219.028 180.621 227.689 180.005Z" fill="#C9C9FD"/>
 <defs>
-<filter id="filter0_d_66_113" x="0" y="0" width="317.945" height="319.945" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<filter id="filter0_d_66_113" x="-10" y="-10" width="350" height="350" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
 <feFlood flood-opacity="0" result="BackgroundImageFix"/>
 <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
 <feOffset dx="10" dy="12"/>
