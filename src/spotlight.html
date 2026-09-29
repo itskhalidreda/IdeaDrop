@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>IdeaDrop Spotlight Capture</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    @font-face {
+      font-family: 'Graphik Arabic';
+      src: url('../assets/fonts/GRAPHIK%20ARABIC.OTF') format('opentype');
+      font-weight: 400;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: 'Graphik Arabic';
+      src: url('../assets/fonts/GRAPHIK%20ARABIC%20BOLD.OTF') format('opentype');
+      font-weight: 700;
+      font-style: normal;
+    }
+    *, body, input {
+      font-family: 'Graphik Arabic', 'Graphic arabic', 'Graphik', system-ui, sans-serif;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: transparent;
+      overflow: visible;
+      user-select: none;
+      width: 100%;
+      height: 100%;
+    }
+    .font-display {
+      font-family: 'Graphik Arabic', 'Graphic arabic', 'Graphik', system-ui, sans-serif;
+      font-weight: 600;
+    }
+    .neo-border-spotlight {
+      border: 2px solid #000A3A;
+    }
+    .neo-shadow-spotlight {
+      box-shadow: 0px 4px 0px #000A3A;
+    }
+    @keyframes jumpMascot {
+      0% { transform: translateY(0) scale(1); }
+      30% { transform: translateY(-7px) scale(1.05) rotate(-2deg); }
+      60% { transform: translateY(-3px) scale(1.02) rotate(1.5deg); }
+      85% { transform: translateY(-1px) scale(0.99); }
+      100% { transform: translateY(0) scale(1); }
+    }
+    .animate-jump {
+      animation: jumpMascot 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 4px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #C9C9FD;
+      border-radius: 4px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #000A3A;
+    }
+    #spotlightContentWrapper {
+      opacity: 0;
+      transform: translateY(-8px) scale(0.98);
+      transition: opacity 0.16s cubic-bezier(0.16, 1, 0.3, 1), transform 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: transform, opacity;
+    }
+    #spotlightContentWrapper.spotlight-visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    #spotlightContentWrapper.spotlight-fadeout {
+      opacity: 0 !important;
+      transform: translateY(-6px) scale(0.98) !important;
+      transition: opacity 0.13s ease-in, transform 0.13s ease-in !important;
+    }
+  </style>
+</head>
+<body class="w-full h-full p-5 flex flex-col justify-center items-center">
+
+  <div id="spotlightContentWrapper" class="relative w-full">
+    <!-- PEEKING / SUCCESS MASCOT ON TOP RIGHT OF THE BAR (Paws/shadow resting exactly on top edge) -->
+    <div id="spotlightMascotContainer" class="absolute right-8 z-20 pointer-events-none transition-transform duration-200 flex flex-col justify-end items-center" style="bottom: calc(100% - 7px);">
+      <img id="spotlightMascotImg" src="../assets/mascot/peeking.svg" alt="Wisp mascot" class="w-[79px] h-[62px] object-contain block drop-shadow-none" />
+    </div>
+
+    <!-- SPOTLIGHT CARD -->
+    <div id="spotlightCard" class="bg-white neo-border-spotlight neo-shadow-spotlight rounded-2xl px-6 py-4 flex flex-col justify-between">
+      <div class="flex items-start gap-3 w-full">
+        <textarea id="spotlightInput" 
+                  rows="1" 
+                  placeholder="Type a thought or paste a link..." 
+                  class="w-full text-base md:text-lg font-medium text-[#000A3A] placeholder-[#6B696F]/50 bg-transparent focus:outline-none resize-none leading-relaxed custom-scrollbar block min-h-[32px] max-h-[110px]" 
+                  autofocus></textarea>
+      </div>
+
+      <div class="mt-2.5 pt-2.5 border-t border-[#000A3A]/15 flex items-center justify-between text-[11px] text-[#6B696F] font-mono">
+        <div class="flex items-center gap-2">
+          <span><strong class="text-[#000A3A]">[Enter]</strong> save</span>
+          <span>•</span>
+          <span><strong class="text-[#000A3A]">[Esc]</strong> dismiss</span>
+        </div>
+        <div class="flex items-center gap-1.5 text-[#000A3A] font-bold">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span>IdeaDrop Spotlight</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const isElectron = typeof window.electronAPI !== 'undefined';
+    const input = document.getElementById('spotlightInput');
+    const mascotImg = document.getElementById('spotlightMascotImg');
+    const mascotContainer = document.getElementById('spotlightMascotContainer');
+    const wrapper = document.getElementById('spotlightContentWrapper');
+
+    const minInputHeight = 32;
+    const maxInputHeight = 110; // ~4 lines limit before scrolling
+    let isDismissing = false;
+
+    function autoResizeInput() {
+      input.style.height = 'auto';
+      const scrollH = input.scrollHeight;
+      const targetH = Math.max(minInputHeight, Math.min(scrollH, maxInputHeight));
+      input.style.height = targetH + 'px';
+      
+      if (scrollH > maxInputHeight) {
+        input.style.overflowY = 'auto';
+      } else {
+        input.style.overflowY = 'hidden';
+      }
+    }
+
+    function resetInputBox() {
+      input.value = '';
+      input.style.height = minInputHeight + 'px';
+      input.style.overflowY = 'hidden';
+      if (mascotImg) {
+        mascotImg.src = "../assets/mascot/peeking.svg";
+        mascotImg.className = "w-[79px] h-[62px] object-contain block drop-shadow-none";
+      }
+    }
+
+    function showSpotlightContent() {
+      isDismissing = false;
+      resetInputBox();
+      input.placeholder = "Type a thought or paste a link...";
+      input.classList.remove('text-[#FE8A5F]');
+      if (mascotContainer) mascotContainer.classList.remove('animate-jump');
+
+      if (wrapper) {
+        wrapper.classList.remove('spotlight-fadeout');
+        requestAnimationFrame(() => {
+          wrapper.classList.add('spotlight-visible');
+        });
+      }
+
+      input.focus();
+      setTimeout(() => input.focus(), 25);
+    }
+
+    function dismissWithFade() {
+      if (isDismissing) return;
+      isDismissing = true;
+
+      if (wrapper) {
+        wrapper.classList.remove('spotlight-visible');
+        wrapper.classList.add('spotlight-fadeout');
+      }
+
+      setTimeout(() => {
+        resetInputBox();
+        if (isElectron) {
+          window.electronAPI.hideSpotlight();
+        }
+        isDismissing = false;
+      }, 130);
+    }
+
+    input.addEventListener('input', autoResizeInput);
+
+    // On load, auto focus & initial sizing
+    window.addEventListener('DOMContentLoaded', () => {
+      resetInputBox();
+      if (!isElectron) {
+        showSpotlightContent();
+      }
+    });
+
+    if (isElectron) {
+      window.electronAPI.onSpotlightFocused(() => {
+        showSpotlightContent();
+      });
+
+      if (window.electronAPI.onSpotlightFadeOut) {
+        window.electronAPI.onSpotlightFadeOut(() => {
+          dismissWithFade();
+        });
+      }
+    }
+
+    function playDropSound() {
+      try {
+        const saved = JSON.parse(localStorage.getItem('ideadrop_settings') || '{}');
+        if (saved.soundEffectsEnabled === false) return;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+
+        // Main resonant body (C5 523Hz)
+        const osc1 = ctx.createOscillator();
+        const gain1 = ctx.createGain();
+        osc1.type = 'sine';
+        osc1.frequency.setValueAtTime(523.25, now);
+        osc1.frequency.exponentialRampToValueAtTime(392, now + 0.055);
+        gain1.gain.setValueAtTime(0.14, now);
+        gain1.gain.exponentialRampToValueAtTime(0.0001, now + 0.065);
+        osc1.connect(gain1);
+        gain1.connect(ctx.destination);
+        osc1.start(now);
+        osc1.stop(now + 0.07);
+
+        // Acoustic snap attack
+        const osc2 = ctx.createOscillator();
+        const gain2 = ctx.createGain();
+        osc2.type = 'triangle';
+        osc2.frequency.setValueAtTime(880, now);
+        osc2.frequency.exponentialRampToValueAtTime(240, now + 0.018);
+        gain2.gain.setValueAtTime(0.08, now);
+        gain2.gain.exponentialRampToValueAtTime(0.0001, now + 0.02);
+        osc2.connect(gain2);
+        gain2.connect(ctx.destination);
+        osc2.start(now);
+        osc2.stop(now + 0.025);
+
+        // Grounding thump
+        const osc3 = ctx.createOscillator();
+        const gain3 = ctx.createGain();
+        osc3.type = 'sine';
+        osc3.frequency.setValueAtTime(260, now);
+        osc3.frequency.exponentialRampToValueAtTime(130, now + 0.04);
+        gain3.gain.setValueAtTime(0.07, now);
+        gain3.gain.exponentialRampToValueAtTime(0.0001, now + 0.045);
+        osc3.connect(gain3);
+        gain3.connect(ctx.destination);
+        osc3.start(now);
+        osc3.stop(now + 0.05);
+      } catch (e) {}
+    }
+
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        if (e.shiftKey) {
+          // Allow Shift+Enter for new line; autoResizeInput handles growth
+          return;
+        }
+
+        e.preventDefault();
+        const val = input.value.trim();
+        if (!val) return;
+
+        playDropSound();
+
+        // Mascot celebrate bounce in success state with scaled and grounded saved.svg!
+        if (mascotImg) {
+          mascotImg.src = "../assets/mascot/saved.svg";
+          mascotImg.className = "w-[64px] h-[86px] object-contain block drop-shadow-none translate-y-[8px]";
+        }
+        if (mascotContainer) {
+          mascotContainer.classList.remove('animate-jump');
+          void mascotContainer.offsetWidth; // Trigger reflow for re-animation
+          mascotContainer.classList.add('animate-jump');
+        }
+
+        input.value = '';
+        input.style.height = minInputHeight + 'px';
+        input.style.overflowY = 'hidden';
+        input.placeholder = "★ Note saved!";
+        input.classList.add('text-[#FE8A5F]');
+
+        function splitNoteTitleAndContent(rawText) {
+          const clean = (rawText || '').trim();
+          if (!clean) return { title: 'Untitled Note', excerpt: '' };
+
+          // 1. Manual separator support: " // " or "::"
+          if (clean.includes(' // ')) {
+            const parts = clean.split(' // ');
+            const title = parts[0].trim();
+            const rest = parts.slice(1).join(' // ').trim();
+            return { title: title || 'Note', excerpt: rest || title };
+          }
+          if (clean.includes('::')) {
+            const parts = clean.split('::');
+            const title = parts[0].trim();
+            const rest = parts.slice(1).join('::').trim();
+            return { title: title || 'Note', excerpt: rest || title };
+          }
+
+          // 2. Multiline support (Shift+Enter or pasted multi-line thoughts)
+          if (clean.includes('\n')) {
+            const lines = clean.split('\n').map(l => l.trim()).filter(Boolean);
+            const title = lines[0];
+            const rest = lines.slice(1).join('\n') || title;
+            return { title, excerpt: rest };
+          }
+
+          // 3. Short single-line note (up to 40 characters)
+          if (clean.length <= 40) {
+            return { title: clean, excerpt: clean };
+          }
+
+          // 4. First sentence punctuation terminator within first 55 characters
+          const sentenceMatch = clean.match(/^([^\.\!\؟\n]{10,55})[\.\!\؟\n]/);
+          if (sentenceMatch) {
+            const title = sentenceMatch[1].trim();
+            return { title, excerpt: clean };
+          }
+
+          // 5. Long thought: First 5-6 words as title, full text as excerpt
+          const words = clean.split(/\s+/);
+          if (words.length > 5) {
+            let titleWords = [];
+            let charCount = 0;
+            for (const w of words) {
+              if (titleWords.length >= 6 || charCount + w.length > 40) break;
+              titleWords.push(w);
+              charCount += w.length + 1;
+            }
+            const title = titleWords.join(' ') + '...';
+            return { title, excerpt: clean };
+          }
+
+          return { title: clean, excerpt: clean };
+        }
+
+        const now = Date.now();
+        const { title, excerpt } = splitNoteTitleAndContent(val);
+
+        // Save note
+        const newNote = {
+          id: now,
+          title: title,
+          excerpt: excerpt,
+          tag: 'Projects',
+          time: 'Just now',
+          createdAt: now,
+          pinned: false,
+          archived: false,
+          reminder: null,
+          needsReview: true,
+          order: 999
+        };
+
+        if (isElectron) {
+          window.electronAPI.addNote(newNote);
+        } else {
+          const stored = JSON.parse(localStorage.getItem('ideadrop_notes') || '[]');
+          stored.unshift(newNote);
+          localStorage.setItem('ideadrop_notes', JSON.stringify(stored));
+        }
+
+        setTimeout(() => {
+          dismissWithFade();
+          if (mascotContainer) mascotContainer.classList.remove('animate-jump');
+        }, 800);
+
+      } else if (e.key === 'Escape') {
+        dismissWithFade();
+      }
+    });
+  </script>
+</body>
+</html>

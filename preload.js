@@ -1,0 +1,34 @@
+const { contextBridge, ipcRenderer } = require('electron');
+
+contextBridge.exposeInMainWorld('electronAPI', {
+  // Notes Data Management
+  getNotes: () => ipcRenderer.invoke('notes:get'),
+  saveAllNotes: (notes) => ipcRenderer.invoke('notes:saveAll', notes),
+  addNote: (note) => ipcRenderer.invoke('notes:add', note),
+  onNotesUpdated: (callback) => ipcRenderer.on('notes:updated', (_event, value) => callback(value)),
+
+  // Window Controls
+  minimizeWindow: () => ipcRenderer.send('window:minimize'),
+  maximizeWindow: () => ipcRenderer.send('window:maximize'),
+  closeWindow: () => ipcRenderer.send('window:close'),
+  isMaximized: () => ipcRenderer.invoke('window:isMaximized'),
+  onMaximizedChanged: (callback) => ipcRenderer.on('window:maximized-changed', (_event, value) => callback(value)),
+
+  // Global Spotlight
+  toggleSpotlight: () => ipcRenderer.send('spotlight:toggle'),
+  hideSpotlight: () => ipcRenderer.send('spotlight:hide'),
+  onSpotlightFocused: (callback) => ipcRenderer.on('spotlight:focused', () => callback()),
+  onSpotlightFadeOut: (callback) => ipcRenderer.on('spotlight:fade-out', () => callback()),
+
+  // Settings & Shortcut Management
+  getSettings: () => ipcRenderer.invoke('settings:get'),
+  saveSettings: (settings) => ipcRenderer.invoke('settings:save', settings),
+  setShortcut: (shortcut) => ipcRenderer.invoke('settings:setShortcut', shortcut),
+  importNotes: (notes) => ipcRenderer.invoke('notes:import', notes),
+
+  // Startup, System Metrics & Desktop Reminders
+  setStartupSetting: (enabled) => ipcRenderer.invoke('settings:setStartup', enabled),
+  getSystemMetrics: () => ipcRenderer.invoke('system:getMetrics'),
+  showTestNotification: () => ipcRenderer.invoke('reminder:testNotification'),
+  onOpenNoteDetail: (callback) => ipcRenderer.on('note:openDetail', (_event, noteId) => callback(noteId))
+});

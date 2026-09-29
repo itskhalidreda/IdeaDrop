@@ -1,0 +1,10 @@
+{
+  "shortcut": "CommandOrControl+Shift+Space",
+  "defaultViewMode": "grid",
+  "mascotEnabled": true,
+  "zzzEnabled": true,
+  "autoReviewOnOpen": false,
+  "runAtStartup": true,
+  "currentShortcut": "CommandOrControl+Shift+Space",
+  "hoverSoundExit": true
+}

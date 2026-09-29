@@ -1,0 +1,22 @@
+{
+  "name": "ideadrop",
+  "version": "1.0.0",
+  "description": "IdeaDrop - Calm Neo-Brutalism Desktop Companion with Living Mascot",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "launch": "node launch.js"
+  },
+  "keywords": [
+    "notes",
+    "desktop",
+    "ideadrop",
+    "wisp",
+    "neo-brutalism"
+  ],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "electron": "^33.2.1"
+  }
+}
