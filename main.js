@@ -230,7 +230,7 @@ function createMainWindow() {
     transparent: true,
     hasShadow: false, // Avoid OS blurred shadow; our neo-brutalist shadow is rendered on #appRoot
     backgroundColor: '#00000000',
-    icon: path.join(__dirname, 'assets', 'mascot', 'standing.png'),
+    icon: path.join(__dirname, 'assets', 'icon.png'),
     show: shouldShow,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
@@ -287,7 +287,7 @@ function checkDueReminders() {
           const notif = new Notification({
             title: '🔔 IdeaDrop Reminder',
             body: note.title + (note.excerpt && note.excerpt !== note.title ? `\n${note.excerpt}` : ''),
-            icon: path.join(__dirname, 'assets', 'mascot', 'standing.png'),
+            icon: path.join(__dirname, 'assets', 'icon.png'),
             silent: false
           });
           notif.on('click', () => {
@@ -607,7 +607,7 @@ ipcMain.handle('reminder:testNotification', async () => {
     const notif = new Notification({
       title: '🔔 IdeaDrop Desktop Notification Test',
       body: 'Desktop notifications are active! Click here to test opening a note.',
-      icon: path.join(__dirname, 'assets', 'mascot', 'standing.png'),
+      icon: path.join(__dirname, 'assets', 'icon.png'),
       silent: false
     });
     notif.on('click', () => {
