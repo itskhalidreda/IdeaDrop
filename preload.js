@@ -33,6 +33,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   onOpenNoteDetail: (callback) => ipcRenderer.on('note:openDetail', (_event, noteId) => callback(noteId)),
 
   // Auto-Updater
+  getAppVersion: () => ipcRenderer.invoke('app:getVersion'),
   checkForUpdates: () => ipcRenderer.invoke('updater:check'),
   restartAndInstallUpdate: () => ipcRenderer.invoke('updater:restartAndInstall'),
   onUpdateStatus: (callback) => ipcRenderer.on('updater:status', (_event, data) => callback(data))

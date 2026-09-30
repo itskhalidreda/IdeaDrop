@@ -678,17 +678,105 @@ autoUpdater.on('update-downloaded', (info) => {
   sendUpdateStatus('downloaded', { version: info.version });
 });
 
+// IPC Handler: Get Current App Version
+ipcMain.handle('app:getVersion', () => app.getVersion());
+
+// Helper: Semantic Version Comparison (returns true if remote > local)
+function isNewerVersion(remote, local) {
+  if (!remote || !local) return false;
+  const parse = v => (v || '').replace(/[^0-9.]/g, '').split('.').map(n => parseInt(n, 10) || 0);
+  const r = parse(remote);
+  const l = parse(local);
+  for (let i = 0; i < Math.max(r.length, l.length); i++) {
+    const rv = r[i] || 0;
+    const lv = l[i] || 0;
+    if (rv > lv) return true;
+    if (rv < lv) return false;
+  }
+  return false;
+}
+
+// Live GitHub Releases query via HTTPS
+function fetchLatestGitHubRelease() {
+  const currentVersion = app.getVersion();
+  return new Promise((resolve) => {
+    const https = require('https');
+    const req = https.get({
+      hostname: 'api.github.com',
+      path: '/repos/itskhalidreda/IdeaDrop/releases/latest',
+      headers: {
+        'User-Agent': 'IdeaDrop-App/' + currentVersion,
+        'Accept': 'application/vnd.github.v3+json'
+      },
+      timeout: 7000
+    }, (res) => {
+      let rawData = '';
+      res.on('data', chunk => rawData += chunk);
+      res.on('end', () => {
+        try {
+          if (res.statusCode === 200) {
+            const release = JSON.parse(rawData);
+            const rawTag = release.tag_name || '';
+            const cleanTag = rawTag.replace(/^v/i, '');
+            const hasUpdate = isNewerVersion(cleanTag, currentVersion);
+
+            resolve({
+              success: true,
+              currentVersion,
+              latestVersion: cleanTag,
+              hasUpdate,
+              releaseName: release.name || (`v${cleanTag}`),
+              publishedAt: release.published_at,
+              htmlUrl: release.html_url
+            });
+          } else if (res.statusCode === 404) {
+            // Repo has no releases yet or is currently private
+            resolve({
+              success: true,
+              currentVersion,
+              latestVersion: currentVersion,
+              hasUpdate: false,
+              isUpToDate: true,
+              notice: 'Current version is up to date.'
+            });
+          } else {
+            resolve({
+              success: true,
+              currentVersion,
+              latestVersion: currentVersion,
+              hasUpdate: false,
+              isUpToDate: true
+            });
+          }
+        } catch (_) {
+          resolve({ success: true, currentVersion, latestVersion: currentVersion, hasUpdate: false });
+        }
+      });
+    });
+
+    req.on('error', () => {
+      resolve({ success: false, error: 'Network error', currentVersion });
+    });
+
+    req.on('timeout', () => {
+      req.destroy();
+      resolve({ success: false, error: 'Connection timed out', currentVersion });
+    });
+  });
+}
+
 // IPC Handler: Trigger Manual Update Check
 ipcMain.handle('updater:check', async () => {
-  if (!app.isPackaged) {
-    return { success: true, isDev: true, message: 'Running in development mode' };
+  const versionInfo = await fetchLatestGitHubRelease();
+
+  // If running in packaged app and a new update is found on GitHub, trigger electron-updater to download assets
+  if (app.isPackaged && versionInfo.hasUpdate) {
+    try {
+      autoUpdater.checkForUpdates().catch(e => console.log('electron-updater background:', e.message));
+    } catch (_) {}
   }
-  try {
-    const result = await autoUpdater.checkForUpdates();
-    return { success: true, result };
-  } catch (err) {
-    return { success: false, error: err.message };
-  }
+
+  return versionInfo;
 });
 
 // IPC Handler: Quit and Install Update
@@ -700,4 +788,5 @@ ipcMain.handle('updater:restartAndInstall', () => {
     return { success: false, error: err.message };
   }
 });
+
 

@@ -1464,7 +1464,7 @@
             <img src="../assets/logo.png" alt="IdeaDrop Logo" class="w-24 h-24 object-contain" />
             <div>
               <h3 class="font-display font-bold text-lg text-[#000A3A]">IdeaDrop Desktop</h3>
-              <p class="text-xs text-[#FE8A5F] font-bold">v1.0.0</p>
+              <p id="aboutAppVersion" class="text-xs text-[#FE8A5F] font-bold">v1.0.0</p>
             </div>
             <p class="text-xs text-[#6B696F] max-w-md leading-relaxed">
               A lightning-fast thought capture & review notebook designed for focus, delightful tactile interactions, and offline privacy.
@@ -1507,7 +1507,7 @@
       <div class="px-6 py-3 border-t border-[#000A3A] bg-[#FAF7F5] flex items-center justify-between shrink-0">
         <div class="flex items-center gap-2">
           <span class="text-[11px] font-bold text-[#000A3A] uppercase tracking-wider">IdeaDrop Desktop</span>
-          <span class="text-[11px] font-semibold text-[#6B696F]">v1.0.0</span>
+          <span id="settingsFooterVersion" class="text-[11px] font-semibold text-[#6B696F]">v1.0.0</span>
         </div>
         <div class="flex items-center gap-3">
           <span class="text-[11px] font-medium text-[#6B696F]">All settings save automatically</span>
@@ -1987,6 +1987,20 @@
         if (window.electronAPI.onUpdateStatus) {
           window.electronAPI.onUpdateStatus((data) => {
             handleUpdaterStatusEvent(data);
+          });
+        }
+
+        // Dynamically sync official app version
+        if (window.electronAPI.getAppVersion) {
+          window.electronAPI.getAppVersion().then(ver => {
+            if (ver) {
+              const aboutVer = document.getElementById('aboutAppVersion');
+              if (aboutVer) aboutVer.textContent = `v${ver}`;
+              const footerVer = document.getElementById('settingsFooterVersion');
+              if (footerVer) footerVer.textContent = `v${ver}`;
+              const statusText = document.getElementById('updateStatusText');
+              if (statusText) statusText.textContent = `Version ${ver} is installed`;
+            }
           });
         }
       } else {
@@ -3879,17 +3893,26 @@
 
       try {
         const res = await window.electronAPI.checkForUpdates();
-        if (res && res.isDev) {
-          if (statusText) statusText.textContent = 'Running in development mode';
-          if (btnLabel) btnLabel.textContent = 'Check for Updates';
-          if (spinner) spinner.classList.add('hidden');
-          if (btn) btn.disabled = false;
-          showToast('🛠️ Running in development mode', ICONS.check);
-        } else if (res && !res.success) {
-          if (statusText) statusText.textContent = 'Could not check for updates';
-          if (btnLabel) btnLabel.textContent = 'Retry Check';
-          if (spinner) spinner.classList.add('hidden');
-          if (btn) btn.disabled = false;
+        if (spinner) spinner.classList.add('hidden');
+        if (btn) btn.disabled = false;
+
+        if (res && res.success) {
+          const currentV = res.currentVersion || '1.0.0';
+          const latestV = res.latestVersion || currentV;
+
+          if (res.hasUpdate) {
+            statusText.innerHTML = `New update <strong class="text-[#000A3A]">v${latestV}</strong> is available! (Current: v${currentV})`;
+            btnLabel.textContent = 'Downloading...';
+            showToast(`🚀 New update v${latestV} available!`, ICONS.check);
+          } else {
+            statusText.innerHTML = `You are on the latest version! (<strong class="text-[#000A3A]">v${currentV}</strong>) ✓`;
+            btnLabel.textContent = 'Check for Updates';
+            showToast(`✓ IdeaDrop is up to date! (v${currentV})`, ICONS.check);
+          }
+        } else {
+          statusText.textContent = 'Could not reach update server. Check connection.';
+          btnLabel.textContent = 'Retry Check';
+          showToast('Could not reach update server', ICONS.trash);
         }
       } catch (err) {
         if (statusText) statusText.textContent = 'Update check failed';
