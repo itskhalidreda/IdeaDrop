@@ -33,8 +33,17 @@ let mainWindow = null;
 let spotlightWindow = null;
 let reminderCheckInterval = null;
 
-// Local Data File Path
-const dataDir = path.join(__dirname, 'data');
+// Local Data File Path: in production packaged app, use app.getPath('userData') for guaranteed write access
+function getDataDir() {
+  try {
+    if (app && app.isPackaged) {
+      return path.join(app.getPath('userData'), 'data');
+    }
+  } catch (_) {}
+  return path.join(__dirname, 'data');
+}
+
+const dataDir = getDataDir();
 const dataFilePath = path.join(dataDir, 'notes.json');
 const settingsFilePath = path.join(dataDir, 'settings.json');
 
