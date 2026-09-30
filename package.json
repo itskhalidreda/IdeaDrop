@@ -57,6 +57,13 @@
       ],
       "icon": "assets/icon.ico"
     },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "itskhalidreda",
+        "repo": "IdeaDrop"
+      }
+    ],
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
@@ -65,10 +72,14 @@
       "shortcutName": "IdeaDrop",
       "installerIcon": "assets/icon.ico",
       "uninstallerIcon": "assets/icon.ico",
-      "installerHeaderIcon": "assets/icon.ico"
+      "installerHeaderIcon": "assets/icon.ico",
+      "artifactName": "IdeaDrop-Setup.exe"
     },
     "portable": {
-      "artifactName": "IdeaDrop-Portable-v${version}.exe"
+      "artifactName": "IdeaDrop-Portable.exe"
     }
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.9"
   }
 }

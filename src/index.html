@@ -1382,8 +1382,8 @@
             <!-- Master Slider -->
             <div class="flex items-center justify-between gap-4 p-3 bg-white neo-border-card rounded-xl">
               <span class="text-xs font-bold text-[#000A3A] w-28 shrink-0">Master Volume</span>
-              <input type="range" id="volMaster" min="0" max="100" value="80" oninput="handleVolumeChange('master', this.value)" class="flex-1 accent-[#FE8A5F] cursor-pointer h-2 bg-zinc-200 rounded-lg" />
-              <span id="volLabelMaster" class="text-xs font-bold text-[#000A3A] w-12 text-right shrink-0">80%</span>
+              <input type="range" id="volMaster" min="0" max="100" value="100" oninput="handleVolumeChange('master', this.value)" class="flex-1 accent-[#FE8A5F] cursor-pointer h-2 bg-zinc-200 rounded-lg" />
+              <span id="volLabelMaster" class="text-xs font-bold text-[#000A3A] w-12 text-right shrink-0">100%</span>
             </div>
           </div>
 
@@ -1469,6 +1469,20 @@
             <p class="text-xs text-[#6B696F] max-w-md leading-relaxed">
               A lightning-fast thought capture & review notebook designed for focus, delightful tactile interactions, and offline privacy.
             </p>
+          </div>
+
+          <!-- Software Updates Card -->
+          <div class="p-4 bg-[#FAF7F5] neo-border-card rounded-2xl flex items-center justify-between gap-4">
+            <div class="flex flex-col gap-0.5">
+              <span class="text-xs font-bold text-[#000A3A]">Software Updates</span>
+              <span id="updateStatusText" class="text-xs text-[#6B696F]">Version 1.0.0 is installed</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="btnCheckUpdate" onclick="handleManualCheckUpdate()" class="px-4 py-1.5 text-xs font-bold bg-white hover:bg-zinc-50 neo-border-card neo-shadow-pill rounded-xl neo-btn text-[#000A3A] transition flex items-center gap-1.5 cursor-pointer">
+                <svg id="updateSpinner" class="w-3.5 h-3.5 hidden animate-spin text-[#000A3A]" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>
+                <span id="btnCheckUpdateLabel">Check for Updates</span>
+              </button>
+            </div>
           </div>
 
           <div class="p-4 bg-[#FAF7F5] neo-border-card rounded-2xl flex flex-col items-center justify-center text-center gap-2">
@@ -1598,7 +1612,7 @@
       ctx: null,
       enabled: localStorage.getItem('ideadrop_sound_effects') !== 'false',
       volumes: {
-        master: 80,
+        master: 100,
         hover: 100,
         click: 80,
         capture: 85,
@@ -1966,6 +1980,13 @@
               }
             }
             openNoteDetailModal(id);
+          });
+        }
+
+        // Listen for software update status events
+        if (window.electronAPI.onUpdateStatus) {
+          window.electronAPI.onUpdateStatus((data) => {
+            handleUpdaterStatusEvent(data);
           });
         }
       } else {
@@ -3319,7 +3340,7 @@
     function updateVolumeSlidersUI() {
       if (!SoundEngine || !SoundEngine.volumes) return;
       const defaults = {
-        master: 80,
+        master: 100,
         hover: 100,
         click: 80,
         capture: 85,
@@ -3764,6 +3785,117 @@
         }
       } else {
         showToast("Native desktop notification (mock test)", ICONS.check);
+      }
+    }
+
+    // ==========================================
+    // Software Updates & Auto-Updater Handler
+    // ==========================================
+    let currentUpdateState = 'idle';
+
+    function handleUpdaterStatusEvent(data) {
+      const statusText = document.getElementById('updateStatusText');
+      const btn = document.getElementById('btnCheckUpdate');
+      const btnLabel = document.getElementById('btnCheckUpdateLabel');
+      const spinner = document.getElementById('updateSpinner');
+      if (!statusText || !btn || !btnLabel) return;
+
+      const st = data ? data.status : '';
+      currentUpdateState = st;
+
+      if (st === 'checking') {
+        statusText.textContent = 'Checking GitHub for updates...';
+        btnLabel.textContent = 'Checking...';
+        if (spinner) spinner.classList.remove('hidden');
+        btn.disabled = true;
+      } else if (st === 'available') {
+        const ver = data.version ? `v${data.version}` : '';
+        statusText.textContent = `New update ${ver} found! Downloading...`;
+        btnLabel.textContent = 'Downloading...';
+        if (spinner) spinner.classList.remove('hidden');
+        btn.disabled = true;
+        showToast(`🚀 New update ${ver} found! Downloading in background...`, ICONS.check);
+      } else if (st === 'not-available') {
+        statusText.textContent = "You're on the latest version!";
+        btnLabel.textContent = 'Check for Updates';
+        if (spinner) spinner.classList.add('hidden');
+        btn.disabled = false;
+        showToast("✓ IdeaDrop is up to date!", ICONS.check);
+      } else if (st === 'downloading') {
+        const pct = data.percent !== undefined ? data.percent : 0;
+        statusText.textContent = `Downloading update: ${pct}%`;
+        btnLabel.textContent = `${pct}%`;
+        if (spinner) spinner.classList.remove('hidden');
+        btn.disabled = true;
+      } else if (st === 'downloaded') {
+        const ver = data.version ? `v${data.version}` : '';
+        statusText.textContent = `Update ${ver} is ready to install!`;
+        btnLabel.textContent = 'Restart & Install';
+        if (spinner) spinner.classList.add('hidden');
+        btn.disabled = false;
+        btn.classList.remove('bg-white');
+        btn.classList.add('bg-[#FFE600]');
+        showToast(`🎉 Update ${ver} ready! Click Restart to apply.`, ICONS.check);
+      } else if (st === 'error') {
+        statusText.textContent = 'Check failed (offline or server error)';
+        btnLabel.textContent = 'Retry Check';
+        if (spinner) spinner.classList.add('hidden');
+        btn.disabled = false;
+      }
+    }
+
+    async function handleManualCheckUpdate() {
+      if (typeof SoundEngine !== 'undefined' && SoundEngine.playClick) {
+        SoundEngine.playClick();
+      }
+
+      if (currentUpdateState === 'downloaded') {
+        if (isElectron && window.electronAPI.restartAndInstallUpdate) {
+          window.electronAPI.restartAndInstallUpdate();
+        }
+        return;
+      }
+
+      const statusText = document.getElementById('updateStatusText');
+      const btn = document.getElementById('btnCheckUpdate');
+      const btnLabel = document.getElementById('btnCheckUpdateLabel');
+      const spinner = document.getElementById('updateSpinner');
+
+      if (statusText) statusText.textContent = 'Checking GitHub for updates...';
+      if (btnLabel) btnLabel.textContent = 'Checking...';
+      if (spinner) spinner.classList.remove('hidden');
+      if (btn) btn.disabled = true;
+
+      if (!isElectron || !window.electronAPI.checkForUpdates) {
+        setTimeout(() => {
+          if (statusText) statusText.textContent = "You're on the latest version!";
+          if (btnLabel) btnLabel.textContent = 'Check for Updates';
+          if (spinner) spinner.classList.add('hidden');
+          if (btn) btn.disabled = false;
+          showToast("✓ IdeaDrop is up to date!", ICONS.check);
+        }, 600);
+        return;
+      }
+
+      try {
+        const res = await window.electronAPI.checkForUpdates();
+        if (res && res.isDev) {
+          if (statusText) statusText.textContent = 'Running in development mode';
+          if (btnLabel) btnLabel.textContent = 'Check for Updates';
+          if (spinner) spinner.classList.add('hidden');
+          if (btn) btn.disabled = false;
+          showToast('🛠️ Running in development mode', ICONS.check);
+        } else if (res && !res.success) {
+          if (statusText) statusText.textContent = 'Could not check for updates';
+          if (btnLabel) btnLabel.textContent = 'Retry Check';
+          if (spinner) spinner.classList.add('hidden');
+          if (btn) btn.disabled = false;
+        }
+      } catch (err) {
+        if (statusText) statusText.textContent = 'Update check failed';
+        if (btnLabel) btnLabel.textContent = 'Retry Check';
+        if (spinner) spinner.classList.add('hidden');
+        if (btn) btn.disabled = false;
       }
     }
 

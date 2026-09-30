@@ -30,5 +30,10 @@ contextBridge.exposeInMainWorld('electronAPI', {
   setStartupSetting: (enabled) => ipcRenderer.invoke('settings:setStartup', enabled),
   getSystemMetrics: () => ipcRenderer.invoke('system:getMetrics'),
   showTestNotification: () => ipcRenderer.invoke('reminder:testNotification'),
-  onOpenNoteDetail: (callback) => ipcRenderer.on('note:openDetail', (_event, noteId) => callback(noteId))
+  onOpenNoteDetail: (callback) => ipcRenderer.on('note:openDetail', (_event, noteId) => callback(noteId)),
+
+  // Auto-Updater
+  checkForUpdates: () => ipcRenderer.invoke('updater:check'),
+  restartAndInstallUpdate: () => ipcRenderer.invoke('updater:restartAndInstall'),
+  onUpdateStatus: (callback) => ipcRenderer.on('updater:status', (_event, data) => callback(data))
 });

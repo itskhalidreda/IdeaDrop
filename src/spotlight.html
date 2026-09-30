@@ -211,7 +211,7 @@
         const saved = JSON.parse(localStorage.getItem('ideadrop_settings') || '{}');
         if (saved.soundEffectsEnabled === false) return;
         const vols = JSON.parse(localStorage.getItem('ideadrop_sound_volumes') || '{}');
-        const masterMult = ((vols.master !== undefined ? vols.master : 80) / 100);
+        const masterMult = ((vols.master !== undefined ? vols.master : 100) / 100);
         const captureMult = ((vols.capture !== undefined ? vols.capture : 85) / 100);
         const v = masterMult * captureMult;
         if (v <= 0) return;

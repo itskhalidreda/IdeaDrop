@@ -1,4 +1,5 @@
 const { app, BrowserWindow, globalShortcut, ipcMain, screen, Notification } = require('electron');
+const { autoUpdater } = require('electron-updater');
 const path = require('path');
 const fs = require('fs');
 
@@ -425,6 +426,17 @@ app.whenReady().then(() => {
   checkDueReminders();
   reminderCheckInterval = setInterval(checkDueReminders, 30000);
 
+  // Auto-updater: check silently on startup in production
+  if (app.isPackaged) {
+    setTimeout(() => {
+      try {
+        autoUpdater.checkForUpdatesAndNotify().catch(err => {
+          console.log('Background update check:', err ? err.message : '');
+        });
+      } catch (_) {}
+    }, 4000);
+  }
+
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) {
       createMainWindow();
@@ -622,5 +634,70 @@ ipcMain.handle('system:getMetrics', async () => {
     spotlightRunning: isSpotlightRunning,
     spotlightVisible: isSpotlightVisible
   };
+});
+
+// ==========================================
+// Auto-Updater Integration (electron-updater)
+// ==========================================
+autoUpdater.autoDownload = true;
+autoUpdater.autoInstallOnAppQuit = true;
+
+function sendUpdateStatus(status, data = {}) {
+  try {
+    if (mainWindow && !mainWindow.isDestroyed() && mainWindow.webContents) {
+      mainWindow.webContents.send('updater:status', { status, ...data });
+    }
+  } catch (_) {}
+}
+
+autoUpdater.on('checking-for-update', () => {
+  sendUpdateStatus('checking');
+});
+
+autoUpdater.on('update-available', (info) => {
+  sendUpdateStatus('available', { version: info.version });
+});
+
+autoUpdater.on('update-not-available', (info) => {
+  sendUpdateStatus('not-available', { version: info.version });
+});
+
+autoUpdater.on('error', (err) => {
+  sendUpdateStatus('error', { message: err ? (err.message || 'Check failed') : 'Unknown error' });
+});
+
+autoUpdater.on('download-progress', (progressObj) => {
+  sendUpdateStatus('downloading', {
+    percent: Math.round(progressObj.percent || 0),
+    transferred: progressObj.transferred,
+    total: progressObj.total
+  });
+});
+
+autoUpdater.on('update-downloaded', (info) => {
+  sendUpdateStatus('downloaded', { version: info.version });
+});
+
+// IPC Handler: Trigger Manual Update Check
+ipcMain.handle('updater:check', async () => {
+  if (!app.isPackaged) {
+    return { success: true, isDev: true, message: 'Running in development mode' };
+  }
+  try {
+    const result = await autoUpdater.checkForUpdates();
+    return { success: true, result };
+  } catch (err) {
+    return { success: false, error: err.message };
+  }
+});
+
+// IPC Handler: Quit and Install Update
+ipcMain.handle('updater:restartAndInstall', () => {
+  try {
+    autoUpdater.quitAndInstall();
+    return { success: true };
+  } catch (err) {
+    return { success: false, error: err.message };
+  }
 });
 
