@@ -16,6 +16,7 @@ app.commandLine.appendSwitch('js-flags', '--max-old-space-size=64 --optimize_for
 const gotTheLock = app.requestSingleInstanceLock();
 if (!gotTheLock) {
   app.quit();
+  process.exit(0);
 } else {
   app.on('second-instance', () => {
     if (mainWindow && !mainWindow.isDestroyed()) {
