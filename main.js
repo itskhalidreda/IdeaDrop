@@ -44,63 +44,7 @@ function initStorage() {
     fs.mkdirSync(dataDir, { recursive: true });
   }
   if (!fs.existsSync(dataFilePath)) {
-    const initialNotes = [
-      {
-        id: 1,
-        title: "Envelope soft using standard",
-        excerpt: "Refining the tactile neo-brutalism design tokens: 2px borders, 0 blur drop shadows, and calm cream canvas.",
-        time: "Today, 11 minutes ago",
-        pinned: true,
-        archived: false,
-        reminder: "Today, 11:00 AM",
-        needsReview: true,
-        order: 1
-      },
-      {
-        id: 2,
-        title: "Envelope soft using standard",
-        excerpt: "Instant local JSON persistence engine to guarantee zero data loss.",
-        time: "Jan 12",
-        pinned: false,
-        archived: false,
-        reminder: null,
-        needsReview: true,
-        order: 2
-      },
-      {
-        id: 3,
-        title: "Envelope soft using standard",
-        excerpt: "Desktop companion with living mascot reactive states: sleeping, curious awake, and jumping celebration.",
-        time: "Jan 12",
-        pinned: false,
-        archived: false,
-        reminder: null,
-        needsReview: true,
-        order: 3
-      },
-      {
-        id: 4,
-        title: "Envelope soft using standard",
-        excerpt: "Global shortcut capture anywhere across Windows via Spotlight bar.",
-        time: "Jan 12",
-        pinned: false,
-        archived: false,
-        reminder: null,
-        needsReview: false,
-        order: 4
-      },
-      {
-        id: 5,
-        title: "Quick capture thoughts with mascot",
-        excerpt: "Fast thought capture system with calm and focused design aesthetics.",
-        time: "Jan 10",
-        pinned: false,
-        archived: false,
-        reminder: null,
-        order: 5
-      }
-    ];
-    fs.writeFileSync(dataFilePath, JSON.stringify(initialNotes, null, 2), 'utf8');
+    fs.writeFileSync(dataFilePath, '[]', 'utf8');
   }
 }
 
@@ -176,7 +120,7 @@ function applyStartupSetting(enable) {
 }
 
 function registerGlobalShortcut(shortcutKey) {
-  const target = shortcutKey && typeof shortcutKey === 'string' ? shortcutKey.trim() : 'Alt+Space';
+  const target = shortcutKey && typeof shortcutKey === 'string' ? shortcutKey.trim() : 'CommandOrControl+Shift+Space';
   
   if (currentGlobalShortcut) {
     try {
@@ -459,8 +403,8 @@ app.whenReady().then(() => {
   // The app runs silently in the background consuming only ~30-35 MB RAM waiting for the global shortcut!
 
   // Register Global Desktop Shortcut from settings
-  const regResult = registerGlobalShortcut(settings.shortcut || 'CommandOrControl+Shift+Space');
-  if (!regResult.success) {
+  const regResult = registerGlobalShortcut(settings.shortcut);
+  if (!regResult.success && settings.shortcut !== 'CommandOrControl+Shift+Space') {
     console.warn(`Initial shortcut ${settings.shortcut} failed, attempting CommandOrControl+Shift+Space fallback`);
     registerGlobalShortcut('CommandOrControl+Shift+Space');
   }
