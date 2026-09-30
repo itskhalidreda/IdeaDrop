@@ -49,7 +49,6 @@ function initStorage() {
         id: 1,
         title: "Envelope soft using standard",
         excerpt: "Refining the tactile neo-brutalism design tokens: 2px borders, 0 blur drop shadows, and calm cream canvas.",
-        tag: "Projects",
         time: "Today, 11 minutes ago",
         pinned: true,
         archived: false,
@@ -60,8 +59,7 @@ function initStorage() {
       {
         id: 2,
         title: "Envelope soft using standard",
-        excerpt: "Local-first sync engine with instant local JSON persistence to guarantee zero data loss.",
-        tag: "Projects",
+        excerpt: "Instant local JSON persistence engine to guarantee zero data loss.",
         time: "Jan 12",
         pinned: false,
         archived: false,
@@ -73,7 +71,6 @@ function initStorage() {
         id: 3,
         title: "Envelope soft using standard",
         excerpt: "Desktop companion with living mascot reactive states: sleeping, curious awake, and jumping celebration.",
-        tag: "Projects",
         time: "Jan 12",
         pinned: false,
         archived: false,
@@ -84,8 +81,7 @@ function initStorage() {
       {
         id: 4,
         title: "Envelope soft using standard",
-        excerpt: "Global shortcut capture anywhere across Windows via Alt+Space spotlight bar.",
-        tag: "Projects",
+        excerpt: "Global shortcut capture anywhere across Windows via Spotlight bar.",
         time: "Jan 12",
         pinned: false,
         archived: false,
@@ -96,8 +92,7 @@ function initStorage() {
       {
         id: 5,
         title: "Quick capture thoughts with mascot",
-        excerpt: "Local-first note capture system with calm neo-brutalism design aesthetics.",
-        tag: "Learning",
+        excerpt: "Fast thought capture system with calm and focused design aesthetics.",
         time: "Jan 10",
         pinned: false,
         archived: false,
@@ -136,7 +131,7 @@ function saveNotes(notes) {
 
 // User Settings Persistence & Dynamic Shortcut Management
 const DEFAULT_SETTINGS = {
-  shortcut: 'Alt+Space',
+  shortcut: 'CommandOrControl+Shift+Space',
   defaultViewMode: 'grid',
   mascotEnabled: true,
   zzzEnabled: true,
@@ -144,7 +139,7 @@ const DEFAULT_SETTINGS = {
   runAtStartup: true
 };
 
-let currentGlobalShortcut = 'Alt+Space';
+let currentGlobalShortcut = 'CommandOrControl+Shift+Space';
 
 function loadSettings() {
   try {
@@ -464,10 +459,10 @@ app.whenReady().then(() => {
   // The app runs silently in the background consuming only ~30-35 MB RAM waiting for the global shortcut!
 
   // Register Global Desktop Shortcut from settings
-  const regResult = registerGlobalShortcut(settings.shortcut);
+  const regResult = registerGlobalShortcut(settings.shortcut || 'CommandOrControl+Shift+Space');
   if (!regResult.success) {
-    console.warn(`Initial shortcut ${settings.shortcut} failed, attempting Alt+Space fallback`);
-    registerGlobalShortcut('Alt+Space');
+    console.warn(`Initial shortcut ${settings.shortcut} failed, attempting CommandOrControl+Shift+Space fallback`);
+    registerGlobalShortcut('CommandOrControl+Shift+Space');
   }
 
   // Pre-warm spotlight window in background so global shortcut pops up in < 5ms instantly!

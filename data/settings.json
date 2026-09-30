@@ -5,6 +5,5 @@
   "zzzEnabled": true,
   "autoReviewOnOpen": false,
   "runAtStartup": true,
-  "currentShortcut": "CommandOrControl+Shift+Space",
-  "hoverSoundExit": true
+  "currentShortcut": "CommandOrControl+Shift+Space"
 }

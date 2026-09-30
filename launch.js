@@ -8,7 +8,7 @@ const electronModule = path.join(__dirname, 'node_modules', 'electron');
 if (fs.existsSync(electronBin) || fs.existsSync(electronModule)) {
   console.log('\n======================================================');
   console.log('  ✨ Launching IdeaDrop Native Electron Desktop App...');
-  console.log('  📌 Global Quick Capture: Alt + Space');
+  console.log('  📌 Global Quick Capture: Ctrl + Shift + Space');
   console.log('======================================================\n');
   
   const electronExe = path.join(__dirname, 'node_modules', 'electron', 'dist', 'electron.exe');
@@ -21,14 +21,14 @@ if (fs.existsSync(electronBin) || fs.existsSync(electronModule)) {
     if (!err) {
       console.log('\n======================================================');
       console.log('  ✨ Launching IdeaDrop via Electron Desktop...');
-      console.log('  📌 Global Quick Capture: Alt + Space');
+      console.log('  📌 Global Quick Capture: Ctrl + Shift + Space');
       console.log('======================================================\n');
       const child = spawn('electron', ['.'], { stdio: 'inherit', shell: true });
       child.on('close', (code) => process.exit(code));
     } else {
       console.log('\n======================================================');
       console.log('  ✨ Launching IdeaDrop Desktop Window...');
-      console.log('  💡 Run "npm install" to enable full Electron & global Alt+Space');
+      console.log('  💡 Run "npm install" to enable full Electron & global Ctrl+Shift+Space');
       console.log('======================================================\n');
       
       const filePath = path.resolve(__dirname, 'src', 'index.html');

@@ -118,31 +118,7 @@
       box-shadow: 0px 3px 0px #000A3A !important;
     }
 
-    /* Filter Tag Buttons: Inactive has no shadow & is white; Hover gets subtle shadow; Active is colored + subtle shadow */
-    .filter-tag-btn {
-      background-color: #FFFFFF;
-      box-shadow: none;
-      transform: translate(0, 0);
-      cursor: pointer;
-      border: 1px solid #000A3A;
-      transition: background-color 0.12s cubic-bezier(0.16, 1, 0.3, 1),
-                  box-shadow 0.12s cubic-bezier(0.16, 1, 0.3, 1),
-                  transform 0.12s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    .filter-tag-btn:hover:not(.active-tag) {
-      background-color: #FFFFFF !important;
-      transform: translate(-1px, -1px);
-      box-shadow: 1.5px 1.5px 0px #000A3A !important;
-    }
-    .filter-tag-btn.active-tag {
-      background-color: #C9C9FD !important;
-      box-shadow: 1.5px 1.5px 0px #000A3A !important;
-      transform: translate(-1px, -1px);
-    }
-    .filter-tag-btn:active {
-      transform: translate(1px, 1px) !important;
-      box-shadow: 0px 0px 0px transparent !important;
-    }
+
 
     /* Search Bar Active / Focus / Hover States */
     #searchInput {
@@ -765,42 +741,26 @@
     <!-- RIGHT MAIN CONTENT (Notes Stream & Capture Bar) -->
     <main class="flex-1 flex flex-col overflow-hidden relative">
 
-      <!-- Top Search Bar Section (Exact Figma Geometry) -->
+      <!-- Top Search Bar & View Mode Section -->
       <div class="px-6 pt-5 pb-3">
-        <!-- Search Input -->
-        <div class="relative w-full group">
-          <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#6B696F] group-focus-within:text-[#000A3A] transition-colors">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="11" cy="11" r="7"></circle>
-              <line x1="21" y1="21" x2="16.5" y2="16.5"></line>
-            </svg>
-          </span>
-          <input id="searchInput" oninput="handleSearch(this.value)" type="text" placeholder="Search" class="w-full pl-10 pr-9 py-2 bg-white neo-border-card rounded-xl text-xs font-medium placeholder-[#6B696F] text-[#000A3A] focus:outline-none transition" />
-          <button id="btnClearSearch" onclick="clearSearch()" class="hidden absolute inset-y-0 right-0 pr-3 flex items-center text-[#6B696F] hover:text-[#000A3A] text-xs font-bold transition">
-            ✕
-          </button>
-        </div>
-
-        <!-- Filter Chips & View Mode Section -->
-        <div class="flex items-center justify-between gap-3 mt-3">
-          <div id="filterChipsContainer" class="flex items-center gap-2 flex-wrap flex-1">
-            <button onclick="setFilter('All')" id="filterAll" class="filter-tag-btn active-tag px-3.5 py-1 text-xs font-medium rounded-xl text-[#000A3A]">
-              All
-            </button>
-            <button onclick="setFilter('Projects')" id="filterProjects" class="filter-tag-btn px-3.5 py-1 text-xs font-medium rounded-xl text-[#000A3A]">
-              Projects
-            </button>
-            <button onclick="setFilter('Learning')" id="filterLearning" class="filter-tag-btn px-3.5 py-1 text-xs font-medium rounded-xl text-[#000A3A]">
-              Learning
-            </button>
-            <button id="btnAddNewTag" onclick="openNewTagModal()" title="Add Custom Tag" class="filter-tag-btn w-7 h-6 text-xs font-semibold rounded-xl flex items-center justify-center text-[#000A3A]">
-              +
+        <div class="flex items-center gap-3">
+          <!-- Search Input -->
+          <div class="relative flex-1 group">
+            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#6B696F] group-focus-within:text-[#000A3A] transition-colors">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="7"></circle>
+                <line x1="21" y1="21" x2="16.5" y2="16.5"></line>
+              </svg>
+            </span>
+            <input id="searchInput" oninput="handleSearch(this.value)" type="text" placeholder="Search notes..." class="w-full pl-10 pr-9 py-2 bg-white neo-border-card rounded-xl text-xs font-medium placeholder-[#6B696F] text-[#000A3A] focus:outline-none transition" />
+            <button id="btnClearSearch" onclick="clearSearch()" class="hidden absolute inset-y-0 right-0 pr-3 flex items-center text-[#6B696F] hover:text-[#000A3A] text-xs font-bold transition">
+              ✕
             </button>
           </div>
 
           <!-- View Mode Toggle (2-Col Grid vs 1-Col List) -->
           <div class="flex items-center p-0.5 bg-white neo-border-card rounded-xl shadow-none flex-shrink-0" title="Switch View Mode">
-            <button id="btnViewGrid" onclick="setViewMode('grid')" title="2 Columns (Side by Side)" class="w-7 h-6 rounded-lg flex items-center justify-center text-[#000A3A] transition neo-btn">
+            <button id="btnViewGrid" onclick="setViewMode('grid')" title="2 Columns (Grid)" class="w-7 h-6 rounded-lg flex items-center justify-center text-[#000A3A] transition neo-btn">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <rect x="3" y="3" width="7" height="7"></rect>
                 <rect x="14" y="3" width="7" height="7"></rect>
@@ -1028,10 +988,7 @@
       <!-- Header -->
       <div class="flex items-center justify-between pb-3 border-b border-[#000A3A]">
         <div class="flex items-center gap-2">
-          <span id="noteDetailTagBadge" class="px-2.5 py-1 bg-[#C9C9FD] border border-[#000A3A] rounded-lg text-xs font-semibold text-[#000A3A]">
-            #Projects
-          </span>
-          <span id="noteDetailTime" class="text-xs text-[#6B696F]">Timestamp</span>
+          <span id="noteDetailTime" class="text-xs font-semibold text-[#6B696F]">Timestamp</span>
         </div>
         <div class="flex items-center gap-1.5">
           <!-- Quick Actions: Pin, Reminder, Archive -->
@@ -1086,38 +1043,7 @@
 
         <div class="flex-1 flex flex-col">
           <label class="text-[11px] font-bold text-[#6B696F] uppercase tracking-wider block mb-1">Content / Excerpt</label>
-          <textarea id="noteDetailContentInput" rows="5" class="w-full flex-1 px-3 py-2 bg-[#FAF7F5] neo-border-card rounded-xl font-medium text-xs text-[#000A3A] focus:outline-none focus:bg-white resize-none leading-relaxed"></textarea>
-        </div>
-
-        <div>
-          <div class="flex items-center justify-between mb-1.5">
-            <label class="text-[11px] font-bold text-[#6B696F] uppercase tracking-wider">Select Tag</label>
-            <span id="selectedTagPreview" class="text-xs font-bold text-[#000A3A] bg-[#C9C9FD] border border-[#000A3A] px-2.5 py-0.5 rounded-lg shadow-none">#Projects</span>
-          </div>
-          
-          <input type="hidden" id="noteDetailTagInput" value="" />
-
-          <!-- Tags Chips Container & + Button -->
-          <div class="flex items-center gap-1.5 flex-wrap p-2.5 bg-[#FAF7F5] neo-border-card rounded-xl">
-            <div id="noteDetailTagsChips" class="flex items-center gap-1.5 flex-wrap">
-              <!-- Dynamically populated chips -->
-            </div>
-
-            <!-- Add Tag Inline Button -->
-            <button type="button" id="btnToggleAddTagInline" onclick="toggleInlineNewTagInput(true)" class="px-2.5 py-1 bg-white hover:bg-zinc-100 border border-zinc-300 hover:border-[#000A3A] rounded-lg text-xs font-semibold text-[#000A3A] flex items-center gap-1 transition shadow-none cursor-pointer" title="Create new tag for this note">
-              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-              <span>New</span>
-            </button>
-
-            <!-- Inline Creator Input (Hidden initially) -->
-            <div id="inlineNewTagBox" class="hidden items-center gap-1.5">
-              <input id="inlineNewTagInput" type="text" placeholder="Tag name..." class="px-2.5 py-1 text-xs font-medium bg-white border border-[#000A3A] rounded-lg w-28 text-[#000A3A] focus:outline-none" onkeydown="if(event.key==='Enter') submitInlineNewTag()" />
-              <button type="button" onclick="submitInlineNewTag()" class="px-2.5 py-1 text-xs font-bold bg-[#000A3A] hover:bg-[#000A3A]/90 text-white rounded-lg transition shadow-none cursor-pointer">
-                Add
-              </button>
-              <button type="button" onclick="toggleInlineNewTagInput(false)" class="text-xs text-[#6B696F] hover:text-[#000A3A] font-bold px-1 cursor-pointer">✕</button>
-            </div>
-          </div>
+          <textarea id="noteDetailContentInput" rows="7" class="w-full flex-1 px-3 py-2 bg-[#FAF7F5] neo-border-card rounded-xl font-medium text-xs text-[#000A3A] focus:outline-none focus:bg-white resize-none leading-relaxed"></textarea>
         </div>
       </div>
 
@@ -1150,12 +1076,12 @@
       <!-- Modal Header -->
       <div class="flex items-center justify-between px-6 py-3.5 border-b border-[#000A3A] bg-white shrink-0">
         <div class="flex items-center gap-3">
-          <div class="w-8 h-8 rounded-xl bg-[#C9C9FD] neo-border-pill flex items-center justify-center p-0.5 shadow-[1.5px_1.5px_0px_#000A3A]">
-            <img src="../assets/mascot/standing.png" alt="Wisp" class="w-full h-full object-contain" />
+          <div class="w-8 h-8 rounded-xl bg-[#C9C9FD] neo-border-pill flex items-center justify-center p-1 shadow-[1.5px_1.5px_0px_#000A3A]">
+            <img src="../assets/logo.png" alt="IdeaDrop" class="w-full h-full object-contain" />
           </div>
           <div>
             <h3 class="font-display font-bold text-base text-[#000A3A] leading-tight">IdeaDrop Settings</h3>
-            <p class="text-[11px] text-[#6B696F]">Keyboard Shortcuts, Interface & Storage</p>
+            <p class="text-[11px] text-[#6B696F]">Preferences, Audio & Hotkeys</p>
           </div>
         </div>
         <button onclick="closeSettingsModal()" class="w-8 h-8 rounded-xl neo-border-pill hover:bg-zinc-100 flex items-center justify-center font-bold text-xs text-[#000A3A] neo-btn" title="Close (Esc)">✕</button>
@@ -1176,512 +1102,357 @@
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0"><rect x="2" y="4" width="20" height="16" rx="2" ry="2"/><line x1="6" y1="8" x2="6.01" y2="8"/><line x1="10" y1="8" x2="10.01" y2="8"/><line x1="14" y1="8" x2="14.01" y2="8"/><line x1="18" y1="8" x2="18.01" y2="8"/><line x1="6" y1="12" x2="6.01" y2="12"/><line x1="10" y1="12" x2="10.01" y2="12"/><line x1="14" y1="12" x2="14.01" y2="12"/><line x1="18" y1="12" x2="18.01" y2="12"/><line x1="7" y1="16" x2="17" y2="16"/></svg>
                 <span>Shortcuts</span>
               </button>
-              <button id="btnTabMascot" onclick="switchSettingsTab('mascot')" class="settings-sidebar-tab-btn">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0"><circle cx="12" cy="12" r="10"></circle><path d="M8 14s1.5 2 4 2 4-2 4-2"></path><line x1="9" y1="9" x2="9.01" y2="9"></line><line x1="15" y1="9" x2="15.01" y2="9"></line></svg>
-                <span>Wisp Mascot</span>
-              </button>
-              <button id="btnTabData" onclick="switchSettingsTab('data')" class="settings-sidebar-tab-btn">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
-                <span>Data & Storage</span>
-              </button>
               <button id="btnTabAbout" onclick="switchSettingsTab('about')" class="settings-sidebar-tab-btn">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-                <span>About & Performance</span>
+                <span>About</span>
               </button>
             </nav>
           </div>
-
-          <div class="pt-3 border-t border-[#000A3A]/10 flex flex-col gap-0.5 px-1">
-            <span class="text-[10px] font-bold text-[#6B696F] uppercase tracking-wider">IdeaDrop Desktop</span>
-            <span class="text-[11px] font-medium text-[#000A3A]">v1.0.0 &bull; Local-First</span>
-          </div>
         </aside>
 
-        <!-- Right Content & Footer Wrapper -->
+        <!-- Right Content Area -->
         <div class="flex-1 flex flex-col overflow-hidden bg-white">
           <!-- Tab Contents (Scrollable Container) -->
           <div class="flex-1 overflow-y-auto custom-scrollbar p-6 space-y-5 bg-white">
         
-        <!-- ==================== TAB 1: GENERAL ==================== -->
-        <div id="settingsContentGeneral" class="space-y-4">
-          <!-- Windows Startup Setting -->
-          <div class="p-4 bg-[#FAF7F5] neo-border-card rounded-2xl flex flex-col gap-3">
-            <div class="flex items-center justify-between">
-              <div>
-                <h4 class="font-bold text-sm text-[#000A3A]">Windows Startup</h4>
-                <p class="text-xs text-[#6B696F]">Control how IdeaDrop launches when your computer starts.</p>
-              </div>
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-[#000A3A] border border-[#000A3A]/20">
-                System Boot
-              </span>
-            </div>
-
-            <div class="flex items-center justify-between p-3 bg-white neo-border-card rounded-xl">
-              <div>
-                <span class="block text-xs font-bold text-[#000A3A]">Launch at Windows Startup</span>
-                <span class="text-[11px] text-[#6B696F]">Starts silently in background. When Spotlight is closed, it consumes 0 RAM until summoned.</span>
-              </div>
-              <label class="relative inline-flex items-center cursor-pointer">
-                <input type="checkbox" id="prefRunAtStartup" onchange="toggleStartupPreference(this.checked)" checked class="sr-only peer">
-                <div class="w-11 h-6 bg-zinc-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-[#000A3A] after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-[#000A3A] after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#FE8A5F] border border-[#000A3A]"></div>
-              </label>
-            </div>
-          </div>
-
-          <!-- Default View Mode -->
-          <div class="p-4 bg-[#FAF7F5] neo-border-card rounded-2xl flex flex-col gap-3">
-            <div>
-              <h4 class="font-bold text-sm text-[#000A3A]">Default Notes Layout</h4>
-              <p class="text-xs text-[#6B696F]">Choose how cards are arranged in your library.</p>
-            </div>
-            <div class="grid grid-cols-2 gap-2.5">
-              <button onclick="setSettingsViewMode('grid')" id="prefViewGrid" class="p-3 bg-white neo-border-card rounded-xl flex items-center gap-3 text-left transition neo-btn">
-                <div id="prefViewGridBadge" class="w-8 h-8 rounded-lg bg-[#C9C9FD] neo-border-pill flex items-center justify-center text-[#000A3A]">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="7" height="8" rx="1.5"/><rect x="14" y="3" width="7" height="8" rx="1.5"/><rect x="3" y="13" width="7" height="8" rx="1.5"/><rect x="14" y="13" width="7" height="8" rx="1.5"/></svg>
+            <!-- ==================== TAB 1: GENERAL ==================== -->
+            <div id="settingsContentGeneral" class="space-y-4">
+              <!-- Windows Startup Setting -->
+              <div class="p-4 bg-[#FAF7F5] neo-border-card rounded-2xl flex flex-col gap-3">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <h4 class="font-bold text-sm text-[#000A3A]">Windows Startup</h4>
+                    <p class="text-xs text-[#6B696F]">Control how IdeaDrop launches when your computer starts.</p>
+                  </div>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-[#000A3A] border border-[#000A3A]/20">
+                    System Boot
+                  </span>
                 </div>
+
+                <div class="flex items-center justify-between p-3 bg-white neo-border-card rounded-xl">
+                  <div>
+                    <span class="block text-xs font-bold text-[#000A3A]">Launch at Windows Startup</span>
+                    <span class="text-[11px] text-[#6B696F]">Starts silently in background. When Spotlight is closed, it consumes 0 RAM until summoned.</span>
+                  </div>
+                  <label class="relative inline-flex items-center cursor-pointer">
+                    <input type="checkbox" id="prefRunAtStartup" onchange="toggleStartupPreference(this.checked)" checked class="sr-only peer">
+                    <div class="w-11 h-6 bg-zinc-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-[#000A3A] after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-[#000A3A] after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#FE8A5F] border border-[#000A3A]"></div>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Default View Mode -->
+              <div class="p-4 bg-[#FAF7F5] neo-border-card rounded-2xl flex flex-col gap-3">
                 <div>
-                  <div class="font-bold text-xs text-[#000A3A]">2 Columns (Grid)</div>
-                  <div class="text-[11px] text-[#6B696F]">Side by side view</div>
+                  <h4 class="font-bold text-sm text-[#000A3A]">Default Notes Layout</h4>
+                  <p class="text-xs text-[#6B696F]">Choose how cards are arranged in your library.</p>
                 </div>
-              </button>
+                <div class="grid grid-cols-2 gap-2.5">
+                  <button onclick="setSettingsViewMode('grid')" id="prefViewGrid" class="p-3 bg-white neo-border-card rounded-xl flex items-center gap-3 text-left transition neo-btn">
+                    <div id="prefViewGridBadge" class="w-8 h-8 rounded-lg bg-[#C9C9FD] neo-border-pill flex items-center justify-center text-[#000A3A]">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="7" height="8" rx="1.5"/><rect x="14" y="3" width="7" height="8" rx="1.5"/><rect x="3" y="13" width="7" height="8" rx="1.5"/><rect x="14" y="13" width="7" height="8" rx="1.5"/></svg>
+                    </div>
+                    <div>
+                      <div class="font-bold text-xs text-[#000A3A]">2 Columns (Grid)</div>
+                      <div class="text-[11px] text-[#6B696F]">Side by side view</div>
+                    </div>
+                  </button>
 
-              <button onclick="setSettingsViewMode('list')" id="prefViewList" class="p-3 bg-white neo-border-card rounded-xl flex items-center gap-3 text-left transition neo-btn">
-                <div id="prefViewListBadge" class="w-8 h-8 rounded-lg bg-zinc-100 neo-border-pill flex items-center justify-center text-[#6B696F]">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="4" width="18" height="4" rx="1.5"/><rect x="3" y="10" width="18" height="4" rx="1.5"/><rect x="3" y="16" width="18" height="4" rx="1.5"/></svg>
+                  <button onclick="setSettingsViewMode('list')" id="prefViewList" class="p-3 bg-white neo-border-card rounded-xl flex items-center gap-3 text-left transition neo-btn">
+                    <div id="prefViewListBadge" class="w-8 h-8 rounded-lg bg-zinc-100 neo-border-pill flex items-center justify-center text-[#6B696F]">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="4" width="18" height="4" rx="1.5"/><rect x="3" y="10" width="18" height="4" rx="1.5"/><rect x="3" y="16" width="18" height="4" rx="1.5"/></svg>
+                    </div>
+                    <div>
+                      <div class="font-bold text-xs text-[#000A3A]">1 Column (Full Width)</div>
+                      <div class="text-[11px] text-[#6B696F]">Stacked list view</div>
+                    </div>
+                  </button>
                 </div>
+              </div>
+
+              <!-- Review Workflow -->
+              <div class="p-4 bg-[#FAF7F5] neo-border-card rounded-2xl flex flex-col gap-3">
                 <div>
-                  <div class="font-bold text-xs text-[#000A3A]">1 Column (Full Width)</div>
-                  <div class="text-[11px] text-[#6B696F]">Stacked list view</div>
+                  <h4 class="font-bold text-sm text-[#000A3A]">Review Workflow</h4>
+                  <p class="text-xs text-[#6B696F]">Control how notes are cleared from the Review queue.</p>
                 </div>
-              </button>
-            </div>
-          </div>
 
-          <!-- Review Workflow -->
-          <div class="p-4 bg-[#FAF7F5] neo-border-card rounded-2xl flex flex-col gap-3">
-            <div>
-              <h4 class="font-bold text-sm text-[#000A3A]">Review Workflow</h4>
-              <p class="text-xs text-[#6B696F]">Control how notes are cleared from the Review queue.</p>
-            </div>
-
-            <div class="flex items-center justify-between p-3 bg-white neo-border-card rounded-xl">
-              <div>
-                <span class="block text-xs font-bold text-[#000A3A]">Auto-mark as Reviewed on View</span>
-                <span class="text-[11px] text-[#6B696F]">When enabled, opening a note detail modal automatically marks it as reviewed.</span>
+                <div class="flex items-center justify-between p-3 bg-white neo-border-card rounded-xl">
+                  <div>
+                    <span class="block text-xs font-bold text-[#000A3A]">Auto-mark as Reviewed on View</span>
+                    <span class="text-[11px] text-[#6B696F]">When enabled, opening a note detail modal automatically marks it as reviewed.</span>
+                  </div>
+                  <label class="relative inline-flex items-center cursor-pointer">
+                    <input type="checkbox" id="prefAutoReview" onchange="toggleAutoReviewPreference(this.checked)" class="sr-only peer">
+                    <div class="w-11 h-6 bg-zinc-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-[#000A3A] after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-[#000A3A] after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#FE8A5F] border border-[#000A3A]"></div>
+                  </label>
+                </div>
               </div>
-              <label class="relative inline-flex items-center cursor-pointer">
-                <input type="checkbox" id="prefAutoReview" onchange="toggleAutoReviewPreference(this.checked)" class="sr-only peer">
-                <div class="w-11 h-6 bg-zinc-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-[#000A3A] after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-[#000A3A] after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#FE8A5F] border border-[#000A3A]"></div>
-              </label>
-            </div>
-          </div>
 
-          <!-- Sound Effects & Micro-Haptics -->
-          <div class="p-4 bg-[#FAF7F5] neo-border-card rounded-2xl flex flex-col gap-3">
-            <div class="flex items-center justify-between">
-              <div>
-                <h4 class="font-bold text-sm text-[#000A3A]">Sound Effects & Micro-Haptics</h4>
-                <p class="text-xs text-[#6B696F]">Calm, organic tactile audio feedback on hovers and interactions.</p>
+              <!-- Mascot Sleep Behaviors (Moved from Wisp Mascot tab) -->
+              <div class="p-4 bg-[#FAF7F5] neo-border-card rounded-2xl flex flex-col gap-3">
+                <div>
+                  <h4 class="font-bold text-sm text-[#000A3A]">Mascot Animation</h4>
+                  <p class="text-xs text-[#6B696F]">Customize visual animations and ambient behaviors.</p>
+                </div>
+
+                <div class="flex items-center justify-between p-3 bg-white neo-border-card rounded-xl">
+                  <div>
+                    <span class="block text-xs font-bold text-[#000A3A]">Floating "ZZZ" Bubbles</span>
+                    <span class="text-[11px] text-[#6B696F]">Show animated sleep bubbles when Wisp is napping on the box.</span>
+                  </div>
+                  <label class="relative inline-flex items-center cursor-pointer">
+                    <input type="checkbox" id="prefMascotZzz" onchange="toggleZzzPreference(this.checked)" checked class="sr-only peer">
+                    <div class="w-11 h-6 bg-zinc-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-[#000A3A] after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-[#000A3A] after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#FE8A5F] border border-[#000A3A]"></div>
+                  </label>
+                </div>
               </div>
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-300">
-                WebAudio 0ms
-              </span>
-            </div>
 
-            <div class="flex items-center justify-between p-3 bg-white neo-border-card rounded-xl">
-              <div>
-                <span class="block text-xs font-bold text-[#000A3A]">Enable Interactive Sounds</span>
-                <span class="text-[11px] text-[#6B696F]">Micro-tick on hover, soft water drop on note save, and warm chime on review.</span>
+              <!-- Sound Effects & Volume Mixer -->
+              <div class="p-4 bg-[#FAF7F5] neo-border-card rounded-2xl flex flex-col gap-3.5">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <h4 class="font-bold text-sm text-[#000A3A]">Sound Effects & Audio Mixer</h4>
+                    <p class="text-xs text-[#6B696F]">Tactile audio feedback and individual volume sliders.</p>
+                  </div>
+                  <label class="relative inline-flex items-center cursor-pointer">
+                    <input type="checkbox" id="prefSoundEffects" onchange="toggleSoundPreference(this.checked)" checked class="sr-only peer">
+                    <div class="w-11 h-6 bg-zinc-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-[#000A3A] after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-[#000A3A] after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#FE8A5F] border border-[#000A3A]"></div>
+                  </label>
+                </div>
+
+                <!-- Master Volume Card -->
+                <div class="p-3 bg-white neo-border-card rounded-xl flex items-center justify-between gap-4">
+                  <div class="flex items-center gap-2.5 min-w-[140px]">
+                    <div class="w-7 h-7 rounded-lg bg-[#C9C9FD] border border-[#000A3A] flex items-center justify-center text-[#000A3A] shrink-0">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+                    </div>
+                    <div>
+                      <span class="block text-xs font-bold text-[#000A3A]">Master Volume</span>
+                      <span class="text-[10px] text-[#6B696F]">Overall audio level</span>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-3 flex-1 max-w-xs">
+                    <input type="range" id="volSliderMaster" min="0" max="100" step="1" oninput="handleVolumeChange('master', this.value)" class="w-full h-1.5 bg-zinc-200 rounded-lg appearance-none cursor-pointer accent-[#000A3A]" />
+                    <span id="volLabelMaster" class="text-xs font-bold text-[#000A3A] w-9 text-right shrink-0">100%</span>
+                  </div>
+                </div>
+
+                <!-- Individual Sound Sliders (2 Columns) -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <!-- 1. Button Hover -->
+                  <div class="p-2.5 bg-white neo-border-card rounded-xl flex items-center justify-between gap-3">
+                    <div class="min-w-[100px]">
+                      <span class="block text-xs font-bold text-[#000A3A]">Button Hover</span>
+                      <span class="text-[10px] text-[#6B696F]">Subtle micro-tick</span>
+                    </div>
+                    <div class="flex items-center gap-2 flex-1">
+                      <input type="range" id="volSliderHover" min="0" max="100" step="1" oninput="handleVolumeChange('hover', this.value)" class="w-full h-1.5 bg-zinc-200 rounded-lg appearance-none cursor-pointer accent-[#FE8A5F]" />
+                      <span id="volLabelHover" class="text-[11px] font-bold text-[#000A3A] w-8 text-right shrink-0">80%</span>
+                    </div>
+                  </div>
+
+                  <!-- 2. Button Click -->
+                  <div class="p-2.5 bg-white neo-border-card rounded-xl flex items-center justify-between gap-3">
+                    <div class="min-w-[100px]">
+                      <span class="block text-xs font-bold text-[#000A3A]">Button Click</span>
+                      <span class="text-[10px] text-[#6B696F]">Mechanical switch</span>
+                    </div>
+                    <div class="flex items-center gap-2 flex-1">
+                      <input type="range" id="volSliderClick" min="0" max="100" step="1" oninput="handleVolumeChange('click', this.value)" class="w-full h-1.5 bg-zinc-200 rounded-lg appearance-none cursor-pointer accent-[#FE8A5F]" />
+                      <span id="volLabelClick" class="text-[11px] font-bold text-[#000A3A] w-8 text-right shrink-0">90%</span>
+                    </div>
+                  </div>
+
+                  <!-- 3. Idea Pop -->
+                  <div class="p-2.5 bg-white neo-border-card rounded-xl flex items-center justify-between gap-3">
+                    <div class="min-w-[100px]">
+                      <span class="block text-xs font-bold text-[#000A3A]">Idea Pop</span>
+                      <span class="text-[10px] text-[#6B696F]">Wood capture pop</span>
+                    </div>
+                    <div class="flex items-center gap-2 flex-1">
+                      <input type="range" id="volSliderDrop" min="0" max="100" step="1" oninput="handleVolumeChange('drop', this.value)" class="w-full h-1.5 bg-zinc-200 rounded-lg appearance-none cursor-pointer accent-[#FE8A5F]" />
+                      <span id="volLabelDrop" class="text-[11px] font-bold text-[#000A3A] w-8 text-right shrink-0">100%</span>
+                    </div>
+                  </div>
+
+                  <!-- 4. Review Chime -->
+                  <div class="p-2.5 bg-white neo-border-card rounded-xl flex items-center justify-between gap-3">
+                    <div class="min-w-[100px]">
+                      <span class="block text-xs font-bold text-[#000A3A]">Review Chime</span>
+                      <span class="text-[10px] text-[#6B696F]">Marimba completion</span>
+                    </div>
+                    <div class="flex items-center gap-2 flex-1">
+                      <input type="range" id="volSliderReview" min="0" max="100" step="1" oninput="handleVolumeChange('review', this.value)" class="w-full h-1.5 bg-zinc-200 rounded-lg appearance-none cursor-pointer accent-[#FE8A5F]" />
+                      <span id="volLabelReview" class="text-[11px] font-bold text-[#000A3A] w-8 text-right shrink-0">90%</span>
+                    </div>
+                  </div>
+
+                  <!-- 5. Pin Snap -->
+                  <div class="p-2.5 bg-white neo-border-card rounded-xl flex items-center justify-between gap-3">
+                    <div class="min-w-[100px]">
+                      <span class="block text-xs font-bold text-[#000A3A]">Pin Snap</span>
+                      <span class="text-[10px] text-[#6B696F]">Magnetic pin snap</span>
+                    </div>
+                    <div class="flex items-center gap-2 flex-1">
+                      <input type="range" id="volSliderPin" min="0" max="100" step="1" oninput="handleVolumeChange('pin', this.value)" class="w-full h-1.5 bg-zinc-200 rounded-lg appearance-none cursor-pointer accent-[#FE8A5F]" />
+                      <span id="volLabelPin" class="text-[11px] font-bold text-[#000A3A] w-8 text-right shrink-0">90%</span>
+                    </div>
+                  </div>
+
+                  <!-- 6. Delete Rustle -->
+                  <div class="p-2.5 bg-white neo-border-card rounded-xl flex items-center justify-between gap-3">
+                    <div class="min-w-[100px]">
+                      <span class="block text-xs font-bold text-[#000A3A]">Delete Rustle</span>
+                      <span class="text-[10px] text-[#6B696F]">Subtle paper rustle</span>
+                    </div>
+                    <div class="flex items-center gap-2 flex-1">
+                      <input type="range" id="volSliderDelete" min="0" max="100" step="1" oninput="handleVolumeChange('delete', this.value)" class="w-full h-1.5 bg-zinc-200 rounded-lg appearance-none cursor-pointer accent-[#FE8A5F]" />
+                      <span id="volLabelDelete" class="text-[11px] font-bold text-[#000A3A] w-8 text-right shrink-0">80%</span>
+                    </div>
+                  </div>
+                </div>
               </div>
-              <label class="relative inline-flex items-center cursor-pointer">
-                <input type="checkbox" id="prefSoundEffects" onchange="toggleSoundPreference(this.checked)" checked class="sr-only peer">
-                <div class="w-11 h-6 bg-zinc-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-[#000A3A] after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-[#000A3A] after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#FE8A5F] border border-[#000A3A]"></div>
-              </label>
             </div>
 
-            <!-- Optional Mouse Leave Release Tick -->
-            <div class="flex items-center justify-between p-3 bg-white neo-border-card rounded-xl">
-              <div>
-                <span class="block text-xs font-bold text-[#000A3A]">Hover Exit Release Tick (صوت خروج الماوس)</span>
-                <span class="text-[11px] text-[#6B696F]">تكة خافتة جداً عند مغادرة الزرار للفراغ الخارجي (تجاهل تام لأي عناصر داخلية مثل الـ SVG).</span>
+            <!-- ==================== TAB 2: SHORTCUTS ==================== -->
+            <div id="settingsContentShortcuts" class="space-y-5 hidden">
+              <!-- Spotlight Global Shortcut Card -->
+              <div class="p-4 bg-[#FAF7F5] neo-border-card rounded-2xl flex flex-col gap-3.5">
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-[#FE8A5F] border border-[#000A3A]"></span>
+                    <h4 class="font-bold text-sm text-[#000A3A]">Global Spotlight Hotkey</h4>
+                  </div>
+                  <span id="shortcutStatusBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-400">
+                    Active in Windows
+                  </span>
+                </div>
+                
+                <p class="text-xs text-[#6B696F] leading-relaxed">
+                  Summons the floating Quick-Capture bar from anywhere across Windows, even when IdeaDrop is minimized or behind other apps.
+                </p>
+
+                <!-- Current Shortcut Display & Change Button -->
+                <div id="shortcutDisplayRow" class="flex items-center justify-between p-3 bg-white neo-border-pill rounded-xl">
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs font-semibold text-[#6B696F]">Current Key:</span>
+                    <div id="shortcutDisplayKbd" class="flex items-center gap-1.5 flex-wrap">
+                      <kbd class="neo-key">Ctrl</kbd>
+                      <span class="text-xs font-bold text-[#000A3A]">+</span>
+                      <kbd class="neo-key">Shift</kbd>
+                      <span class="text-xs font-bold text-[#000A3A]">+</span>
+                      <kbd class="neo-key">Space</kbd>
+                    </div>
+                  </div>
+                  <button id="btnStartRecord" onclick="startRecordingShortcut()" class="px-3 py-1.5 text-xs font-bold bg-[#C9C9FD] hover:bg-[#b8b8fc] neo-border-card neo-shadow-pill rounded-xl text-[#000A3A] neo-btn flex items-center gap-1.5">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>
+                    <span>Change Shortcut</span>
+                  </button>
+                </div>
+
+                <!-- Interactive Recording Area (Hidden until recording starts) -->
+                <div id="shortcutRecordingBox" class="hidden p-4 bg-[#FFF4ED] neo-border-card rounded-xl shortcut-recording flex flex-col gap-3">
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                      <span class="w-2.5 h-2.5 rounded-full bg-red-500 animate-ping"></span>
+                      <span class="text-xs font-bold text-[#000A3A]">Listening for keys...</span>
+                    </div>
+                    <span class="text-[11px] font-medium text-[#6B696F]">Press combination on keyboard</span>
+                  </div>
+
+                  <!-- Keys Preview -->
+                  <div class="flex items-center justify-center p-3 bg-white neo-border-card rounded-xl min-h-[46px]">
+                    <div id="recordingKeysPreview" class="flex items-center gap-1.5 flex-wrap">
+                      <span class="text-xs font-semibold text-zinc-400 italic">Press keys (e.g. Ctrl + Shift + Space)...</span>
+                    </div>
+                  </div>
+
+                  <div id="recordingErrorMsg" class="hidden text-xs font-bold text-red-600 bg-red-50 px-2.5 py-1.5 rounded-lg border border-red-200"></div>
+
+                  <div class="flex items-center justify-end gap-2 pt-1">
+                    <button onclick="cancelRecordingShortcut()" class="px-3 py-1.5 text-xs font-semibold bg-white hover:bg-zinc-100 neo-border-pill rounded-lg text-[#000A3A] neo-btn">
+                      Cancel
+                    </button>
+                    <button id="btnSaveRecordedShortcut" onclick="saveRecordedShortcut()" disabled class="px-3.5 py-1.5 text-xs font-bold bg-[#FE8A5F] disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[#e77a50] neo-border-card neo-shadow-pill rounded-lg text-white neo-btn">
+                      Apply Shortcut
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Preset Suggestions -->
+                <div class="flex flex-col gap-1.5 pt-1">
+                  <span class="text-[11px] font-bold text-[#6B696F] uppercase tracking-wider">Quick Presets:</span>
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <button onclick="applyPresetShortcut('CommandOrControl+Shift+Space')" class="px-2.5 py-1 bg-white hover:bg-[#C9C9FD] neo-border-pill rounded-lg text-xs font-semibold text-[#000A3A] neo-btn">
+                      Ctrl + Shift + Space (Default)
+                    </button>
+                    <button onclick="applyPresetShortcut('Alt+Space')" class="px-2.5 py-1 bg-white hover:bg-[#C9C9FD] neo-border-pill rounded-lg text-xs font-semibold text-[#000A3A] neo-btn">
+                      Alt + Space
+                    </button>
+                    <button onclick="applyPresetShortcut('Alt+Q')" class="px-2.5 py-1 bg-white hover:bg-[#C9C9FD] neo-border-pill rounded-lg text-xs font-semibold text-[#000A3A] neo-btn">
+                      Alt + Q
+                    </button>
+                    <button onclick="applyPresetShortcut('CommandOrControl+Alt+N')" class="px-2.5 py-1 bg-white hover:bg-[#C9C9FD] neo-border-pill rounded-lg text-xs font-semibold text-[#000A3A] neo-btn">
+                      Ctrl + Alt + N
+                    </button>
+                    <button onclick="applyPresetShortcut('F9')" class="px-2.5 py-1 bg-white hover:bg-[#C9C9FD] neo-border-pill rounded-lg text-xs font-semibold text-[#000A3A] neo-btn">
+                      F9
+                    </button>
+                  </div>
+                </div>
               </div>
-              <label class="relative inline-flex items-center cursor-pointer">
-                <input type="checkbox" id="prefSoundHoverExit" onchange="toggleSoundHoverExit(this.checked)" checked class="sr-only peer">
-                <div class="w-11 h-6 bg-zinc-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-[#000A3A] after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-[#000A3A] after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#FE8A5F] border border-[#000A3A]"></div>
-              </label>
             </div>
 
-            <!-- Sound Previews -->
-            <div class="flex items-center gap-2 flex-wrap pt-1">
-              <span class="text-[10px] text-[#6B696F] font-bold uppercase tracking-wider">Preview Sounds:</span>
-              <button type="button" onclick="SoundEngine.playHover()" class="px-2.5 py-1 bg-white hover:bg-[#EEEDFE] border border-[#000A3A] rounded-lg text-xs font-semibold text-[#000A3A] flex items-center gap-1.5 transition neo-btn">
-                <span>Hover Enter</span>
-                <span class="text-[10px]">▶</span>
-              </button>
-              <button type="button" onclick="SoundEngine.playHoverExit()" class="px-2.5 py-1 bg-white hover:bg-[#EEEDFE] border border-[#000A3A] rounded-lg text-xs font-semibold text-[#000A3A] flex items-center gap-1.5 transition neo-btn">
-                <span>Hover Exit</span>
-                <span class="text-[10px]">▶</span>
-              </button>
-              <button type="button" onclick="SoundEngine.playClick()" class="px-2.5 py-1 bg-white hover:bg-[#EEEDFE] border border-[#000A3A] rounded-lg text-xs font-semibold text-[#000A3A] flex items-center gap-1.5 transition neo-btn">
-                <span>Button Click</span>
-                <span class="text-[10px]">▶</span>
-              </button>
-              <button type="button" onclick="SoundEngine.playDrop()" class="px-2.5 py-1 bg-white hover:bg-[#EEEDFE] border border-[#000A3A] rounded-lg text-xs font-semibold text-[#000A3A] flex items-center gap-1.5 transition neo-btn">
-                <span>Idea Pop</span>
-                <span class="text-[10px]">▶</span>
-              </button>
-              <button type="button" onclick="SoundEngine.playSuccess()" class="px-2.5 py-1 bg-white hover:bg-[#EEEDFE] border border-[#000A3A] rounded-lg text-xs font-semibold text-[#000A3A] flex items-center gap-1.5 transition neo-btn">
-                <span>Review Chime</span>
-                <span class="text-[10px]">▶</span>
-              </button>
-              <button type="button" onclick="SoundEngine.playPin()" class="px-2.5 py-1 bg-white hover:bg-[#EEEDFE] border border-[#000A3A] rounded-lg text-xs font-semibold text-[#000A3A] flex items-center gap-1.5 transition neo-btn">
-                <span>Pin Snap</span>
-                <span class="text-[10px]">▶</span>
-              </button>
-              <button type="button" onclick="SoundEngine.playDelete()" class="px-2.5 py-1 bg-white hover:bg-[#FFEAEA] border border-[#000A3A] rounded-lg text-xs font-semibold text-red-600 flex items-center gap-1.5 transition neo-btn">
-                <span>Delete Rustle</span>
-                <span class="text-[10px]">▶</span>
-              </button>
-            </div>
-          </div>
+            <!-- ==================== TAB 3: ABOUT ==================== -->
+            <div id="settingsContentAbout" class="space-y-4 hidden">
+              <div class="p-6 bg-[#FAF7F5] neo-border-card rounded-2xl flex flex-col items-center text-center gap-3">
+                <img src="../assets/logo.png" alt="IdeaDrop Logo" class="w-20 h-20 object-contain drop-shadow" />
+                <div>
+                  <h3 class="font-display font-bold text-lg text-[#000A3A]">IdeaDrop Desktop</h3>
+                  <p class="text-xs text-[#FE8A5F] font-bold">v1.0.0</p>
+                </div>
+                <p class="text-xs text-[#6B696F] max-w-md leading-relaxed">
+                  A lightning-fast thought capture & review notebook designed for focus, delightful tactile interactions, and mindful creativity.
+                </p>
+              </div>
 
-          <!-- Desktop Reminder Notification Test -->
-          <div class="p-4 bg-[#FAF7F5] neo-border-card rounded-2xl flex items-center justify-between gap-3">
-            <div>
-              <h4 class="font-bold text-sm text-[#000A3A]">Desktop Notifications Test</h4>
-              <p class="text-xs text-[#6B696F]">Send a test notification to verify Windows Action Center and click-to-open behavior.</p>
+              <!-- GitHub & Project Info Card -->
+              <div class="p-4 bg-[#FAF7F5] neo-border-card rounded-2xl flex items-center justify-between gap-4">
+                <div>
+                  <h4 class="font-bold text-sm text-[#000A3A]">GitHub Repository</h4>
+                  <p class="text-xs text-[#6B696F]">View the source code, release notes, or report issues on GitHub.</p>
+                </div>
+                <button onclick="openGitHubRepo()" class="px-4 py-2 bg-white hover:bg-[#C9C9FD] border border-[#000A3A] rounded-xl text-xs font-bold text-[#000A3A] neo-shadow-pill neo-btn flex items-center gap-2">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+                  <span>GitHub</span>
+                </button>
+              </div>
             </div>
-            <button onclick="triggerTestDesktopNotification()" class="px-3 py-1.5 text-xs font-bold bg-[#FAF7F5] hover:bg-[#C9C9FD] neo-border-card rounded-xl text-[#000A3A] neo-btn flex items-center gap-1.5 whitespace-nowrap">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
-              <span>Test Notification</span>
-            </button>
+
           </div>
         </div>
 
-        <!-- ==================== TAB 2: SHORTCUTS ==================== -->
-        <div id="settingsContentShortcuts" class="space-y-5 hidden">
-          <!-- Spotlight Global Shortcut Card -->
-          <div class="p-4 bg-[#FAF7F5] neo-border-card rounded-2xl flex flex-col gap-3.5">
-            <div class="flex items-center justify-between">
-              <div class="flex items-center gap-2">
-                <span class="w-2.5 h-2.5 rounded-full bg-[#FE8A5F] border border-[#000A3A]"></span>
-                <h4 class="font-bold text-sm text-[#000A3A]">Global Spotlight Hotkey</h4>
-              </div>
-              <span id="shortcutStatusBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-400">
-                Active in Windows
-              </span>
-            </div>
-            
-            <p class="text-xs text-[#6B696F] leading-relaxed">
-              Summons the floating Quick-Capture bar from anywhere across Windows, even when IdeaDrop is minimized or behind other apps.
-            </p>
+      </div>
 
-            <!-- Current Shortcut Display & Change Button -->
-            <div id="shortcutDisplayRow" class="flex items-center justify-between p-3 bg-white neo-border-pill rounded-xl">
-              <div class="flex items-center gap-2">
-                <span class="text-xs font-semibold text-[#6B696F]">Current Key:</span>
-                <div id="shortcutDisplayKbd" class="flex items-center gap-1.5 flex-wrap">
-                  <kbd class="neo-key">Alt</kbd>
-                  <span class="text-xs font-bold text-[#000A3A]">+</span>
-                  <kbd class="neo-key">Space</kbd>
-                </div>
-              </div>
-              <button id="btnStartRecord" onclick="startRecordingShortcut()" class="px-3 py-1.5 text-xs font-bold bg-[#C9C9FD] hover:bg-[#b8b8fc] neo-border-card neo-shadow-pill rounded-xl text-[#000A3A] neo-btn flex items-center gap-1.5">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>
-                <span>Change Shortcut</span>
-              </button>
-            </div>
-
-            <!-- Interactive Recording Area (Hidden until recording starts) -->
-            <div id="shortcutRecordingBox" class="hidden p-4 bg-[#FFF4ED] neo-border-card rounded-xl shortcut-recording flex flex-col gap-3">
-              <div class="flex items-center justify-between">
-                <div class="flex items-center gap-2">
-                  <span class="w-2.5 h-2.5 rounded-full bg-red-500 animate-ping"></span>
-                  <span class="text-xs font-bold text-[#000A3A]">Listening for keys...</span>
-                </div>
-                <span class="text-[11px] font-medium text-[#6B696F]">Press combination on keyboard</span>
-              </div>
-
-              <!-- Keys Preview -->
-              <div class="flex items-center justify-center p-3 bg-white neo-border-card rounded-xl min-h-[46px]">
-                <div id="recordingKeysPreview" class="flex items-center gap-1.5 flex-wrap">
-                  <span class="text-xs font-semibold text-zinc-400 italic">Press keys (e.g. Ctrl + Shift + Space)...</span>
-                </div>
-              </div>
-
-              <div id="recordingErrorMsg" class="hidden text-xs font-bold text-red-600 bg-red-50 px-2.5 py-1.5 rounded-lg border border-red-200"></div>
-
-              <div class="flex items-center justify-end gap-2 pt-1">
-                <button onclick="cancelRecordingShortcut()" class="px-3 py-1.5 text-xs font-semibold bg-white hover:bg-zinc-100 neo-border-pill rounded-lg text-[#000A3A] neo-btn">
-                  Cancel
-                </button>
-                <button id="btnSaveRecordedShortcut" onclick="saveRecordedShortcut()" disabled class="px-3.5 py-1.5 text-xs font-bold bg-[#FE8A5F] disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[#e77a50] neo-border-card neo-shadow-pill rounded-lg text-white neo-btn">
-                  Apply Shortcut
-                </button>
-              </div>
-            </div>
-
-            <!-- Preset Suggestions -->
-            <div class="flex flex-col gap-1.5 pt-1">
-              <span class="text-[11px] font-bold text-[#6B696F] uppercase tracking-wider">Quick Presets:</span>
-              <div class="flex items-center gap-2 flex-wrap">
-                <button onclick="applyPresetShortcut('Alt+Space')" class="px-2.5 py-1 bg-white hover:bg-[#C9C9FD] neo-border-pill rounded-lg text-xs font-semibold text-[#000A3A] neo-btn">
-                  Alt + Space (Default)
-                </button>
-                <button onclick="applyPresetShortcut('CommandOrControl+Shift+Space')" class="px-2.5 py-1 bg-white hover:bg-[#C9C9FD] neo-border-pill rounded-lg text-xs font-semibold text-[#000A3A] neo-btn">
-                  Ctrl + Shift + Space
-                </button>
-                <button onclick="applyPresetShortcut('Alt+Q')" class="px-2.5 py-1 bg-white hover:bg-[#C9C9FD] neo-border-pill rounded-lg text-xs font-semibold text-[#000A3A] neo-btn">
-                  Alt + Q
-                </button>
-                <button onclick="applyPresetShortcut('CommandOrControl+Alt+N')" class="px-2.5 py-1 bg-white hover:bg-[#C9C9FD] neo-border-pill rounded-lg text-xs font-semibold text-[#000A3A] neo-btn">
-                  Ctrl + Alt + N
-                </button>
-                <button onclick="applyPresetShortcut('F9')" class="px-2.5 py-1 bg-white hover:bg-[#C9C9FD] neo-border-pill rounded-lg text-xs font-semibold text-[#000A3A] neo-btn">
-                  F9
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <!-- In-App Shortcuts Cheat Sheet -->
-          <div class="flex flex-col gap-2.5">
-            <span class="text-[11px] font-bold text-[#6B696F] uppercase tracking-wider">In-App Quick Shortcuts</span>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-              <div class="p-2.5 bg-[#FAF7F5] neo-border-card rounded-xl flex items-center justify-between">
-                <span class="text-[#000A3A] font-medium">Quick Note Input</span>
-                <div class="flex items-center gap-1">
-                  <kbd class="neo-key text-[10px]">Ctrl</kbd>
-                  <span>+</span>
-                  <kbd class="neo-key text-[10px]">N</kbd>
-                </div>
-              </div>
-              <div class="p-2.5 bg-[#FAF7F5] neo-border-card rounded-xl flex items-center justify-between">
-                <span class="text-[#000A3A] font-medium">Search Notes</span>
-                <div class="flex items-center gap-1">
-                  <kbd class="neo-key text-[10px]">Ctrl</kbd>
-                  <span>+</span>
-                  <kbd class="neo-key text-[10px]">F</kbd>
-                </div>
-              </div>
-              <div class="p-2.5 bg-[#FAF7F5] neo-border-card rounded-xl flex items-center justify-between">
-                <span class="text-[#000A3A] font-medium">Open Settings</span>
-                <div class="flex items-center gap-1">
-                  <kbd class="neo-key text-[10px]">Ctrl</kbd>
-                  <span>+</span>
-                  <kbd class="neo-key text-[10px]">,</kbd>
-                </div>
-              </div>
-              <div class="p-2.5 bg-[#FAF7F5] neo-border-card rounded-xl flex items-center justify-between">
-                <span class="text-[#000A3A] font-medium">Close / Cancel</span>
-                <kbd class="neo-key text-[10px]">Esc</kbd>
-              </div>
-            </div>
-          </div>
+      <!-- Modal Footer (Single continuous border across the full modal width) -->
+      <div class="border-t border-[#000A3A] bg-[#FAF7F5] flex items-stretch shrink-0">
+        <div class="w-56 border-r border-[#000A3A] px-4 py-3 flex flex-col justify-center shrink-0">
+          <span class="text-[10px] font-bold text-[#6B696F] uppercase tracking-wider">IdeaDrop Desktop</span>
+          <span class="text-[11px] font-medium text-[#000A3A]">v1.0.0</span>
         </div>
-
-        <!-- ==================== TAB 3: MASCOT ==================== -->
-        <div id="settingsContentMascot" class="space-y-4 hidden">
-          <!-- Wisp Mascot Controls -->
-          <div class="p-4 bg-[#FAF7F5] neo-border-card rounded-2xl flex flex-col gap-3">
-            <div>
-              <h4 class="font-bold text-sm text-[#000A3A]">Wisp Mascot Preferences</h4>
-              <p class="text-xs text-[#6B696F]">Customize animations and sleep behaviors.</p>
-            </div>
-
-            <div class="flex items-center justify-between p-3 bg-white neo-border-card rounded-xl">
-              <div>
-                <span class="block text-xs font-bold text-[#000A3A]">Floating "ZZZ" Bubbles</span>
-                <span class="text-[11px] text-[#6B696F]">Show animated sleep bubbles when Wisp is napping on the box.</span>
-              </div>
-              <label class="relative inline-flex items-center cursor-pointer">
-                <input type="checkbox" id="prefMascotZzz" onchange="toggleZzzPreference(this.checked)" checked class="sr-only peer">
-                <div class="w-11 h-6 bg-zinc-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-[#000A3A] after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-[#000A3A] after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#FE8A5F] border border-[#000A3A]"></div>
-              </label>
-            </div>
-
-            <div class="flex items-center justify-between p-3 bg-white neo-border-card rounded-xl">
-              <div>
-                <span class="block text-xs font-bold text-[#000A3A]">Test Mascot Celebration Jump</span>
-                <span class="text-[11px] text-[#6B696F]">Triggers the energetic bounce celebration animation.</span>
-              </div>
-              <button onclick="testMascotCelebration()" class="px-3 py-1.5 text-xs font-bold bg-[#FAF7F5] hover:bg-[#C9C9FD] neo-border-card rounded-xl text-[#000A3A] neo-btn flex items-center gap-1.5">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
-                <span>Test Jump</span>
-              </button>
-            </div>
-          </div>
+        <div class="flex-1 px-6 py-3 flex items-center justify-between bg-white">
+          <span class="text-[11px] font-medium text-[#6B696F]">All settings save automatically</span>
+          <button onclick="closeSettingsModal()" class="px-5 py-1.5 text-xs font-bold bg-[#C9C9FD] hover:bg-[#b8b8fc] neo-border-card neo-shadow-pill rounded-xl neo-btn text-[#000A3A]">
+            Done
+          </button>
         </div>
-
-        <!-- ==================== TAB 3: DATA & STORAGE ==================== -->
-        <div id="settingsContentData" class="space-y-4 hidden">
-          <!-- Live Stats 4-Grid -->
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
-            <div class="p-3 bg-[#FAF7F5] neo-border-card rounded-xl">
-              <span id="statTotalNotes" class="block font-bold text-xl text-[#000A3A]">0</span>
-              <span class="text-[10px] font-bold text-[#6B696F] uppercase">Total Notes</span>
-            </div>
-            <div class="p-3 bg-[#FFF4ED] neo-border-card rounded-xl">
-              <span id="statReviewNotes" class="block font-bold text-xl text-[#FE8A5F]">0</span>
-              <span class="text-[10px] font-bold text-[#6B696F] uppercase">In Review</span>
-            </div>
-            <div class="p-3 bg-[#F0EFFF] neo-border-card rounded-xl">
-              <span id="statPinnedNotes" class="block font-bold text-xl text-[#6366F1]">0</span>
-              <span class="text-[10px] font-bold text-[#6B696F] uppercase">Pinned</span>
-            </div>
-            <div class="p-3 bg-[#FAF7F5] neo-border-card rounded-xl">
-              <span id="statArchivedNotes" class="block font-bold text-xl text-[#6B696F]">0</span>
-              <span class="text-[10px] font-bold text-[#6B696F] uppercase">Archived</span>
-            </div>
-          </div>
-
-          <!-- Backup & Restore Actions -->
-          <div class="p-4 bg-[#FAF7F5] neo-border-card rounded-2xl flex flex-col gap-3">
-            <div>
-              <h4 class="font-bold text-sm text-[#000A3A]">Backup & Restore</h4>
-              <p class="text-xs text-[#6B696F]">Safely export your notes library or restore from a previous JSON backup.</p>
-            </div>
-
-            <!-- Hidden File Input for Import -->
-            <input type="file" id="importNotesFileInput" accept=".json" onchange="handleImportNotesFile(event)" class="hidden" />
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <button onclick="exportNotesJSON()" class="p-3 bg-white hover:bg-[#C9C9FD] neo-border-card rounded-xl transition neo-btn flex items-center justify-center gap-2 text-[#000A3A] font-bold text-xs">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-                <span>Export JSON Backup</span>
-              </button>
-
-              <button onclick="triggerImportFileInput()" class="p-3 bg-white hover:bg-[#C9C9FD] neo-border-card rounded-xl transition neo-btn flex items-center justify-center gap-2 text-[#000A3A] font-bold text-xs">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                <span>Import JSON Backup</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- Reset To Samples -->
-          <div class="p-4 bg-red-50/60 border border-red-200 rounded-2xl flex items-center justify-between gap-4">
-            <div>
-              <span class="block text-xs font-bold text-red-900">Reset Demo Data</span>
-              <span class="text-[11px] text-red-700/80">Replaces all notes with initial sample ideas.</span>
-            </div>
-            <button onclick="resetToSampleNotes()" class="px-3.5 py-2 text-xs font-bold bg-white hover:bg-red-50 text-red-600 border border-red-400 shadow-[1.5px_1.5px_0px_#dc2626] rounded-xl transition neo-btn flex items-center gap-1.5 whitespace-nowrap">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
-              <span>Reset Samples</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- ==================== TAB 4: ABOUT ==================== -->
-        <div id="settingsContentAbout" class="space-y-4 hidden">
-          <div class="p-5 bg-[#FAF7F5] neo-border-card rounded-2xl flex flex-col items-center text-center gap-3">
-            <img src="../assets/logo.png" alt="IdeaDrop Logo" class="w-24 h-24 object-contain" />
-            <div>
-              <h3 class="font-display font-bold text-lg text-[#000A3A]">IdeaDrop Desktop</h3>
-              <p class="text-xs text-[#FE8A5F] font-bold">v1.0.0 (Calm Neo-Brutalism)</p>
-            </div>
-            <p class="text-xs text-[#6B696F] max-w-md leading-relaxed">
-              A lightning-fast thought capture & review notebook designed for focus, delightful tactile interactions, and offline local-first privacy.
-            </p>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-            <div class="p-3 bg-white neo-border-card rounded-xl">
-              <span class="block font-bold text-[#000A3A] mb-0.5">100% Local-First</span>
-              <span class="text-[#6B696F] text-[11px]">All notes and settings are saved locally in JSON files on your device.</span>
-            </div>
-            <div class="p-3 bg-white neo-border-card rounded-xl">
-              <span class="block font-bold text-[#000A3A] mb-0.5">Native Hotkeys</span>
-              <span class="text-[#6B696F] text-[11px]">Global Windows accelerator powered by Electron register APIs.</span>
-            </div>
-          </div>
-
-          <!-- Live System Performance & Memory Monitor -->
-          <div class="p-4 bg-[#FAF7F5] neo-border-card rounded-2xl flex flex-col gap-3">
-            <div class="flex items-center justify-between">
-              <div>
-                <h4 class="font-bold text-sm text-[#000A3A]">System Performance & Memory</h4>
-                <p class="text-xs text-[#6B696F]">Live resource consumption of IdeaDrop desktop processes.</p>
-              </div>
-              <button onclick="refreshSystemMetrics()" class="px-2.5 py-1 text-xs font-bold bg-white hover:bg-[#C9C9FD] border border-[#000A3A] rounded-lg shadow-[1px_1px_0px_#000A3A] neo-btn flex items-center gap-1.5 text-[#000A3A]">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
-                <span>Refresh</span>
-              </button>
-            </div>
-
-            <div class="grid grid-cols-3 gap-2 text-center">
-              <div class="p-2.5 bg-white neo-border-card rounded-xl">
-                <span id="metricRAM" class="block font-bold text-base text-[#000A3A]">~65 MB</span>
-                <span class="text-[10px] font-bold text-[#6B696F] uppercase">RAM Footprint</span>
-              </div>
-              <div class="p-2.5 bg-white neo-border-card rounded-xl">
-                <span id="metricCPU" class="block font-bold text-base text-emerald-600">0.0%</span>
-                <span class="text-[10px] font-bold text-[#6B696F] uppercase">CPU Load</span>
-              </div>
-              <div class="p-2.5 bg-white neo-border-card rounded-xl">
-                <span id="metricProcesses" class="block font-bold text-base text-emerald-600">Closed (0 RAM)</span>
-                <span class="text-[10px] font-bold text-[#6B696F] uppercase">Spotlight Status</span>
-              </div>
-            </div>
-            
-            <p class="text-[11px] text-[#6B696F] leading-tight">
-              Spotlight is created on-demand and completely destroyed on blur, releasing all memory back to Windows. Inactive CPU animations pause when minimized.
-            </p>
-          </div>
-        </div>
-
-          </div>
-
-          <!-- Modal Footer Inside Right Pane -->
-          <div class="px-6 py-3 border-t border-[#000A3A]/15 bg-[#FAF7F5] flex items-center justify-between shrink-0">
-            <span class="text-[11px] font-medium text-[#6B696F]">All settings save automatically</span>
-            <button onclick="closeSettingsModal()" class="px-5 py-1.5 text-xs font-bold bg-[#C9C9FD] hover:bg-[#b8b8fc] neo-border-card neo-shadow-pill rounded-xl neo-btn text-[#000A3A]">
-              Done
-            </button>
-          </div>
-        </div>
-
       </div>
 
     </div>
   </div>
 
-  <!-- ======================================================== -->
-  <!-- MODAL: CREATE NEW TAG MODAL (Custom Tags in Desktop/Web) -->
-  <!-- ======================================================== -->
-  <div id="newTagModal" class="absolute inset-0 bg-[#000A3A]/40 flex items-center justify-center p-4 z-50 hidden transition-opacity duration-150">
-    <div class="w-full max-w-sm bg-white neo-border-main neo-shadow-modal rounded-2xl p-5 relative select-none">
-      <div class="flex items-center justify-between pb-3 border-b border-[#000A3A]">
-        <div class="flex items-center gap-2">
-          <span class="w-7 h-7 rounded-lg bg-[#C9C9FD] border border-[#000A3A] flex items-center justify-center text-[#000A3A] font-bold text-sm">#</span>
-          <h3 class="font-display font-bold text-base text-[#000A3A]">Create New Tag</h3>
-        </div>
-        <button onclick="closeNewTagModal()" class="w-7 h-7 rounded-lg neo-border-pill hover:bg-zinc-100 flex items-center justify-center font-bold text-xs neo-btn text-[#000A3A]">✕</button>
-      </div>
 
-      <div class="mt-4 flex flex-col gap-3">
-        <label class="text-[11px] font-bold text-[#6B696F] uppercase tracking-wider">Tag Name</label>
-        <input id="newTagNameInput" type="text" placeholder="e.g. Ideas, Reading, Work..." class="w-full px-3.5 py-2.5 bg-[#FAF7F5] neo-border-card rounded-xl font-semibold text-sm text-[#000A3A] focus:outline-none focus:bg-white" onkeydown="if(event.key==='Enter') submitCreateNewTag()" />
-
-        <!-- Quick suggested presets -->
-        <div class="flex items-center gap-1.5 flex-wrap pt-1">
-          <span class="text-[10px] text-[#6B696F] font-semibold">Suggestions:</span>
-          <button onclick="pickSuggestedTag('Ideas')" class="px-2 py-0.5 bg-[#FAF7F5] border border-[#000A3A]/30 rounded-lg text-[11px] hover:bg-[#C9C9FD] transition text-[#000A3A]">Ideas</button>
-          <button onclick="pickSuggestedTag('Personal')" class="px-2 py-0.5 bg-[#FAF7F5] border border-[#000A3A]/30 rounded-lg text-[11px] hover:bg-[#C9C9FD] transition text-[#000A3A]">Personal</button>
-          <button onclick="pickSuggestedTag('Work')" class="px-2 py-0.5 bg-[#FAF7F5] border border-[#000A3A]/30 rounded-lg text-[11px] hover:bg-[#C9C9FD] transition text-[#000A3A]">Work</button>
-          <button onclick="pickSuggestedTag('Reading')" class="px-2 py-0.5 bg-[#FAF7F5] border border-[#000A3A]/30 rounded-lg text-[11px] hover:bg-[#C9C9FD] transition text-[#000A3A]">Reading</button>
-        </div>
-      </div>
-
-      <div class="mt-5 pt-3 border-t border-[#000A3A] flex items-center justify-end gap-2">
-        <button onclick="closeNewTagModal()" class="px-3.5 py-1.5 text-xs font-semibold text-[#6B696F] hover:bg-zinc-100 rounded-xl transition">
-          Cancel
-        </button>
-        <button onclick="submitCreateNewTag()" class="px-4 py-1.5 text-xs font-bold bg-[#C9C9FD] neo-border-card neo-shadow-pill rounded-xl neo-btn text-[#000A3A]">
-          Create Tag
-        </button>
-      </div>
-    </div>
-  </div>
   <!-- ======================================================== -->
   <!-- MODAL: CALM NEO-BRUTALIST CONFIRMATION DIALOG             -->
   <!-- ======================================================== -->
@@ -1732,7 +1503,6 @@
     // State of Notes
     let notes = [];
     let currentTab = 'home'; // 'home' | 'review' | 'archive'
-    let currentFilterTag = 'All';
     let searchQuery = '';
     let currentReminderNoteId = null;
     let draggedNoteId = null;
@@ -1744,6 +1514,15 @@
     const SoundEngine = {
       ctx: null,
       enabled: localStorage.getItem('ideadrop_sound_effects') !== 'false',
+      volumes: {
+        master: parseFloat(localStorage.getItem('ideadrop_vol_master') ?? '1.0'),
+        hover: parseFloat(localStorage.getItem('ideadrop_vol_hover') ?? '0.8'),
+        click: parseFloat(localStorage.getItem('ideadrop_vol_click') ?? '0.9'),
+        drop: parseFloat(localStorage.getItem('ideadrop_vol_drop') ?? '1.0'),
+        review: parseFloat(localStorage.getItem('ideadrop_vol_review') ?? '0.9'),
+        pin: parseFloat(localStorage.getItem('ideadrop_vol_pin') ?? '0.9'),
+        delete: parseFloat(localStorage.getItem('ideadrop_vol_delete') ?? '0.8'),
+      },
 
       init() {
         if (!this.ctx) {
@@ -1755,9 +1534,34 @@
         }
       },
 
+      getVolume(type) {
+        if (!this.enabled) return 0;
+        const master = (typeof this.volumes.master === 'number' && !isNaN(this.volumes.master)) ? this.volumes.master : 1.0;
+        const ind = (typeof this.volumes[type] === 'number' && !isNaN(this.volumes[type])) ? this.volumes[type] : 1.0;
+        return Math.max(0, Math.min(1, master * ind));
+      },
+
+      setVolume(type, val, preview = false) {
+        const num = Math.max(0, Math.min(1, parseFloat(val)));
+        this.volumes[type] = num;
+        localStorage.setItem(`ideadrop_vol_${type}`, num.toString());
+        if (preview && this.enabled) {
+          switch(type) {
+            case 'hover': this.playHover(); break;
+            case 'click': this.playClick(); break;
+            case 'drop': this.playDrop(); break;
+            case 'review': this.playSuccess(); break;
+            case 'pin': this.playPin(); break;
+            case 'delete': this.playDelete(); break;
+            case 'master': this.playClick(); break;
+          }
+        }
+      },
+
       // 1. Hover Enter: Crisp 10ms tactile micro-tick (880Hz -> 420Hz)
       playHover() {
-        if (!this.enabled) return;
+        const vol = this.getVolume('hover');
+        if (vol <= 0.001) return;
         try {
           this.init();
           if (!this.ctx) return;
@@ -1769,7 +1573,7 @@
           osc.frequency.setValueAtTime(880, now);
           osc.frequency.exponentialRampToValueAtTime(420, now + 0.01);
 
-          gain.gain.setValueAtTime(0.03, now);
+          gain.gain.setValueAtTime(0.03 * vol, now);
           gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.01);
 
           osc.connect(gain);
@@ -1781,7 +1585,8 @@
 
       // 2. Idea Capture: Satisfying Acoustic Wood Pop (Clean tactile snap, zero cartoon sweep)
       playDrop() {
-        if (!this.enabled) return;
+        const vol = this.getVolume('drop');
+        if (vol <= 0.001) return;
         try {
           this.init();
           if (!this.ctx) return;
@@ -1793,7 +1598,7 @@
           osc1.type = 'sine';
           osc1.frequency.setValueAtTime(523.25, now);
           osc1.frequency.exponentialRampToValueAtTime(392, now + 0.055);
-          gain1.gain.setValueAtTime(0.14, now);
+          gain1.gain.setValueAtTime(0.14 * vol, now);
           gain1.gain.exponentialRampToValueAtTime(0.0001, now + 0.065);
           osc1.connect(gain1);
           gain1.connect(this.ctx.destination);
@@ -1806,7 +1611,7 @@
           osc2.type = 'triangle';
           osc2.frequency.setValueAtTime(880, now);
           osc2.frequency.exponentialRampToValueAtTime(240, now + 0.018);
-          gain2.gain.setValueAtTime(0.08, now);
+          gain2.gain.setValueAtTime(0.08 * vol, now);
           gain2.gain.exponentialRampToValueAtTime(0.0001, now + 0.02);
           osc2.connect(gain2);
           gain2.connect(this.ctx.destination);
@@ -1819,7 +1624,7 @@
           osc3.type = 'sine';
           osc3.frequency.setValueAtTime(260, now);
           osc3.frequency.exponentialRampToValueAtTime(130, now + 0.04);
-          gain3.gain.setValueAtTime(0.07, now);
+          gain3.gain.setValueAtTime(0.07 * vol, now);
           gain3.gain.exponentialRampToValueAtTime(0.0001, now + 0.045);
           osc3.connect(gain3);
           gain3.connect(this.ctx.destination);
@@ -1830,7 +1635,8 @@
 
       // 3. Success Chime: Marimba completion chord
       playSuccess() {
-        if (!this.enabled) return;
+        const vol = this.getVolume('review');
+        if (vol <= 0.001) return;
         try {
           this.init();
           if (!this.ctx) return;
@@ -1840,7 +1646,7 @@
           const gain1 = this.ctx.createGain();
           osc1.type = 'sine';
           osc1.frequency.setValueAtTime(659.25, now);
-          gain1.gain.setValueAtTime(0.09, now);
+          gain1.gain.setValueAtTime(0.09 * vol, now);
           gain1.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
           osc1.connect(gain1);
           gain1.connect(this.ctx.destination);
@@ -1851,7 +1657,7 @@
           const gain2 = this.ctx.createGain();
           osc2.type = 'sine';
           osc2.frequency.setValueAtTime(880, now + 0.05);
-          gain2.gain.setValueAtTime(0.11, now + 0.05);
+          gain2.gain.setValueAtTime(0.11 * vol, now + 0.05);
           gain2.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
           osc2.connect(gain2);
           gain2.connect(this.ctx.destination);
@@ -1862,7 +1668,8 @@
 
       // 4. Pin Snap: Crisp magnetic latch
       playPin() {
-        if (!this.enabled) return;
+        const vol = this.getVolume('pin');
+        if (vol <= 0.001) return;
         try {
           this.init();
           if (!this.ctx) return;
@@ -1873,7 +1680,7 @@
           osc.frequency.setValueAtTime(1100, this.ctx.currentTime);
           osc.frequency.exponentialRampToValueAtTime(450, this.ctx.currentTime + 0.02);
 
-          gain.gain.setValueAtTime(0.07, this.ctx.currentTime);
+          gain.gain.setValueAtTime(0.07 * vol, this.ctx.currentTime);
           gain.gain.exponentialRampToValueAtTime(0.0001, this.ctx.currentTime + 0.02);
 
           osc.connect(gain);
@@ -1885,7 +1692,8 @@
 
       // 5. Delete Rustle: Soft double-tap rustle
       playDelete() {
-        if (!this.enabled) return;
+        const vol = this.getVolume('delete');
+        if (vol <= 0.001) return;
         try {
           this.init();
           if (!this.ctx) return;
@@ -1897,7 +1705,7 @@
           osc.frequency.setValueAtTime(260, now);
           osc.frequency.exponentialRampToValueAtTime(110, now + 0.045);
 
-          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.setValueAtTime(0.08 * vol, now);
           gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.05);
 
           osc.connect(gain);
@@ -1907,33 +1715,13 @@
         } catch (_) {}
       },
 
-      // 1b. Hover Exit: Gentle 9ms release micro-tick (360Hz -> 200Hz)
-      playHoverExit() {
-        if (!this.enabled) return;
-        try {
-          this.init();
-          if (!this.ctx) return;
-          const now = this.ctx.currentTime;
-          const osc = this.ctx.createOscillator();
-          const gain = this.ctx.createGain();
-
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(360, now);
-          osc.frequency.exponentialRampToValueAtTime(200, now + 0.009);
-
-          gain.gain.setValueAtTime(0.018, now);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.009);
-
-          osc.connect(gain);
-          gain.connect(this.ctx.destination);
-          osc.start(now);
-          osc.stop(now + 0.011);
-        } catch (_) {}
-      },
+      // Permanently disabled per user request
+      playHoverExit() {},
 
       // 7. Tactile Button Click: Crisp mechanical switch snap (high-transient snap + solid body)
       playClick() {
-        if (!this.enabled) return;
+        const vol = this.getVolume('click');
+        if (vol <= 0.001) return;
         try {
           this.init();
           if (!this.ctx) return;
@@ -1945,7 +1733,7 @@
           osc1.type = 'triangle';
           osc1.frequency.setValueAtTime(1400, now);
           osc1.frequency.exponentialRampToValueAtTime(500, now + 0.008);
-          gain1.gain.setValueAtTime(0.09, now);
+          gain1.gain.setValueAtTime(0.09 * vol, now);
           gain1.gain.exponentialRampToValueAtTime(0.0001, now + 0.01);
           osc1.connect(gain1);
           gain1.connect(this.ctx.destination);
@@ -1958,7 +1746,7 @@
           osc2.type = 'sine';
           osc2.frequency.setValueAtTime(480, now);
           osc2.frequency.exponentialRampToValueAtTime(240, now + 0.016);
-          gain2.gain.setValueAtTime(0.07, now);
+          gain2.gain.setValueAtTime(0.07 * vol, now);
           gain2.gain.exponentialRampToValueAtTime(0.0001, now + 0.018);
           osc2.connect(gain2);
           gain2.connect(this.ctx.destination);
@@ -1976,24 +1764,42 @@
       }
     }
 
-    function toggleSoundHoverExit(enabled) {
-      appSettings.hoverSoundExit = Boolean(enabled);
-      saveAppSettings();
-      if (enabled && SoundEngine.enabled) {
-        SoundEngine.playHoverExit();
+    function handleVolumeChange(type, value) {
+      const norm = parseInt(value, 10) / 100;
+      SoundEngine.setVolume(type, norm, true);
+      const cap = type.charAt(0).toUpperCase() + type.slice(1);
+      const label = document.getElementById(`volLabel${cap}`);
+      if (label) label.innerText = `${value}%`;
+    }
+
+    function updateVolumeSlidersUI() {
+      const types = ['master', 'hover', 'click', 'drop', 'review', 'pin', 'delete'];
+      types.forEach(t => {
+        const cap = t.charAt(0).toUpperCase() + t.slice(1);
+        const slider = document.getElementById(`volSlider${cap}`);
+        const label = document.getElementById(`volLabel${cap}`);
+        const val = Math.round((SoundEngine.volumes[t] ?? 1.0) * 100);
+        if (slider) slider.value = val;
+        if (label) label.innerText = `${val}%`;
+      });
+    }
+
+    function openGitHubRepo() {
+      if (window.electronAPI && typeof window.electronAPI.openExternalUrl === 'function') {
+        window.electronAPI.openExternalUrl('https://github.com/itskhalidreda/IdeaDrop');
+      } else {
+        window.open('https://github.com/itskhalidreda/IdeaDrop', '_blank');
       }
     }
 
     // Global Delegated Hover Sound Handler with Element-Level Boundary Tracking
     // Guarantees:
-    // 1. Exactly ONCE on enter, exactly ONCE on exit per button/card (max 2 per button)
+    // 1. Exactly ONCE on enter per button/card
     // 2. 100% silent on inner elements (SVG icons, paths, text spans, padding)
     // 3. ZERO skipped buttons when sweeping the mouse quickly!
     const INTERACTIVE_SELECTOR = 'button, a, .note-card, .sidebar-tab-btn, .settings-tab-btn, [data-hover-sound]';
     let lastEnteredElement = null;
     let lastEnteredTime = 0;
-    let lastExitedElement = null;
-    let lastExitedTime = 0;
 
     document.addEventListener('mouseover', (e) => {
       if (!SoundEngine.enabled) return;
@@ -2015,30 +1821,6 @@
       lastEnteredElement = target;
       lastEnteredTime = now;
       SoundEngine.playHover();
-    });
-
-    document.addEventListener('mouseout', (e) => {
-      if (!SoundEngine.enabled) return;
-      if (appSettings.hoverSoundExit === false) return;
-
-      const leftTarget = e.target.closest(INTERACTIVE_SELECTOR);
-      if (!leftTarget) return;
-
-      const toTarget = e.relatedTarget ? e.relatedTarget.closest(INTERACTIVE_SELECTOR) : null;
-
-      // 1. Moving between children inside the EXACT SAME element -> SILENT!
-      if (leftTarget === toTarget) return;
-
-      // 2. Moving into a child button inside leftTarget -> SILENT!
-      if (toTarget && leftTarget.contains(toTarget)) return;
-
-      // 3. Prevent micro border jitter on the SAME element within 35ms
-      const now = Date.now();
-      if (leftTarget === lastExitedElement && (now - lastExitedTime < 35)) return;
-
-      lastExitedElement = leftTarget;
-      lastExitedTime = now;
-      SoundEngine.playHoverExit();
     });
 
     // Global Delegated Tactile Click Handler (Instant 0ms physical click feedback)
@@ -2365,7 +2147,6 @@
           id: 1,
           title: "Envelope soft using standard",
           excerpt: "Envelope soft using standard design patterns and high-contrast neo-brutalist styling.",
-          tag: "Projects",
           time: "Today, 11 minutes ago",
           pinned: true,
           archived: false,
@@ -2377,7 +2158,6 @@
           id: 2,
           title: "Research Neo-Brutalism typography & warm palette",
           excerpt: "Look into high-contrast 2px borders, cream backgrounds (#FAF7F5), and playful character accents.",
-          tag: "Projects",
           time: "Yesterday",
           pinned: false,
           archived: false,
@@ -2389,7 +2169,6 @@
           id: 3,
           title: "Weekly team sprint planning & roadmap checklist",
           excerpt: "Prepare backlog items, assign owners for capture shortcuts and verify offline storage persistence.",
-          tag: "Projects",
           time: "Jan 12",
           pinned: false,
           archived: false,
@@ -2401,7 +2180,6 @@
           id: 4,
           title: "Tailwind CSS arbitrary variants & dynamic theme tokens",
           excerpt: "Review migration guide for standalone tailwind builds and utility class scoping.",
-          tag: "Learning",
           time: "Jan 10",
           pinned: false,
           archived: false,
@@ -2413,7 +2191,6 @@
           id: 5,
           title: "Electron desktop window frameless drag regions reference",
           excerpt: "titlebar-drag-region and titlebar-no-drag CSS properties for cross-platform custom titlebars.",
-          tag: "Learning",
           time: "Jan 08",
           pinned: false,
           archived: false,
@@ -2493,7 +2270,7 @@
       pinnedListEl.innerHTML = '';
       streamListEl.innerHTML = '';
 
-      // Filter notes according to currentTab, currentFilterTag, and searchQuery
+      // Filter notes according to currentTab and searchQuery
       let filtered = notes.filter(n => {
         if (currentTab === 'archive') {
           if (!n.archived) return false;
@@ -2506,16 +2283,11 @@
           if (n.archived) return false;
         }
 
-        if (currentFilterTag !== 'All' && n.tag.toLowerCase() !== currentFilterTag.toLowerCase()) {
-          return false;
-        }
-
         if (searchQuery) {
           const q = searchQuery.toLowerCase();
           const matchTitle = (n.title || '').toLowerCase().includes(q);
           const matchExcerpt = (n.excerpt || '').toLowerCase().includes(q);
-          const matchTag = (n.tag || '').toLowerCase().includes(q);
-          if (!matchTitle && !matchExcerpt && !matchTag) return false;
+          if (!matchTitle && !matchExcerpt) return false;
         }
 
         return true;
@@ -2662,11 +2434,8 @@
       card.innerHTML = `
         <div class="flex-1 flex flex-col">
           <div class="flex items-start justify-between gap-2 mb-2 min-w-0">
-            <!-- Tag & Timestamp -->
-            <div class="flex items-center gap-1.5 flex-wrap min-w-0 flex-1">
-              <span class="px-2 py-0.5 bg-[#C9C9FD] border border-[#000A3A] rounded-lg text-[11px] font-semibold text-[#000A3A] truncate max-w-[130px]" title="#${escapeHtml(note.tag)}">
-                #${escapeHtml(note.tag)}
-              </span>
+            <!-- Timestamp -->
+            <div class="flex items-center gap-1.5 min-w-0 flex-1">
               <span class="text-xs text-[#6B696F] font-normal note-time-label shrink-0" data-note-id="${note.id}">${escapeHtml(getNoteTimeDisplay(note))}</span>
             </div>
 
@@ -2827,7 +2596,6 @@
         (document.getElementById('settingsModal') && !document.getElementById('settingsModal').classList.contains('hidden')) ||
         (document.getElementById('noteDetailModal') && !document.getElementById('noteDetailModal').classList.contains('hidden')) ||
         (document.getElementById('reminderModal') && !document.getElementById('reminderModal').classList.contains('hidden')) ||
-        (document.getElementById('newTagModal') && !document.getElementById('newTagModal').classList.contains('hidden')) ||
         (document.getElementById('customConfirmModal') && !document.getElementById('customConfirmModal').classList.contains('hidden'))
       );
       if (anyModalOpen) {
@@ -3158,7 +2926,6 @@
         id: newId,
         title: title,
         excerpt: excerpt,
-        tag: currentFilterTag === 'All' ? 'Projects' : currentFilterTag,
         time: "Just now",
         createdAt: newId,
         pinned: false,
@@ -3230,18 +2997,6 @@
       renderNotes();
     }
 
-    function setFilter(tag) {
-      currentFilterTag = tag;
-      document.querySelectorAll('.filter-tag-btn').forEach(btn => {
-        btn.classList.remove('active-tag');
-      });
-      const activeBtn = document.getElementById(`filter${tag}`) || event?.target;
-      if (activeBtn && activeBtn.classList && activeBtn.classList.contains('filter-tag-btn')) {
-        activeBtn.classList.add('active-tag');
-      }
-      renderNotes();
-    }
-
     function handleSearch(val) {
       searchQuery = val.trim();
       const input = document.getElementById('searchInput');
@@ -3290,66 +3045,6 @@
       }
     }
 
-    function ensureTagChipExists(tagName) {
-      const cleaned = (tagName || '').trim();
-      if (!cleaned) return;
-      let btn = document.getElementById(`filter${cleaned}`);
-      if (!btn) {
-        const container = document.getElementById('filterChipsContainer');
-        const plusBtn = document.getElementById('btnAddNewTag');
-        btn = document.createElement('button');
-        btn.id = `filter${cleaned}`;
-        btn.className = 'filter-tag-btn px-3.5 py-1 text-xs font-medium rounded-xl text-[#000A3A]';
-        btn.innerText = cleaned;
-        btn.onclick = () => setFilter(cleaned);
-        if (container && plusBtn) {
-          container.insertBefore(btn, plusBtn);
-        }
-      }
-    }
-
-    // ========================================================
-    // CUSTOM TAG MODAL CONTROLS (Works 100% across Electron & Web)
-    // ========================================================
-    function openNewTagModal() {
-      const modal = document.getElementById('newTagModal');
-      const input = document.getElementById('newTagNameInput');
-      if (modal) {
-        modal.classList.remove('hidden');
-        updateModalOpenState();
-        if (input) {
-          input.value = '';
-          setTimeout(() => input.focus(), 60);
-        }
-      }
-    }
-
-    function closeNewTagModal() {
-      const modal = document.getElementById('newTagModal');
-      if (modal) modal.classList.add('hidden');
-      updateModalOpenState();
-    }
-
-    function pickSuggestedTag(name) {
-      const input = document.getElementById('newTagNameInput');
-      if (input) input.value = name;
-      submitCreateNewTag();
-    }
-
-    function submitCreateNewTag() {
-      const input = document.getElementById('newTagNameInput');
-      if (!input) return;
-      const val = input.value.trim();
-      if (!val) {
-        input.focus();
-        return;
-      }
-      ensureTagChipExists(val);
-      setFilter(val);
-      closeNewTagModal();
-      showToast(`Tag created: #${val}`, ICONS.check);
-    }
-
     // ========================================================
     // SIDEBAR RESPONSIVE COMPACT TOGGLE (Clean Square Buttons)
     // ========================================================
@@ -3365,13 +3060,12 @@
     // SETTINGS & SHORTCUTS MANAGEMENT
     // ========================================================
     let appSettings = {
-      shortcut: 'Alt+Space',
+      shortcut: 'CommandOrControl+Shift+Space',
       defaultViewMode: 'grid',
       mascotEnabled: true,
       zzzEnabled: true,
       autoReviewOnOpen: false,
-      runAtStartup: true,
-      hoverSoundExit: true
+      runAtStartup: true
     };
 
     let isRecordingShortcut = false;
@@ -3473,18 +3167,17 @@
       if (chkStartup) chkStartup.checked = appSettings.runAtStartup !== false;
 
       updateSettingsViewModeBadges(currentViewMode);
-      updateShortcutKbdUI(appSettings.shortcut || 'Alt+Space');
+      updateShortcutKbdUI(appSettings.shortcut || 'CommandOrControl+Shift+Space');
+      updateVolumeSlidersUI();
       cancelRecordingShortcut();
       modal.classList.remove('hidden');
       updateModalOpenState();
 
-      if (targetTab) {
+      if (targetTab && ['general', 'shortcuts', 'about'].includes(targetTab)) {
         switchSettingsTab(targetTab);
       } else {
-        switchSettingsTab(currentSettingsTab);
+        switchSettingsTab(currentSettingsTab || 'general');
       }
-
-      refreshSystemMetrics();
     }
 
     function closeSettingsModal() {
@@ -3497,10 +3190,7 @@
 
     function switchSettingsTab(tabName) {
       currentSettingsTab = tabName;
-      if (tabName === 'about') {
-        refreshSystemMetrics();
-      }
-      const tabs = ['general', 'shortcuts', 'mascot', 'data', 'about'];
+      const tabs = ['general', 'shortcuts', 'about'];
       tabs.forEach(t => {
         const btn = document.getElementById(`btnTab${capitalize(t)}`);
         const content = document.getElementById(`settingsContent${capitalize(t)}`);
@@ -4066,93 +3756,6 @@
     // NOTE DETAIL & EDIT MODAL
     // ========================================================
     let currentDetailNoteId = null;
-    let selectedDetailTag = 'Projects';
-
-    function getAllKnownTags() {
-      const tagSet = new Set(['Projects', 'Learning', 'Personal', 'Ideas', 'Design']);
-      if (Array.isArray(notes)) {
-        notes.forEach(n => {
-          if (n.tag && typeof n.tag === 'string' && n.tag.trim()) {
-            tagSet.add(n.tag.trim());
-          }
-        });
-      }
-      return Array.from(tagSet);
-    }
-
-    function renderNoteDetailTags(currentTag) {
-      selectedDetailTag = currentTag || 'Projects';
-      const container = document.getElementById('noteDetailTagsChips');
-      const preview = document.getElementById('selectedTagPreview');
-      const hiddenInput = document.getElementById('noteDetailTagInput');
-      
-      if (hiddenInput) hiddenInput.value = selectedDetailTag;
-      if (preview) preview.innerText = `#${selectedDetailTag}`;
-      
-      if (!container) return;
-      const allTags = getAllKnownTags();
-      
-      container.innerHTML = allTags.map(tag => {
-        const isSelected = (tag.toLowerCase() === selectedDetailTag.toLowerCase());
-        const activeClass = isSelected 
-          ? 'bg-[#000A3A] text-white border-[#000A3A] font-semibold cursor-default' 
-          : 'bg-white hover:bg-zinc-100 text-[#000A3A] border-zinc-300 hover:border-[#000A3A] font-medium cursor-pointer';
-        return `<button type="button" onclick="selectDetailTag('${escapeHtml(tag)}')" class="px-3 py-1 rounded-lg text-xs border transition-colors ${activeClass}">
-          #${escapeHtml(tag)}
-        </button>`;
-      }).join('');
-    }
-
-    function selectDetailTag(tag) {
-      selectedDetailTag = tag;
-      const tagBadge = document.getElementById('noteDetailTagBadge');
-      const preview = document.getElementById('selectedTagPreview');
-      const hiddenInput = document.getElementById('noteDetailTagInput');
-      
-      if (tagBadge) tagBadge.innerText = `#${tag}`;
-      if (preview) preview.innerText = `#${tag}`;
-      if (hiddenInput) hiddenInput.value = tag;
-
-      renderNoteDetailTags(tag);
-    }
-
-    function toggleInlineNewTagInput(show) {
-      const box = document.getElementById('inlineNewTagBox');
-      const btn = document.getElementById('btnToggleAddTagInline');
-      const input = document.getElementById('inlineNewTagInput');
-
-      if (show) {
-        if (box) {
-          box.classList.remove('hidden');
-          box.classList.add('flex');
-        }
-        if (btn) btn.classList.add('hidden');
-        if (input) {
-          input.value = '';
-          setTimeout(() => input.focus(), 60);
-        }
-      } else {
-        if (box) {
-          box.classList.add('hidden');
-          box.classList.remove('flex');
-        }
-        if (btn) btn.classList.remove('hidden');
-      }
-    }
-
-    function submitInlineNewTag() {
-      const input = document.getElementById('inlineNewTagInput');
-      if (!input) return;
-      const val = input.value.trim();
-      if (!val) {
-        input.focus();
-        return;
-      }
-      ensureTagChipExists(val);
-      selectDetailTag(val);
-      toggleInlineNewTagInput(false);
-      showToast(`Tag added: #${val}`, ICONS.check);
-    }
 
     function openNoteDetailModal(noteId) {
       currentDetailNoteId = noteId;
@@ -4160,26 +3763,18 @@
       if (!note) return;
 
       const modal = document.getElementById('noteDetailModal');
-      const tagBadge = document.getElementById('noteDetailTagBadge');
       const timeEl = document.getElementById('noteDetailTime');
       const titleInput = document.getElementById('noteDetailTitleInput');
       const contentInput = document.getElementById('noteDetailContentInput');
-      const tagInput = document.getElementById('noteDetailTagInput');
       const btnPin = document.getElementById('btnModalPin');
       const btnArchive = document.getElementById('btnModalArchive');
       const reviewBanner = document.getElementById('modalReviewBanner');
       const reminderBanner = document.getElementById('modalReminderBanner');
       const reminderText = document.getElementById('modalReminderText');
 
-      if (tagBadge) tagBadge.innerText = `#${note.tag}`;
       if (timeEl) timeEl.innerText = getNoteTimeDisplay(note);
       if (titleInput) titleInput.value = note.title;
       if (contentInput) contentInput.value = note.excerpt || note.title;
-      if (tagInput) tagInput.value = note.tag;
-
-      // Populate interactive tag chips and reset inline input
-      renderNoteDetailTags(note.tag);
-      toggleInlineNewTagInput(false);
 
       // Pin button styling
       if (btnPin) {
@@ -4252,7 +3847,6 @@
     function closeNoteDetailModal() {
       const modal = document.getElementById('noteDetailModal');
       if (modal) modal.classList.add('hidden');
-      toggleInlineNewTagInput(false);
       currentDetailNoteId = null;
       updateModalOpenState();
     }
@@ -4264,19 +3858,12 @@
 
       const titleInput = document.getElementById('noteDetailTitleInput');
       const contentInput = document.getElementById('noteDetailContentInput');
-      const tagInput = document.getElementById('noteDetailTagInput');
 
       if (titleInput && titleInput.value.trim()) {
         note.title = titleInput.value.trim();
       }
       if (contentInput) {
         note.excerpt = contentInput.value.trim() || note.title;
-      }
-      
-      const targetTag = (selectedDetailTag || (tagInput && tagInput.value.trim()) || note.tag || 'Projects').trim();
-      if (targetTag) {
-        note.tag = targetTag;
-        ensureTagChipExists(targetTag);
       }
 
       // If user edits and saves in Review tab, mark as reviewed
@@ -4409,12 +3996,10 @@
       const noteModal = document.getElementById('noteDetailModal');
       const reminderModal = document.getElementById('reminderModal');
       const settingsModal = document.getElementById('settingsModal');
-      const newTagModal = document.getElementById('newTagModal');
 
       if (e.target === noteModal) closeNoteDetailModal();
       if (e.target === reminderModal) closeReminderModal();
       if (e.target === settingsModal) closeSettingsModal();
-      if (e.target === newTagModal) closeNewTagModal();
       const customConfirmModal = document.getElementById('customConfirmModal');
       if (e.target === customConfirmModal) closeCustomConfirm();
     });
@@ -4435,7 +4020,6 @@
         closeNoteDetailModal();
         closeReminderModal();
         closeSettingsModal();
-        closeNewTagModal();
         return;
       }
 

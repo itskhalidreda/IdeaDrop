@@ -1,7 +1,7 @@
 {
   "name": "ideadrop",
   "version": "1.0.0",
-  "description": "IdeaDrop - Calm Neo-Brutalism Desktop Companion with Living Mascot",
+  "description": "IdeaDrop - Thought Capture & Review Desktop Companion with Living Mascot",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
