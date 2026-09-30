@@ -11,7 +11,9 @@ if (fs.existsSync(electronBin) || fs.existsSync(electronModule)) {
   console.log('  📌 Global Quick Capture: Alt + Space');
   console.log('======================================================\n');
   
-  const child = spawn(electronBin, ['.'], { stdio: 'inherit', shell: true });
+  const electronExe = path.join(__dirname, 'node_modules', 'electron', 'dist', 'electron.exe');
+  const targetBin = fs.existsSync(electronExe) ? electronExe : electronBin;
+  const child = spawn(targetBin, ['.'], { stdio: 'inherit', shell: !fs.existsSync(electronExe) });
   child.on('close', (code) => process.exit(code));
 } else {
   // Check if electron is installed globally
