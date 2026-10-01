@@ -1,4 +1,4 @@
-const { app, BrowserWindow, globalShortcut, ipcMain, screen, Notification } = require('electron');
+const { app, BrowserWindow, globalShortcut, ipcMain, screen, Notification, Tray, Menu } = require('electron');
 const { autoUpdater } = require('electron-updater');
 const path = require('path');
 const fs = require('fs');
@@ -13,6 +13,12 @@ app.commandLine.appendSwitch('disable-software-rasterizer');
 app.commandLine.appendSwitch('disable-http-cache');
 app.commandLine.appendSwitch('js-flags', '--max-old-space-size=64 --optimize_for_size --expose-gc');
 
+let mainWindow = null;
+let spotlightWindow = null;
+let tray = null;
+let reminderCheckInterval = null;
+app.isQuitting = false;
+
 // Single-instance lock: ensures clicking shortcut or app icon focuses existing instance
 const gotTheLock = app.requestSingleInstanceLock();
 if (!gotTheLock) {
@@ -20,19 +26,9 @@ if (!gotTheLock) {
   process.exit(0);
 } else {
   app.on('second-instance', () => {
-    if (mainWindow && !mainWindow.isDestroyed()) {
-      if (mainWindow.isMinimized()) mainWindow.restore();
-      mainWindow.show();
-      mainWindow.focus();
-    } else {
-      createMainWindow();
-    }
+    showMainWindow();
   });
 }
-
-let mainWindow = null;
-let spotlightWindow = null;
-let reminderCheckInterval = null;
 
 // Local Data File Path: in production packaged app, use app.getPath('userData') for guaranteed write access
 function getDataDir() {
@@ -147,6 +143,7 @@ function registerGlobalShortcut(shortcutKey) {
     if (success) {
       currentGlobalShortcut = target;
       console.log(`Global shortcut registered successfully: ${target}`);
+      updateTrayMenu();
       return { success: true, shortcut: target };
     } else {
       console.warn(`Failed to register shortcut: ${target}`);
@@ -169,8 +166,16 @@ function registerGlobalShortcut(shortcutKey) {
 }
 
 // Create Main Desktop Window
-function createMainWindow() {
-  const shouldShow = !isStartupLaunch;
+function createMainWindow(showImmediately = true) {
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    if (mainWindow.isMinimized()) mainWindow.restore();
+    if (showImmediately) {
+      mainWindow.show();
+      mainWindow.focus();
+    }
+    return mainWindow;
+  }
+
   mainWindow = new BrowserWindow({
     width: 1280,
     height: 820,
@@ -181,7 +186,7 @@ function createMainWindow() {
     hasShadow: false, // Avoid OS blurred shadow; our neo-brutalist shadow is rendered on #appRoot
     backgroundColor: '#00000000',
     icon: path.join(__dirname, 'assets', 'icon.png'),
-    show: shouldShow,
+    show: false, // Prevent white flash before HTML paints
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
@@ -193,11 +198,12 @@ function createMainWindow() {
 
   mainWindow.loadFile(path.join(__dirname, 'src', 'index.html'));
 
-  if (shouldShow) {
-    mainWindow.once('ready-to-show', () => {
+  mainWindow.once('ready-to-show', () => {
+    if (showImmediately) {
       mainWindow.show();
-    });
-  }
+      mainWindow.focus();
+    }
+  });
 
   mainWindow.on('maximize', () => {
     if (mainWindow && !mainWindow.isDestroyed()) {
@@ -211,13 +217,96 @@ function createMainWindow() {
     }
   });
 
-  mainWindow.on('closed', () => {
-    mainWindow = null;
-    const settings = loadSettings();
-    if (!settings.runAtStartup && process.platform !== 'darwin') {
-      app.quit();
+  // Intercept window close: hide/minimize to System Tray instead of terminating app
+  mainWindow.on('close', (event) => {
+    if (!app.isQuitting) {
+      event.preventDefault();
+      mainWindow.hide();
     }
   });
+
+  mainWindow.on('closed', () => {
+    mainWindow = null;
+  });
+
+  return mainWindow;
+}
+
+// Show & Focus Main Window (from Tray, second-instance, or desktop shortcut)
+function showMainWindow() {
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    if (mainWindow.isMinimized()) mainWindow.restore();
+    mainWindow.show();
+    mainWindow.focus();
+  } else {
+    createMainWindow(true);
+  }
+}
+
+// System Tray Integration
+function createTray() {
+  if (tray) return;
+
+  const iconPath = process.platform === 'win32'
+    ? path.join(__dirname, 'assets', 'icon.ico')
+    : path.join(__dirname, 'assets', 'icon.png');
+
+  try {
+    tray = new Tray(iconPath);
+  } catch (err) {
+    try {
+      tray = new Tray(path.join(__dirname, 'assets', 'icon.png'));
+    } catch (e2) {
+      console.error('Failed to create tray icon:', e2);
+      return;
+    }
+  }
+
+  updateTrayMenu();
+  tray.setToolTip('IdeaDrop - Thought Capture & Review');
+
+  // Left click on tray icon toggles or brings main window to front
+  tray.on('click', () => {
+    if (mainWindow && !mainWindow.isDestroyed() && mainWindow.isVisible() && !mainWindow.isMinimized()) {
+      mainWindow.hide();
+    } else {
+      showMainWindow();
+    }
+  });
+
+  // Double click always shows main window
+  tray.on('double-click', () => {
+    showMainWindow();
+  });
+}
+
+function updateTrayMenu() {
+  if (!tray || tray.isDestroyed()) return;
+
+  const shortcutText = currentGlobalShortcut
+    ? currentGlobalShortcut.replace(/CommandOrControl/g, 'Ctrl').replace(/\+/g, ' + ')
+    : 'Ctrl + Shift + Space';
+
+  const contextMenu = Menu.buildFromTemplate([
+    {
+      label: 'Open IdeaDrop',
+      click: () => showMainWindow()
+    },
+    {
+      label: `Quick Capture (${shortcutText})`,
+      click: () => toggleSpotlight()
+    },
+    { type: 'separator' },
+    {
+      label: 'Quit IdeaDrop',
+      click: () => {
+        app.isQuitting = true;
+        app.quit();
+      }
+    }
+  ]);
+
+  tray.setContextMenu(contextMenu);
 }
 
 // Background Reminder Watcher & Desktop Notifications
@@ -406,11 +495,14 @@ app.whenReady().then(() => {
   const settings = loadSettings();
   applyStartupSetting(settings.runAtStartup !== false);
 
+  // Initialize System Tray
+  createTray();
+
   if (!isStartupLaunch) {
-    createMainWindow();
+    createMainWindow(true);
   }
   // Note: If launched at Windows startup (--hidden / --spotlight-only), mainWindow is NOT created.
-  // The app runs silently in the background consuming only ~30-35 MB RAM waiting for the global shortcut!
+  // The app runs silently in the background consuming minimal RAM waiting for the global shortcut or tray!
 
   // Register Global Desktop Shortcut from settings
   const regResult = registerGlobalShortcut(settings.shortcut);
@@ -438,10 +530,12 @@ app.whenReady().then(() => {
   }
 
   app.on('activate', () => {
-    if (BrowserWindow.getAllWindows().length === 0) {
-      createMainWindow();
-    }
+    showMainWindow();
   });
+});
+
+app.on('before-quit', () => {
+  app.isQuitting = true;
 });
 
 // App Shutdown
@@ -454,11 +548,16 @@ app.on('will-quit', () => {
     } catch (_) {}
     spotlightWindow = null;
   }
+  if (tray && !tray.isDestroyed()) {
+    try {
+      tray.destroy();
+    } catch (_) {}
+    tray = null;
+  }
 });
 
 app.on('window-all-closed', () => {
-  const settings = loadSettings();
-  if (!settings.runAtStartup && process.platform !== 'darwin') {
+  if (app.isQuitting && process.platform !== 'darwin') {
     app.quit();
   }
 });
@@ -507,7 +606,9 @@ ipcMain.handle('window:isMaximized', () => {
 });
 
 ipcMain.on('window:close', () => {
-  if (mainWindow) mainWindow.close();
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    mainWindow.hide();
+  }
 });
 
 ipcMain.on('spotlight:hide', () => {
