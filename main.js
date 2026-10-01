@@ -804,7 +804,7 @@ function fetchLatestGitHubRelease() {
     const https = require('https');
     const req = https.get({
       hostname: 'api.github.com',
-      path: '/repos/itskhalidreda/IdeaDrop/releases/latest',
+      path: '/repos/itskhalidreda/IdeaDrop-releases/releases/latest',
       headers: {
         'User-Agent': 'IdeaDrop-App/' + currentVersion,
         'Accept': 'application/vnd.github.v3+json'
