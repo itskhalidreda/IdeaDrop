@@ -792,6 +792,15 @@
             </button>
           </div>
 
+          <!-- Edit Tags Button -->
+          <button id="btnEditTags" onclick="openEditTagsModal()" title="Edit Tags" class="px-3 py-1 text-xs font-bold bg-[#FE8A5F] border border-[#000A3A] rounded-xl neo-btn text-[#000A3A] flex items-center gap-1.5 flex-shrink-0 shadow-[2px_2px_0px_#000A3A] hover:shadow-[1px_1px_0px_#000A3A] hover:translate-x-px hover:translate-y-px transition-all">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+            </svg>
+            Edit Tags
+          </button>
+
           <!-- View Mode Toggle (2-Col Grid vs 1-Col List) -->
           <div class="flex items-center p-0.5 bg-white neo-border-card rounded-xl shadow-none flex-shrink-0" title="Switch View Mode">
             <button id="btnViewGrid" onclick="setViewMode('grid')" title="2 Columns (Side by Side)" class="w-7 h-6 rounded-lg flex items-center justify-center text-[#000A3A] transition neo-btn">
@@ -1545,6 +1554,41 @@
         </button>
         <button onclick="submitCreateNewTag()" class="px-4 py-1.5 text-xs font-bold bg-[#C9C9FD] neo-border-card neo-shadow-pill rounded-xl neo-btn text-[#000A3A]">
           Create Tag
+        </button>
+      </div>
+    </div>
+  </div>
+  <!-- ======================================================== -->
+  <!-- MODAL: EDIT TAGS MODAL                                   -->
+  <!-- ======================================================== -->
+  <div id="editTagsModal" class="absolute inset-0 bg-[#000A3A]/40 flex items-center justify-center p-4 z-50 hidden transition-opacity duration-150">
+    <div class="w-full max-w-sm bg-white neo-border-main neo-shadow-modal rounded-2xl p-5 relative select-none flex flex-col" style="max-height: 80vh;">
+      <!-- Header -->
+      <div class="flex items-center justify-between pb-3 border-b border-[#000A3A] flex-shrink-0">
+        <div class="flex items-center gap-2">
+          <span class="w-7 h-7 rounded-lg bg-[#FE8A5F] border border-[#000A3A] flex items-center justify-center text-[#000A3A]">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+            </svg>
+          </span>
+          <h3 class="font-display font-bold text-base text-[#000A3A]">Edit Tags</h3>
+        </div>
+        <button onclick="closeEditTagsModal()" class="w-7 h-7 rounded-lg neo-border-pill hover:bg-zinc-100 flex items-center justify-center font-bold text-xs neo-btn text-[#000A3A]">✕</button>
+      </div>
+
+      <!-- Tags List -->
+      <div id="editTagsListContainer" class="flex-1 overflow-y-auto custom-scrollbar mt-3 flex flex-col gap-2 pr-1">
+        <!-- populated by renderEditTagsList() -->
+      </div>
+
+      <!-- Empty State -->
+      <p id="editTagsEmptyState" class="text-xs text-[#6B696F] italic text-center py-6 hidden">No custom tags yet. Use the + button to add some.</p>
+
+      <!-- Footer -->
+      <div class="mt-4 pt-3 border-t border-[#000A3A] flex items-center justify-end flex-shrink-0">
+        <button onclick="closeEditTagsModal()" class="px-4 py-1.5 text-xs font-bold bg-[#000A3A] text-white rounded-xl neo-btn shadow-[2px_2px_0px_#FE8A5F]">
+          Done
         </button>
       </div>
     </div>
@@ -3135,29 +3179,13 @@
 
       const allTags = getAllKnownTags();
       allTags.forEach(tag => {
-        const chip = document.createElement('div');
+        const chip = document.createElement('button');
+        chip.type = 'button';
         chip.id = `filter${tag}`;
         const isActive = (currentFilterTag.toLowerCase() === tag.toLowerCase());
-        chip.className = `filter-tag-btn custom-tag-chip inline-flex items-center rounded-xl text-xs pl-3 pr-1.5 py-0.5 text-[#000A3A] group select-none cursor-pointer ${isActive ? 'active-tag' : ''}`;
-        
-        chip.innerHTML = `
-          <span class="font-medium mr-1.5">${escapeHtml(tag)}</span>
-          <button type="button" class="w-4 h-4 rounded-full flex items-center justify-center text-[#6B696F] hover:text-red-600 hover:bg-black/10 transition text-[9px] font-bold" title="Delete tag #${escapeHtml(tag)}">
-            ✕
-          </button>
-        `;
-
-        chip.onclick = (e) => {
-          if (e.target.closest('button')) return;
-          setFilter(tag);
-        };
-
-        const delBtn = chip.querySelector('button');
-        if (delBtn) {
-          delBtn.onclick = (e) => {
-            confirmDeleteCustomTag(tag, e);
-          };
-        }
+        chip.className = `filter-tag-btn custom-tag-chip px-3.5 py-1 rounded-xl text-xs font-medium text-[#000A3A] select-none cursor-pointer ${isActive ? 'active-tag' : ''}`;
+        chip.textContent = tag;
+        chip.onclick = () => setFilter(tag);
 
         container.insertBefore(chip, plusBtn);
       });
@@ -3232,6 +3260,7 @@
       renderAllFilterChips();
       renderNotes();
       renderNoteDetailTags(selectedDetailTag);
+      renderEditTagsList();
       SoundEngine.playDelete();
       showToast(`Tag #${clean} deleted`, ICONS.trash);
     }
@@ -3240,6 +3269,158 @@
       saveCustomTag(tagName);
       renderAllFilterChips();
     }
+
+    // ========================================================
+    // EDIT TAGS MODAL
+    // ========================================================
+    function openEditTagsModal() {
+      const modal = document.getElementById('editTagsModal');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      updateModalOpenState();
+      renderEditTagsList();
+    }
+
+    function closeEditTagsModal() {
+      const modal = document.getElementById('editTagsModal');
+      if (modal) modal.classList.add('hidden');
+      updateModalOpenState();
+    }
+
+    function renderEditTagsList() {
+      const container = document.getElementById('editTagsListContainer');
+      const emptyState = document.getElementById('editTagsEmptyState');
+      if (!container) return;
+
+      const allTags = getAllKnownTags();
+
+      if (allTags.length === 0) {
+        container.innerHTML = '';
+        if (emptyState) emptyState.classList.remove('hidden');
+        return;
+      }
+      if (emptyState) emptyState.classList.add('hidden');
+
+      container.innerHTML = allTags.map(tag => `
+        <div class="flex items-center gap-2 p-2 rounded-xl border border-zinc-200 bg-[#FAF7F5] group" id="editTagRow_${escapeHtml(tag)}">
+          <!-- Tag Label / Rename Input -->
+          <div class="flex-1 min-w-0">
+            <span id="editTagLabel_${escapeHtml(tag)}" class="text-sm font-semibold text-[#000A3A] truncate block">#${escapeHtml(tag)}</span>
+            <input
+              id="editTagInput_${escapeHtml(tag)}"
+              type="text"
+              value="${escapeHtml(tag)}"
+              class="hidden w-full px-2 py-1 text-sm font-semibold text-[#000A3A] bg-white neo-border-card rounded-lg focus:outline-none"
+              onkeydown="if(event.key==='Enter') submitRenameTag('${escapeHtml(tag)}'); if(event.key==='Escape') cancelRenameTag('${escapeHtml(tag)}');"
+            />
+          </div>
+          <!-- Rename / Confirm Buttons -->
+          <button id="editTagRenameBtn_${escapeHtml(tag)}" onclick="startRenameTag('${escapeHtml(tag)}')" title="Rename tag" class="w-7 h-7 rounded-lg border border-zinc-300 bg-white flex items-center justify-center text-[#6B696F] hover:text-[#000A3A] hover:border-[#000A3A] transition neo-btn flex-shrink-0">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+            </svg>
+          </button>
+          <button id="editTagConfirmBtn_${escapeHtml(tag)}" onclick="submitRenameTag('${escapeHtml(tag)}')" title="Save rename" class="hidden w-7 h-7 rounded-lg border border-green-400 bg-green-50 flex items-center justify-center text-green-600 hover:bg-green-100 transition neo-btn flex-shrink-0">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+          </button>
+          <button id="editTagCancelBtn_${escapeHtml(tag)}" onclick="cancelRenameTag('${escapeHtml(tag)}')" title="Cancel rename" class="hidden w-7 h-7 rounded-lg border border-zinc-300 bg-white flex items-center justify-center text-[#6B696F] hover:text-red-500 hover:border-red-400 transition neo-btn flex-shrink-0">
+            ✕
+          </button>
+          <!-- Delete Button -->
+          <button onclick="confirmDeleteCustomTag('${escapeHtml(tag)}', event)" title="Delete tag" class="w-7 h-7 rounded-lg border border-zinc-300 bg-white flex items-center justify-center text-[#6B696F] hover:text-red-600 hover:border-red-400 hover:bg-red-50 transition neo-btn flex-shrink-0">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+            </svg>
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function startRenameTag(tag) {
+      const label = document.getElementById(`editTagLabel_${tag}`);
+      const input = document.getElementById(`editTagInput_${tag}`);
+      const renameBtn = document.getElementById(`editTagRenameBtn_${tag}`);
+      const confirmBtn = document.getElementById(`editTagConfirmBtn_${tag}`);
+      const cancelBtn = document.getElementById(`editTagCancelBtn_${tag}`);
+      if (label) label.classList.add('hidden');
+      if (input) { input.classList.remove('hidden'); setTimeout(() => { input.focus(); input.select(); }, 30); }
+      if (renameBtn) renameBtn.classList.add('hidden');
+      if (confirmBtn) confirmBtn.classList.remove('hidden');
+      if (cancelBtn) cancelBtn.classList.remove('hidden');
+    }
+
+    function cancelRenameTag(tag) {
+      const label = document.getElementById(`editTagLabel_${tag}`);
+      const input = document.getElementById(`editTagInput_${tag}`);
+      const renameBtn = document.getElementById(`editTagRenameBtn_${tag}`);
+      const confirmBtn = document.getElementById(`editTagConfirmBtn_${tag}`);
+      const cancelBtn = document.getElementById(`editTagCancelBtn_${tag}`);
+      if (input) input.value = tag; // reset
+      if (label) label.classList.remove('hidden');
+      if (input) input.classList.add('hidden');
+      if (renameBtn) renameBtn.classList.remove('hidden');
+      if (confirmBtn) confirmBtn.classList.add('hidden');
+      if (cancelBtn) cancelBtn.classList.add('hidden');
+    }
+
+    function submitRenameTag(oldTag) {
+      const input = document.getElementById(`editTagInput_${oldTag}`);
+      if (!input) return;
+      const newTag = (input.value || '').trim().replace(/^#+/, '').trim();
+      if (!newTag) { showToast('Tag name cannot be empty', ICONS.check); return; }
+      if (newTag.toLowerCase() === oldTag.toLowerCase()) { cancelRenameTag(oldTag); return; }
+
+      // Check duplicate
+      const existing = getAllKnownTags();
+      if (existing.some(t => t.toLowerCase() === newTag.toLowerCase())) {
+        showToast(`Tag "#${newTag}" already exists`, ICONS.check);
+        return;
+      }
+
+      renameCustomTag(oldTag, newTag);
+    }
+
+    function renameCustomTag(oldName, newName) {
+      // Update localStorage
+      try {
+        let list = JSON.parse(localStorage.getItem('ideadrop_custom_tags') || '[]');
+        list = list.map(t => t.toLowerCase() === oldName.toLowerCase() ? newName : t);
+        localStorage.setItem('ideadrop_custom_tags', JSON.stringify(list));
+      } catch (_) {}
+
+      // Update all notes with this tag
+      let updatedAny = false;
+      if (Array.isArray(notes)) {
+        notes.forEach(n => {
+          if (n.tag && n.tag.toLowerCase() === oldName.toLowerCase()) {
+            n.tag = newName;
+            updatedAny = true;
+          }
+        });
+      }
+      if (updatedAny) persistNotes();
+
+      // Update current filter if needed
+      if (currentFilterTag.toLowerCase() === oldName.toLowerCase()) {
+        currentFilterTag = newName;
+      }
+
+      // Update selectedDetailTag if needed
+      if (selectedDetailTag && selectedDetailTag.toLowerCase() === oldName.toLowerCase()) {
+        selectedDetailTag = newName;
+      }
+
+      renderAllFilterChips();
+      renderNotes();
+      renderNoteDetailTags(selectedDetailTag);
+      renderEditTagsList();
+      showToast(`Tag renamed to #${newName}`, ICONS.check);
+    }
+
 
     // ========================================================
     // CUSTOM TAG MODAL CONTROLS (Works 100% across Electron & Web)
@@ -4177,12 +4358,9 @@
           ? 'bg-[#000A3A] text-white border-[#000A3A] font-semibold' 
           : 'bg-white hover:bg-zinc-100 text-[#000A3A] border-zinc-300 hover:border-[#000A3A] font-medium';
         return `
-          <div class="inline-flex items-center rounded-lg border text-xs pl-2.5 pr-1 py-0.5 transition-colors ${activeClass} select-none cursor-pointer group">
-            <span onclick="selectDetailTag('${escapeHtml(tag)}')">#${escapeHtml(tag)}</span>
-            <button type="button" onclick="confirmDeleteCustomTag('${escapeHtml(tag)}', event)" class="w-4 h-4 ml-1 rounded-full flex items-center justify-center ${isSelected ? 'text-zinc-300 hover:text-red-300' : 'text-zinc-400 hover:text-red-600'} hover:bg-black/10 transition text-[9px] font-bold" title="Delete tag #${escapeHtml(tag)}">
-              ✕
-            </button>
-          </div>
+          <button type="button" onclick="selectDetailTag('${escapeHtml(tag)}')" class="inline-flex items-center rounded-lg border text-xs px-2.5 py-0.5 transition-colors ${activeClass} select-none cursor-pointer">
+            #${escapeHtml(tag)}
+          </button>
         `;
       }).join('');
     }
