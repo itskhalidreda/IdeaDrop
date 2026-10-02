@@ -85,11 +85,35 @@ function init(dataDir) {
   }
 }
 
+// Helper to guarantee Supabase is always instantiated
+function ensureClient() {
+  if (supabase) return true;
+  let defaultDataDir = path.join(__dirname, '..', '..', 'data');
+  try {
+    const { app } = require('electron');
+    if (app && app.isPackaged) {
+      defaultDataDir = path.join(app.getPath('userData'), 'data');
+    }
+  } catch (_) {}
+  if (!fs.existsSync(defaultDataDir)) {
+    try { fs.mkdirSync(defaultDataDir, { recursive: true }); } catch (_) {}
+  }
+  return init(defaultDataDir);
+}
+
+// Auto-initialize immediately at module load time
+try {
+  ensureClient();
+} catch (e) {
+  console.warn('[Supabase] Module auto-init warning:', e);
+}
+
 /**
  * Sign up a new user with Email and Password
  */
 async function signUp(email, password, displayName = '') {
-  if (!supabase) return { success: false, error: 'Database service not initialized' };
+  ensureClient();
+  if (!supabase) return { success: false, error: 'Database service could not be initialized' };
   try {
     const { data, error } = await supabase.auth.signUp({
       email: email.trim(),
@@ -121,7 +145,8 @@ async function signUp(email, password, displayName = '') {
  * Sign in an existing user
  */
 async function signIn(email, password) {
-  if (!supabase) return { success: false, error: 'Database service not initialized' };
+  ensureClient();
+  if (!supabase) return { success: false, error: 'Database service could not be initialized' };
   try {
     const { data, error } = await supabase.auth.signInWithPassword({
       email: email.trim(),
@@ -147,7 +172,8 @@ async function signIn(email, password) {
  * Sign out current user
  */
 async function signOut() {
-  if (!supabase) return { success: false, error: 'Database service not initialized' };
+  ensureClient();
+  if (!supabase) return { success: false, error: 'Database service could not be initialized' };
   try {
     await supabase.auth.signOut();
     currentSession = null;
@@ -166,6 +192,7 @@ async function signOut() {
  * Get current authenticated user and session
  */
 async function getCurrentUser() {
+  ensureClient();
   if (!supabase) return { user: null, session: null };
   try {
     const { data } = await supabase.auth.getSession();
@@ -183,7 +210,8 @@ async function getCurrentUser() {
  * Send password reset email
  */
 async function resetPassword(email) {
-  if (!supabase) return { success: false, error: 'Database service not initialized' };
+  ensureClient();
+  if (!supabase) return { success: false, error: 'Database service could not be initialized' };
   try {
     const { error } = await supabase.auth.resetPasswordForEmail(email.trim());
     if (error) return { success: false, error: error.message };
@@ -268,7 +296,8 @@ function dbRowToLocalNote(row) {
  * Bidirectional Sync between Local Notes and Cloud Supabase
  */
 async function syncNotes(localNotes = []) {
-  if (!supabase) return { success: false, error: 'Database service not initialized', notes: localNotes };
+  ensureClient();
+  if (!supabase) return { success: false, error: 'Database service could not be initialized', notes: localNotes };
   
   const { user } = await getCurrentUser();
   if (!user) {
