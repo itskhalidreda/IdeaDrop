@@ -94,7 +94,7 @@
       <div class="flex items-start gap-3 w-full">
         <textarea id="spotlightInput" 
                   rows="1" 
-                  placeholder="Type a thought or paste a link..." 
+                  placeholder="What's on your mind?..." 
                   class="w-full text-base md:text-lg font-medium text-[#000A3A] placeholder-[#6B696F]/50 bg-transparent focus:outline-none resize-none leading-relaxed custom-scrollbar block min-h-[32px] max-h-[110px]" 
                   autofocus></textarea>
       </div>
@@ -121,6 +121,31 @@
     const mascotContainer = document.getElementById('spotlightMascotContainer');
     const wrapper = document.getElementById('spotlightContentWrapper');
 
+    // Friendly mascot opening greeting placeholders
+    const MASCOT_PLACEHOLDERS = [
+      "Ready when you are... what's on your mind?...",
+      "What's inspiring you today?...",
+      "Got a quick thought? Let's write it down...",
+      "What's on your mind?...",
+      "Drop an idea here, I'll keep it safe...",
+      "Whisper a thought to me...",
+      "What's floating in your head right now?...",
+      "Drop a spark before it fades...",
+      "Drop your thought, I've got you covered...",
+      "Tell me what you're thinking...",
+      "I'm all ears! What's on your mind?..."
+    ];
+
+    let lastPlaceholderIndex = -1;
+    function getRandomPlaceholder() {
+      let newIndex;
+      do {
+        newIndex = Math.floor(Math.random() * MASCOT_PLACEHOLDERS.length);
+      } while (newIndex === lastPlaceholderIndex && MASCOT_PLACEHOLDERS.length > 1);
+      lastPlaceholderIndex = newIndex;
+      return MASCOT_PLACEHOLDERS[newIndex];
+    }
+
     const minInputHeight = 32;
     const maxInputHeight = 110; // ~4 lines limit before scrolling
     let isDismissing = false;
@@ -142,6 +167,7 @@
       input.value = '';
       input.style.height = minInputHeight + 'px';
       input.style.overflowY = 'hidden';
+      input.placeholder = getRandomPlaceholder();
       if (mascotImg) {
         mascotImg.src = "../assets/mascot/peeking.svg";
         mascotImg.className = "w-[79px] h-[62px] object-contain block drop-shadow-none";
@@ -151,7 +177,7 @@
     function showSpotlightContent() {
       isDismissing = false;
       resetInputBox();
-      input.placeholder = "Type a thought or paste a link...";
+      input.placeholder = getRandomPlaceholder();
       input.classList.remove('text-[#FE8A5F]');
       if (mascotContainer) mascotContainer.classList.remove('animate-jump');
 

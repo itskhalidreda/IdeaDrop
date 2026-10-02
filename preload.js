@@ -13,6 +13,10 @@ contextBridge.exposeInMainWorld('electronAPI', {
   closeWindow: () => ipcRenderer.send('window:close'),
   isMaximized: () => ipcRenderer.invoke('window:isMaximized'),
   onMaximizedChanged: (callback) => ipcRenderer.on('window:maximized-changed', (_event, value) => callback(value)),
+  toggleFullScreen: () => ipcRenderer.send('window:toggleFullScreen'),
+  isFullScreen: () => ipcRenderer.invoke('window:isFullScreen'),
+  onFullScreenChanged: (callback) => ipcRenderer.on('window:fullscreen-changed', (_event, value) => callback(value)),
+
 
   // Global Spotlight
   toggleSpotlight: () => ipcRenderer.send('spotlight:toggle'),
@@ -36,5 +40,12 @@ contextBridge.exposeInMainWorld('electronAPI', {
   getAppVersion: () => ipcRenderer.invoke('app:getVersion'),
   checkForUpdates: () => ipcRenderer.invoke('updater:check'),
   restartAndInstallUpdate: () => ipcRenderer.invoke('updater:restartAndInstall'),
-  onUpdateStatus: (callback) => ipcRenderer.on('updater:status', (_event, data) => callback(data))
+  onUpdateStatus: (callback) => ipcRenderer.on('updater:status', (_event, data) => callback(data)),
+  getReleaseNotes: (tag) => ipcRenderer.invoke('updater:getReleaseNotes', tag),
+
+  // External URLs, DevTools & Links
+  openExternal: (url) => ipcRenderer.invoke('app:openExternal', url),
+  toggleDevTools: () => ipcRenderer.send('app:toggleDevTools')
 });
+
+

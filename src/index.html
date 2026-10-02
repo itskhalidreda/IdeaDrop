@@ -79,6 +79,17 @@
       -webkit-app-region: no-drag;
     }
 
+    /* Hide default number input spinners / arrows */
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none !important;
+      margin: 0 !important;
+    }
+    input[type=number] {
+      -moz-appearance: textfield !important;
+      appearance: textfield !important;
+    }
+
     /* Neo-Brutalist Border & Shadow Utilities (Refined Calm Neo-Brutalism) */
     .neo-border-main {
       border: 1.5px solid #000A3A;
@@ -93,7 +104,7 @@
       border: 1px solid #000A3A;
     }
     .neo-shadow-window {
-      box-shadow: 4px 4px 0px #000A3A;
+      box-shadow: none !important;
     }
     .neo-shadow-card {
       box-shadow: 0px 3px 0px #000A3A;
@@ -194,15 +205,17 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-width: 22px;
-      height: 22px;
-      padding: 0 5px;
+      min-width: 1.45rem;
+      height: 1.45rem;
+      padding: 0 0.35rem;
       border-radius: 6px;
-      font-size: 11px;
+      font-size: 0.72rem;
       font-weight: 700;
       line-height: 1;
       border: 1px solid #000A3A;
       cursor: pointer;
+      flex-shrink: 0 !important;
+      margin-left: 0.5rem;
       transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
@@ -235,11 +248,21 @@
     }
 
     /* ========================================================
+       SIDEBAR SIZING (Dynamic rem scaling for all font sizes)
+       ======================================================== */
+    #appSidebar:not(.sidebar-compact) {
+      width: 16.5rem !important;
+      min-width: 14.5rem !important;
+      padding: 1.25rem 1rem !important;
+    }
+
+    /* ========================================================
        COMPACT SIDEBAR MODE (Square buttons & WhatsApp badges)
        ======================================================== */
     #appSidebar.sidebar-compact {
-      width: 76px !important;
-      padding: 20px 12px !important;
+      width: 4.8rem !important;
+      min-width: 4.8rem !important;
+      padding: 1.25rem 0.6rem !important;
       align-items: center !important;
     }
     #appSidebar.sidebar-compact #sidebarBrandTitle {
@@ -250,16 +273,16 @@
       width: 100% !important;
     }
     #appSidebar.sidebar-compact #btnToggleSidebar {
-      width: 48px !important;
-      height: 48px !important;
+      width: 3rem !important;
+      height: 3rem !important;
       border-radius: 14px !important;
       display: flex !important;
       align-items: center !important;
       justify-content: center !important;
     }
     #appSidebar.sidebar-compact #btnToggleSidebar svg {
-      width: 20px !important;
-      height: 20px !important;
+      width: 1.25rem !important;
+      height: 1.25rem !important;
     }
     #appSidebar.sidebar-compact .sidebar-label {
       display: none !important;
@@ -269,8 +292,8 @@
       width: 100% !important;
     }
     #appSidebar.sidebar-compact .sidebar-tab-btn {
-      width: 48px !important;
-      height: 48px !important;
+      width: 3rem !important;
+      height: 3rem !important;
       padding: 0 !important;
       justify-content: center !important;
       border-radius: 14px !important;
@@ -284,16 +307,17 @@
     /* WhatsApp style notification badge on top-right corner of square */
     #appSidebar.sidebar-compact .tab-badge {
       position: absolute !important;
-      top: -5px !important;
-      right: -5px !important;
-      min-width: 18px !important;
-      height: 18px !important;
-      padding: 0 4px !important;
-      font-size: 10px !important;
+      top: -0.3rem !important;
+      right: -0.3rem !important;
+      min-width: 1.25rem !important;
+      height: 1.25rem !important;
+      padding: 0 0.25rem !important;
+      font-size: 0.65rem !important;
       font-weight: 800 !important;
       border-radius: 9999px !important;
       box-shadow: 1px 1px 0px #000A3A !important;
       z-index: 10;
+      margin-left: 0 !important;
     }
     #appSidebar.sidebar-compact .sidebar-footer {
       width: 100% !important;
@@ -301,31 +325,96 @@
       justify-content: center !important;
     }
     #appSidebar.sidebar-compact .sidebar-settings-btn {
-      width: 48px !important;
-      height: 48px !important;
+      width: 3rem !important;
+      height: 3rem !important;
       padding: 0 !important;
       justify-content: center !important;
       border-radius: 14px !important;
     }
 
     /* ========================================================
-       DRAG AND DROP REORDERING ANIMATIONS
+       DRAG AND DROP REORDERING & TACTILE ANIMATIONS
        ======================================================== */
     .note-card {
-      transition: transform 0.18s cubic-bezier(0.2, 0, 0, 1), box-shadow 0.18s cubic-bezier(0.2, 0, 0, 1), opacity 0.18s ease;
+      transition: transform 0.2s cubic-bezier(0.2, 0, 0, 1), box-shadow 0.2s cubic-bezier(0.2, 0, 0, 1), opacity 0.18s ease, background-color 0.18s ease;
     }
+    /* Heavy dashed stroke placeholder for dragged card */
     .note-card.dragging-card {
       opacity: 0.35 !important;
-      transform: scale(0.97) !important;
-      border-style: dashed !important;
-      border-color: #FE8A5F !important;
-      background-color: #FFF6F0 !important;
+      transform: scale(0.96) !important;
+      border: 2.5px dashed #000A3A !important;
+      background-color: #FAF7F5 !important;
+      box-shadow: none !important;
+      animation: none !important;
     }
+    /* Target card moves away / dips down to make room */
     .note-card.drag-over-indicator {
-      transform: translateY(-3px) scale(1.02) !important;
+      transform: translateY(14px) scale(0.95) !important;
+      border: 2px solid #000A3A !important;
+      box-shadow: 0px 2px 0px #000A3A !important;
+      background-color: #C9C9FD !important;
+      opacity: 0.9 !important;
+      animation: none !important;
+      transition: transform 0.2s cubic-bezier(0.2, 0, 0, 1), background-color 0.2s ease !important;
+    }
+
+
+    /* Note Content textarea custom scrollbar */
+    #noteDetailContentInput::-webkit-scrollbar {
+      width: 6px;
+    }
+    #noteDetailContentInput::-webkit-scrollbar-track {
+      background: transparent;
+      margin: 6px 0;
+    }
+    #noteDetailContentInput::-webkit-scrollbar-thumb {
+      background: rgba(0, 10, 58, 0.2);
+      border-radius: 9999px;
+    }
+    #noteDetailContentInput::-webkit-scrollbar-thumb:hover {
+      background: rgba(0, 10, 58, 0.4);
+    }
+    /* ========================================================
+       TAG DRAG & DROP AND TRASH BASKET ANIMATIONS
+       ======================================================== */
+    .custom-tag-chip {
+      cursor: grab !important;
+      transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .custom-tag-chip:active {
+      cursor: grabbing !important;
+    }
+    .custom-tag-chip.dragging-tag {
+      opacity: 0.35 !important;
+      transform: scale(0.92) !important;
+      border: 1.5px dashed #000A3A !important;
+      background-color: #FAF7F5 !important;
+    }
+    .custom-tag-chip.tag-reorder-target {
+      transform: scale(1.08) !important;
       border-color: #000A3A !important;
-      box-shadow: 0px 6px 0px #000A3A !important;
-      background-color: #F4F2FF !important;
+      background-color: #C9C9FD !important;
+      box-shadow: 2px 2px 0px #000A3A !important;
+    }
+    .note-card.tag-over-note-indicator {
+      border: 2px solid #000A3A !important;
+      box-shadow: 0px 4px 0px #000A3A !important;
+      background-color: #E2E1FE !important;
+      transform: translateY(-2px) scale(1.02) !important;
+      transition: transform 0.15s ease, background-color 0.15s ease !important;
+    }
+
+    /* Accessibility Font Scaling Transition & Readability */
+    html {
+      transition: font-size 0.15s ease-out;
+    }
+    .font-scale-large #noteDetailContentInput,
+    .font-scale-large .note-card p {
+      line-height: 1.6 !important;
+    }
+    .font-scale-xlarge #noteDetailContentInput,
+    .font-scale-xlarge .note-card p {
+      line-height: 1.7 !important;
     }
 
     /* 2-Column Notes Grid & 1-Column List Layouts */
@@ -356,7 +445,7 @@
       box-shadow: 4px 4px 0px #000A3A;
     }
     .neo-shadow-window {
-      box-shadow: 6px 6px 0px #000A3A;
+      box-shadow: none !important;
     }
 
     /* Interactive button press */
@@ -659,10 +748,10 @@
     }
   </style>
 </head>
-<body id="appBody" class="w-screen h-screen flex flex-col bg-transparent p-3 select-none overflow-hidden">
+<body id="appBody" class="w-screen h-screen flex flex-col bg-transparent p-2 select-none overflow-hidden">
 
-  <!-- MAIN APPLICATION WINDOW FRAME (Custom Neo-Brutalist Frame with Hard Shadow) -->
-  <div id="appRoot" class="w-full h-full flex flex-col bg-[#FAF7F5] neo-border-main neo-shadow-window rounded-2xl overflow-hidden relative transition-all duration-150">
+  <!-- MAIN APPLICATION WINDOW FRAME (Custom Neo-Brutalist Frame with Clean Rounded Border) -->
+  <div id="appRoot" class="w-full h-full flex flex-col bg-[#FAF7F5] neo-border-main rounded-2xl overflow-hidden relative transition-all duration-150">
 
     <!-- NATIVE DESKTOP CUSTOM TITLE BAR (Draggable) -->
     <header ondblclick="handleWindowMaximize()" class="h-10 bg-[#FAF7F5] border-b border-[#000A3A] flex items-center justify-between px-3 titlebar-drag-region flex-shrink-0 select-none">
@@ -692,7 +781,7 @@
   <div class="flex-1 flex overflow-hidden relative">
 
     <!-- LEFT SIDEBAR (Matching Figma Reference & Compact Mode Support) -->
-    <aside id="appSidebar" class="w-[230px] transition-all duration-200 bg-[#FAF7F5] border-r border-[#000A3A] flex flex-col justify-between p-5 select-none flex-shrink-0 overflow-hidden">
+    <aside id="appSidebar" class="w-[16.5rem] transition-all duration-200 bg-[#FAF7F5] border-r border-[#000A3A] flex flex-col justify-between p-5 select-none flex-shrink-0 overflow-hidden">
       <div class="flex flex-col gap-6 w-full">
 
         <!-- App Brand Header -->
@@ -710,40 +799,40 @@
         <!-- Navigation Menu -->
         <nav class="sidebar-nav flex flex-col gap-2.5 w-full">
           <!-- Home Navigation -->
-          <button id="navHome" onclick="switchSidebarTab('home')" class="sidebar-tab-btn active-tab w-full flex items-center justify-between px-3.5 py-2.5 text-sm font-semibold text-[#000A3A]" title="Home">
-            <span class="tab-content-wrapper flex items-center gap-3">
+          <button id="navHome" onclick="switchSidebarTab('home')" class="sidebar-tab-btn active-tab w-full flex items-center justify-between px-3 py-2.5 text-sm font-semibold text-[#000A3A]" title="Home">
+            <span class="tab-content-wrapper flex items-center gap-2.5 min-w-0 flex-1">
               <span id="navHomeIconContainer" class="flex-shrink-0">
                 <svg class="w-5 h-5 text-current" viewBox="32 105 24 24" fill="currentColor">
                   <path fill-rule="evenodd" clip-rule="evenodd" d="M53 115.15V122.967C53 125.194 51.2091 127 49 127H39C36.7909 127 35 125.194 35 122.967V115.15C35 113.939 35.5396 112.792 36.4699 112.027L41.4699 107.909C42.9423 106.697 45.0577 106.697 46.5301 107.909L51.5301 112.027C52.4604 112.792 53 113.939 53 115.15ZM47.25 122.25V124.5C47.25 125.052 46.8023 125.5 46.25 125.5H41.75C41.1977 125.5 40.75 125.052 40.75 124.5V122.25C40.75 120.455 42.2051 119 44 119C45.7949 119 47.25 120.455 47.25 122.25Z"/>
                 </svg>
               </span>
-              <span class="sidebar-label">Home</span>
+              <span class="sidebar-label truncate">Home</span>
             </span>
             <span id="homeCountBadge" class="tab-badge" title="Active Notes">0</span>
           </button>
 
-          <!-- Review Navigation -->
-          <button id="navReview" onclick="switchSidebarTab('review')" class="sidebar-tab-btn w-full flex items-center justify-between px-3.5 py-2.5 text-sm font-medium text-[#6B696F]" title="Review">
-            <span class="tab-content-wrapper flex items-center gap-3">
+          <!-- Reminders Navigation (formerly Review) -->
+          <button id="navReview" onclick="switchSidebarTab('review')" class="sidebar-tab-btn w-full flex items-center justify-between px-3 py-2.5 text-sm font-medium text-[#6B696F]" title="Reminders">
+            <span class="tab-content-wrapper flex items-center gap-2.5 min-w-0 flex-1">
               <span id="navReviewIconContainer" class="flex-shrink-0">
-                <svg class="w-5 h-5 text-current" viewBox="20 20 24 24" fill="none" stroke="currentColor">
-                  <path d="M28.7523 41H39M31.7844 25.3117C31.7844 25.3117 31.7844 26.9463 33.419 28.581C35.0537 30.2156 36.6883 30.2156 36.6883 30.2156M25.3196 37.9881L28.7523 37.4977C29.2475 37.4269 29.7064 37.1975 30.06 36.8438L38.3229 28.581C39.2257 27.6782 39.2257 26.2145 38.3229 25.3117L36.6883 23.6771C35.7855 22.7743 34.3218 22.7743 33.419 23.6771L25.1562 31.94C24.8025 32.2936 24.5731 32.7525 24.5023 33.2477L24.0119 36.6804C23.903 37.4432 24.5568 38.097 25.3196 37.9881Z" stroke-width="1.5" stroke-linecap="round"/>
+                <svg class="w-5 h-5 text-current" viewBox="20 20 24 24" fill="currentColor">
+                  <path d="M39.9487 25.8461L39.2372 26.0832L39.2372 26.0832L39.9487 25.8461ZM39.2885 26.2372C39.4195 26.6301 39.8442 26.8425 40.2372 26.7115C40.6301 26.5805 40.8425 26.1558 40.7115 25.7628L40 26L39.2885 26.2372ZM36.2372 21.2885C35.8442 21.1575 35.4195 21.3699 35.2885 21.7628C35.1575 22.1558 35.3699 22.5805 35.7628 22.7115L36 22L36.2372 21.2885ZM36.1539 22.0513L35.9168 22.7628V22.7628L36.1539 22.0513ZM24.4555 34.88L23.8839 34.3944H23.8839L24.4555 34.88ZM25.3348 32.8385L24.5895 32.7541L25.3348 32.8385ZM38.6652 32.8385L39.4105 32.7541V32.7541L38.6652 32.8385ZM39.5445 34.88L40.1161 34.3944V34.3944L39.5445 34.88ZM38.3204 29.794L37.5751 29.8785V29.8785L38.3204 29.794ZM25.6796 29.794L26.4249 29.8785L25.6796 29.794ZM35.7023 40.2632C35.8477 39.8753 35.6511 39.4431 35.2632 39.2977C34.8753 39.1523 34.4431 39.3489 34.2977 39.7368L35 40L35.7023 40.2632ZM29.7023 39.7368C29.5569 39.3489 29.1247 39.1523 28.7368 39.2977C28.3489 39.4431 28.1523 39.8753 28.2977 40.2632L29 40L29.7023 39.7368ZM24.0513 25.8461L24.7628 26.0832L24.7628 26.0832L24.0513 25.8461ZM23.2885 25.7628C23.1575 26.1558 23.3699 26.5805 23.7628 26.7115C24.1558 26.8425 24.5805 26.6301 24.7115 26.2372L24 26L23.2885 25.7628ZM28.2372 22.7115C28.6301 22.5805 28.8425 22.1558 28.7115 21.7628C28.5805 21.3699 28.1558 21.1575 27.7628 21.2885L28 22L28.2372 22.7115ZM27.8461 22.0513L27.6089 21.3398L27.6089 21.3398L27.8461 22.0513ZM39.9487 25.8461L39.2372 26.0832L39.2885 26.2372L40 26L40.7115 25.7628L40.6602 25.6089L39.9487 25.8461ZM36 22L35.7628 22.7115L35.9168 22.7628L36.1539 22.0513L36.3911 21.3398L36.2372 21.2885L36 22ZM39.9487 25.8461L40.6602 25.6089C39.9883 23.5933 38.4067 22.0117 36.3911 21.3398L36.1539 22.0513L35.9168 22.7628C37.4845 23.2854 38.7146 24.5155 39.2372 26.0832L39.9487 25.8461ZM38.1699 38V37.25H25.8301V38V38.75H38.1699V38ZM38.3204 29.794L37.5751 29.8785L37.92 32.9229L38.6652 32.8385L39.4105 32.7541L39.0656 29.7096L38.3204 29.794ZM25.3348 32.8385L26.08 32.9229L26.4249 29.8785L25.6796 29.794L24.9344 29.7096L24.5895 32.7541L25.3348 32.8385ZM24.4555 34.88L25.0271 35.3657C25.6117 34.6775 25.9778 33.8255 26.08 32.9229L25.3348 32.8385L24.5895 32.7541C24.5204 33.3645 24.2732 33.9363 23.8839 34.3944L24.4555 34.88ZM38.6652 32.8385L37.92 32.9229C38.0223 33.8255 38.3883 34.6775 38.9729 35.3657L39.5445 34.88L40.1161 34.3944C39.7268 33.9363 39.4796 33.3645 39.4105 32.7541L38.6652 32.8385ZM25.8301 38V37.25C24.9433 37.25 24.3793 36.1281 25.0271 35.3657L24.4555 34.88L23.8839 34.3944C22.4649 36.0647 23.5783 38.75 25.8301 38.75V38ZM38.1699 38V38.75C40.4217 38.75 41.5351 36.0647 40.1161 34.3944L39.5445 34.88L38.9729 35.3657C39.6207 36.1281 39.0567 37.25 38.1699 37.25V38ZM38.3204 29.794L39.0656 29.7096C38.6504 26.0447 35.6279 23.25 32 23.25V24V24.75C34.8302 24.75 37.2419 26.937 37.5751 29.8785L38.3204 29.794ZM25.6796 29.794L26.4249 29.8785C26.7581 26.937 29.1698 24.75 32 24.75V24V23.25C28.3721 23.25 25.3496 26.0447 24.9344 29.7096L25.6796 29.794ZM35 40L34.2977 39.7368C33.975 40.5979 33.0846 41.25 32 41.25V42V42.75C33.6855 42.75 35.1516 41.7325 35.7023 40.2632L35 40ZM32 42V41.25C30.9154 41.25 30.025 40.5979 29.7023 39.7368L29 40L28.2977 40.2632C28.8484 41.7325 30.3145 42.75 32 42.75V42ZM24.0513 25.8461L23.3398 25.6089L23.2885 25.7628L24 26L24.7115 26.2372L24.7628 26.0832L24.0513 25.8461ZM28 22L27.7628 21.2885L27.6089 21.3398L27.8461 22.0513L28.0832 22.7628L28.2372 22.7115L28 22ZM24.0513 25.8461L24.7628 26.0832C25.2854 24.5155 26.5155 23.2854 28.0832 22.7628L27.8461 22.0513L27.6089 21.3398C25.5933 22.0117 24.0117 23.5933 23.3398 25.6089L24.0513 25.8461Z" fill="currentColor"/>
                 </svg>
               </span>
-              <span class="sidebar-label">Review</span>
+              <span class="sidebar-label truncate">Reminders</span>
             </span>
-            <span id="reviewCountBadge" class="tab-badge review-badge" title="Needs Review">0</span>
+            <span id="reviewCountBadge" class="tab-badge review-badge" title="Pending Reminders">0</span>
           </button>
 
           <!-- Archive Navigation -->
-          <button id="navArchive" onclick="switchSidebarTab('archive')" class="sidebar-tab-btn w-full flex items-center justify-between px-3.5 py-2.5 text-sm font-medium text-[#6B696F]" title="Archive">
-            <span class="tab-content-wrapper flex items-center gap-3">
+          <button id="navArchive" onclick="switchSidebarTab('archive')" class="sidebar-tab-btn w-full flex items-center justify-between px-3 py-2.5 text-sm font-medium text-[#6B696F]" title="Archive">
+            <span class="tab-content-wrapper flex items-center gap-2.5 min-w-0 flex-1">
               <span id="navArchiveIconContainer" class="flex-shrink-0">
                 <svg class="w-5 h-5 text-current" viewBox="20 20 24 24" fill="none" stroke="currentColor">
                   <path d="M24 27H40M24 24V38C24 39.6481 25.8815 40.5889 27.2 39.6L30.8 36.9C31.5111 36.3667 32.4889 36.3667 33.2 36.9L36.8 39.6C38.1185 40.5889 40 39.6481 40 38V24C40 22.8954 39.1046 22 38 22H26C24.8954 22 24 22.8954 24 24Z" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
               </span>
-              <span class="sidebar-label">Archive</span>
+              <span class="sidebar-label truncate">Archive</span>
             </span>
             <span id="archiveCountBadge" class="tab-badge" title="Archived Notes">0</span>
           </button>
@@ -753,11 +842,11 @@
 
       <!-- Sidebar Bottom: Settings -->
       <div class="sidebar-footer pt-4 border-t border-[#000A3A]/10 w-full">
-        <button onclick="toggleSettingsModal()" class="sidebar-settings-btn w-full flex items-center gap-2.5 text-sm font-medium text-[#6B696F] hover:text-[#000A3A] transition py-1.5 px-1 rounded-xl" title="Settings">
+        <button onclick="toggleSettingsModal()" class="sidebar-settings-btn w-full flex items-center gap-2.5 text-sm font-medium text-[#6B696F] hover:text-[#000A3A] transition py-1.5 px-2 rounded-xl" title="Settings">
           <svg class="w-5 h-5 text-current flex-shrink-0" viewBox="32 715 18 18" fill="currentColor">
             <path d="M40.284 718.312H41.7159V717.188H40.284V718.312ZM41.7159 730.688H40.284V731.812H41.7159V730.688ZM40.284 730.688C39.7723 730.688 39.4148 730.304 39.4148 729.9H38.2898C38.2898 730.987 39.2143 731.812 40.284 731.812V730.688ZM42.5852 729.9C42.5852 730.304 42.2277 730.688 41.7159 730.688V731.812C42.7857 731.812 43.7102 730.987 43.7102 729.9H42.5852ZM41.7159 718.312C42.2277 718.312 42.5852 718.696 42.5852 719.1H43.7102C43.7102 718.013 42.7857 717.188 41.7159 717.188V718.312ZM40.284 717.188C39.2143 717.188 38.2898 718.013 38.2898 719.1H39.4148C39.4148 718.696 39.7723 718.312 40.284 718.312V717.188ZM47.0782 726.997L46.3623 728.166L47.3217 728.753L48.0376 727.584L47.0782 726.997ZM34.9218 722.003L35.6377 720.834L34.6783 720.247L33.9623 721.416L34.9218 722.003ZM35.6377 720.834C35.8692 720.456 36.4104 720.304 36.8449 720.54L37.3828 719.552C36.4477 719.043 35.2376 719.333 34.6783 720.247L35.6377 720.834ZM35.2351 723.06C34.8181 722.833 34.7032 722.36 34.9218 722.003L33.9623 721.416C33.3901 722.35 33.7445 723.529 34.6972 724.048L35.2351 723.06ZM46.3623 728.166C46.1308 728.544 45.5895 728.696 45.1551 728.46L44.6172 729.448C45.5523 729.957 46.7624 729.667 47.3217 728.753L46.3623 728.166ZM48.0376 727.584C48.6099 726.65 48.2554 725.471 47.3028 724.952L46.7649 725.94C47.1819 726.167 47.2968 726.64 47.0782 726.997L48.0376 727.584ZM35.6377 728.166L34.9218 726.997L33.9623 727.584L34.6783 728.753L35.6377 728.166ZM46.3623 720.834L47.0782 722.003L48.0376 721.416L47.3217 720.247L46.3623 720.834ZM47.0782 722.003C47.2968 722.36 47.1819 722.833 46.7649 723.06L47.3028 724.048C48.2554 723.529 48.6099 722.35 48.0376 721.416L47.0782 722.003ZM45.1551 720.54C45.5895 720.304 46.1308 720.456 46.3623 720.834L47.3217 720.247C46.7624 719.333 45.5523 719.043 44.6172 719.552L45.1551 720.54ZM34.9218 726.997C34.7032 726.64 34.8181 726.167 35.2351 725.94L34.6972 724.952C33.7445 725.471 33.3901 726.65 33.9623 727.584L34.9218 726.997ZM34.6783 728.753C35.2376 729.667 36.4477 729.957 37.3828 729.448L36.8449 728.46C36.4104 728.696 35.8692 728.544 35.6377 728.166L34.6783 728.753ZM45.0789 720.582L45.1551 720.54L44.6172 719.552L44.541 719.594L45.0789 720.582ZM36.8449 720.54L36.9211 720.582L37.4589 719.594L37.3828 719.552L36.8449 720.54ZM45.1551 728.46L45.0789 728.418L44.541 729.406L44.6172 729.448L45.1551 728.46ZM36.9211 728.418L36.8449 728.46L37.3828 729.448L37.4589 729.406L36.9211 728.418ZM34.6972 724.048C35.0555 724.243 35.0555 724.757 34.6972 724.952L35.2351 725.94C36.3762 725.319 36.3762 723.681 35.2351 723.06L34.6972 724.048ZM37.4589 729.406C37.8335 729.202 38.2898 729.474 38.2898 729.9H39.4148C39.4148 728.62 38.0453 727.806 36.9211 728.418L37.4589 729.406ZM43.7102 729.9C43.7102 729.474 44.1665 729.202 44.541 729.406L45.0789 728.418C43.9547 727.806 42.5852 728.62 42.5852 729.9H43.7102ZM47.3028 724.952C46.9445 724.757 46.9445 724.243 47.3028 724.048L46.7649 723.06C45.6237 723.681 45.6237 725.319 46.7649 725.94L47.3028 724.952ZM36.9211 720.582C38.0453 721.194 39.4148 720.38 39.4148 719.1H38.2898C38.2898 719.526 37.8335 719.798 37.4589 719.594L36.9211 720.582ZM44.541 719.594C44.1665 719.798 43.7102 719.526 43.7102 719.1H42.5852C42.5852 720.38 43.9547 721.194 45.0789 720.582L44.541 719.594ZM42.6875 724.5C42.6875 725.432 41.9319 726.188 41 726.188V727.312C42.5533 727.312 43.8125 726.053 43.8125 724.5H42.6875ZM41 726.188C40.068 726.188 39.3125 725.432 39.3125 724.5H38.1875C38.1875 726.053 39.4467 727.312 41 727.312V726.188ZM39.3125 724.5C39.3125 723.568 40.068 722.812 41 722.812V721.688C39.4467 721.688 38.1875 722.947 38.1875 724.5H39.3125ZM41 722.812C41.9319 722.812 42.6875 723.568 42.6875 724.5H43.8125C43.8125 722.947 42.5533 721.688 41 721.688V722.812Z"/>
           </svg>
-          <span class="sidebar-label">Settings</span>
+          <span class="sidebar-label truncate">Settings</span>
         </button>
       </div>
     </aside>
@@ -767,19 +856,36 @@
 
       <!-- Top Search Bar Section (Exact Figma Geometry) -->
       <div class="px-6 pt-5 pb-3">
-        <!-- Search Input -->
-        <div class="relative w-full group">
-          <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#6B696F] group-focus-within:text-[#000A3A] transition-colors">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="11" cy="11" r="7"></circle>
-              <line x1="21" y1="21" x2="16.5" y2="16.5"></line>
+        <!-- Search Input & Update Available Button Row -->
+        <div class="flex items-center gap-2.5">
+          <div class="relative flex-1 group">
+            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#6B696F] group-focus-within:text-[#000A3A] transition-colors">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="7"></circle>
+                <line x1="21" y1="21" x2="16.5" y2="16.5"></line>
+              </svg>
+            </span>
+            <input id="searchInput" oninput="handleSearch(this.value)" type="text" placeholder="Search" class="w-full pl-10 pr-9 py-2 bg-white neo-border-card rounded-xl text-xs font-medium placeholder-[#6B696F] text-[#000A3A] focus:outline-none transition" />
+            <button id="btnClearSearch" onclick="clearSearch()" class="hidden absolute inset-y-0 right-0 pr-3 flex items-center text-[#6B696F] hover:text-[#000A3A] text-xs font-bold transition">
+              ✕
+            </button>
+          </div>
+
+          <!-- Update Available Button (Shown beside search bar when an update is available) -->
+          <button id="searchUpdateBtn" onclick="openUpdateAvailableModal()" class="hidden px-3 py-2 bg-[#FE8A5F] hover:bg-[#ff7a47] text-[#000A3A] font-bold text-xs rounded-xl neo-border-card shadow-[2px_2px_0px_#000A3A] hover:shadow-[1px_1px_0px_#000A3A] hover:translate-x-px hover:translate-y-px transition-all flex items-center gap-1.5 flex-shrink-0 cursor-pointer select-none" title="New update available! Click to review & install">
+            <span class="relative flex h-2 w-2">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#FFE600] opacity-75"></span>
+              <span class="relative inline-flex rounded-full h-2 w-2 bg-[#FFE600] border border-[#000A3A]"></span>
+            </span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
             </svg>
-          </span>
-          <input id="searchInput" oninput="handleSearch(this.value)" type="text" placeholder="Search" class="w-full pl-10 pr-9 py-2 bg-white neo-border-card rounded-xl text-xs font-medium placeholder-[#6B696F] text-[#000A3A] focus:outline-none transition" />
-          <button id="btnClearSearch" onclick="clearSearch()" class="hidden absolute inset-y-0 right-0 pr-3 flex items-center text-[#6B696F] hover:text-[#000A3A] text-xs font-bold transition">
-            ✕
+            <span id="searchUpdateBtnLabel">Update</span>
           </button>
         </div>
+
 
         <!-- Filter Chips & View Mode Section -->
         <div class="flex items-center justify-between gap-3 mt-3">
@@ -923,7 +1029,7 @@
                    oninput="onBottomInputChange(this.value)" 
                    onkeydown="onBottomInputKey(event)" 
                    type="text" 
-                   placeholder="Type a thought or paste a link... (Press Enter)" 
+                   placeholder="What's on your mind?... (Enter)"
                    class="flex-1 text-xs md:text-sm font-medium placeholder-[#6B696F] text-[#000A3A] bg-transparent focus:outline-none" />
 
             <!-- Send Action Icon (User's Exact Figma SVG Arrow) -->
@@ -942,14 +1048,14 @@
   </div>
 
   <!-- ======================================================== -->
-  <!-- MODAL: REMINDER POPUP (🔔 Neo-Brutalist Calm Selector)   -->
+  <!-- MODAL: REMINDER POPUP (Neo-Brutalist Calm Selector)        -->
   <!-- ======================================================== -->
   <div id="reminderModal" class="absolute inset-0 bg-[#000A3A]/40 flex items-center justify-center p-4 z-50 hidden transition-opacity duration-150">
-    <div class="w-full max-w-md bg-white neo-border-main neo-shadow-modal rounded-2xl p-5 relative select-none">
+    <div class="w-full max-w-xl bg-white neo-border-main neo-shadow-modal rounded-2xl p-5 relative select-none max-h-[95vh] overflow-y-auto custom-scrollbar">
       
       <!-- Modal Header -->
       <div class="flex items-center justify-between pb-3 border-b border-[#000A3A]">
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2.5">
           <span class="w-8 h-8 rounded-lg bg-[#C9C9FD] neo-border-pill neo-shadow-pill flex items-center justify-center text-[#000A3A]">
             <svg class="w-5 h-5 text-current" viewBox="64 20 24 24" fill="currentColor">
               <path d="M78.5768 39.5002C78.8103 39.5003 78.9994 39.6895 78.9997 39.923C78.9997 39.9736 78.9913 40.0245 78.9723 40.0715C78.515 41.1992 77.3562 42.0002 75.9997 42.0002C74.6432 42.0001 73.4853 41.1991 73.028 40.0715C73.009 40.0245 72.9997 39.9737 72.9997 39.923C72.9999 39.6894 73.1899 39.5002 73.4235 39.5002H78.5768ZM75.9997 24.0002C79.2287 24.0002 81.9458 26.491 82.32 29.7941L82.6647 32.839C82.7505 33.5954 83.0577 34.307 83.5446 34.88C84.578 36.0964 83.7389 38.0002 82.1696 38.0002H69.8298C68.2606 38 67.4224 36.0963 68.4557 34.88C68.9425 34.307 69.2489 33.5953 69.3346 32.839L69.6794 29.7941C70.0536 26.491 72.7707 24.0002 75.9997 24.0002ZM71.7624 22.2892C72.1552 22.1583 72.5805 22.3701 72.7116 22.7629C72.8426 23.1558 72.6299 23.5811 72.237 23.7121L72.0827 23.7629C70.5152 24.2854 69.285 25.5157 68.7624 27.0832L68.7116 27.2375C68.5806 27.6304 68.1553 27.8431 67.7624 27.7121C67.3696 27.581 67.1578 27.1557 67.2887 26.7629L67.3395 26.6095C68.0114 24.594 69.5935 23.0119 71.6091 22.34L71.7624 22.2892ZM79.2887 22.7629C79.4199 22.3702 79.8442 22.1583 80.237 22.2892L80.3913 22.34C82.4067 23.0119 83.988 24.594 84.6598 26.6095L84.7116 26.7629C84.8426 27.1558 84.6299 27.5811 84.237 27.7121C83.8441 27.843 83.4197 27.6304 83.2887 27.2375L83.237 27.0832C82.7144 25.5157 81.4842 24.2854 79.9167 23.7629L79.7624 23.7121C79.3695 23.581 79.1578 23.1558 79.2887 22.7629Z" fill="currentColor"/>
@@ -957,65 +1063,134 @@
           </span>
           <div>
             <h3 class="font-display font-semibold text-base text-[#000A3A]">Set Reminder</h3>
-            <p id="reminderModalNoteTitle" class="text-xs text-[#6B696F] truncate max-w-[280px]">Note title...</p>
+            <p id="reminderModalNoteTitle" class="text-xs text-[#6B696F] truncate max-w-[340px]">Note title...</p>
           </div>
         </div>
         <button onclick="closeReminderModal()" class="w-7 h-7 rounded-lg neo-border-pill hover:bg-zinc-100 flex items-center justify-center font-medium text-xs neo-btn">✕</button>
       </div>
 
       <!-- Quick Preset Buttons -->
-      <div class="mt-4">
-        <label class="text-[11px] font-semibold text-[#6B696F] uppercase tracking-wider block mb-2">Quick Presets</label>
-        <div class="grid grid-cols-2 gap-2">
-          <button onclick="setReminderPreset('Tomorrow, 9:00 AM')" class="p-2.5 rounded-xl neo-border-card bg-[#FAF7F5] hover:bg-[#C9C9FD] neo-shadow-pill neo-btn text-xs font-semibold text-[#000A3A] flex items-center gap-2">
-            <svg class="w-4 h-4 text-[#000A3A] flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
-            <span>Tomorrow, 9:00 AM</span>
+      <div class="mt-3.5">
+        <label class="text-[10px] font-bold text-[#6B696F] uppercase tracking-wider block mb-1.5">Quick Presets</label>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-2">
+          <button onclick="setReminderPreset('Tomorrow, 9:00 AM')" class="p-2 rounded-xl neo-border-card bg-[#FAF7F5] hover:bg-[#C9C9FD] neo-shadow-pill neo-btn text-xs font-semibold text-[#000A3A] flex items-center justify-center gap-1.5 transition">
+            <svg class="w-3.5 h-3.5 text-[#000A3A] flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+            <span>Tomorrow 9 AM</span>
           </button>
-          <button onclick="setReminderPreset('In 3 Days, 9:00 AM')" class="p-2.5 rounded-xl neo-border-card bg-[#FAF7F5] hover:bg-[#C9C9FD] neo-shadow-pill neo-btn text-xs font-semibold text-[#000A3A] flex items-center gap-2">
-            <svg class="w-4 h-4 text-[#000A3A] flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+          <button onclick="setReminderPreset('In 3 Days, 9:00 AM')" class="p-2 rounded-xl neo-border-card bg-[#FAF7F5] hover:bg-[#C9C9FD] neo-shadow-pill neo-btn text-xs font-semibold text-[#000A3A] flex items-center justify-center gap-1.5 transition">
+            <svg class="w-3.5 h-3.5 text-[#000A3A] flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
             <span>In 3 Days</span>
           </button>
-          <button onclick="setReminderPreset('Next Week (Mon), 9:00 AM')" class="p-2.5 rounded-xl neo-border-card bg-[#FAF7F5] hover:bg-[#C9C9FD] neo-shadow-pill neo-btn text-xs font-semibold text-[#000A3A] flex items-center gap-2">
-            <svg class="w-4 h-4 text-[#000A3A] flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
-            <span>Next Week</span>
+          <button onclick="setReminderPreset('Tonight, 6:00 PM')" class="p-2 rounded-xl neo-border-card bg-[#FAF7F5] hover:bg-[#C9C9FD] neo-shadow-pill neo-btn text-xs font-semibold text-[#000A3A] flex items-center justify-center gap-1.5 transition">
+            <svg class="w-3.5 h-3.5 text-[#000A3A] flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+            <span>Tonight 6 PM</span>
           </button>
-          <button onclick="setReminderPreset('Tonight, 6:00 PM')" class="p-2.5 rounded-xl neo-border-card bg-[#FAF7F5] hover:bg-[#C9C9FD] neo-shadow-pill neo-btn text-xs font-semibold text-[#000A3A] flex items-center gap-2">
-            <svg class="w-4 h-4 text-[#000A3A] flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
-            <span>Tonight, 6:00 PM</span>
-          </button>
-          <button onclick="setReminderPreset('In 1 Min (Test)')" class="p-2.5 rounded-xl neo-border-card bg-[#FFF4ED] hover:bg-[#FE8A5F] hover:text-white neo-shadow-pill neo-btn text-xs font-semibold text-[#000A3A] flex items-center justify-center gap-2 col-span-2 transition">
-            <svg class="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
-            <span>⚡ In 1 Minute (Test Live Desktop Alert)</span>
+          <button onclick="setReminderPreset('In 15 Minutes')" class="p-2 rounded-xl neo-border-card bg-[#FAF7F5] hover:bg-[#C9C9FD] neo-shadow-pill neo-btn text-xs font-semibold text-[#000A3A] flex items-center justify-center gap-1.5 transition">
+            <svg class="w-3.5 h-3.5 text-[#000A3A] flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+            <span>In 15 Mins</span>
           </button>
         </div>
       </div>
 
-      <!-- Custom Date & Time Picker -->
-      <div class="mt-4 pt-3 border-t border-[#000A3A]/10">
-        <label class="text-[11px] font-semibold text-[#6B696F] uppercase tracking-wider block mb-1.5">Or Choose Custom Time</label>
-        <div class="flex items-center gap-2">
-          <input id="customReminderDateTime" type="datetime-local" class="flex-1 px-3 py-2 text-xs font-medium bg-[#FAF7F5] neo-border-card rounded-xl focus:outline-none focus:bg-white" />
+      <!-- Custom Date & Time Picker (Calm Neo-Brutalist Split Design) -->
+      <div class="mt-4 pt-3.5 border-t border-[#000A3A]/10">
+        <div class="flex items-center justify-between mb-2">
+          <label class="text-[10px] font-bold text-[#6B696F] uppercase tracking-wider">Custom Date & Time</label>
+          <span id="customPickerPreview" class="text-xs font-bold text-[#000A3A] bg-[#FAF7F5] px-2.5 py-0.5 rounded-lg border border-[#000A3A]/20">Selecting...</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 items-stretch">
+          
+          <!-- LEFT CARD: Date Selector (Day Only via Neo-Brutalist Calendar) -->
+          <div class="p-3 bg-[#FAF7F5] neo-border-card rounded-2xl flex flex-col justify-between select-none">
+            <div class="flex flex-col gap-2">
+              <!-- Calendar Month & Navigation -->
+              <div class="flex items-center justify-between px-1">
+                <button type="button" id="calPrevMonth" onclick="changePickerMonth(-1)" class="w-6 h-6 rounded-lg bg-white neo-border-card flex items-center justify-center text-[#000A3A] hover:bg-[#C9C9FD] transition neo-btn cursor-pointer" title="Previous Month">
+                  <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                </button>
+                <span id="calMonthYearTitle" class="text-xs font-bold text-[#000A3A]">October 2026</span>
+                <button type="button" id="calNextMonth" onclick="changePickerMonth(1)" class="w-6 h-6 rounded-lg bg-white neo-border-card flex items-center justify-center text-[#000A3A] hover:bg-[#C9C9FD] transition neo-btn cursor-pointer" title="Next Month">
+                  <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                </button>
+              </div>
+
+              <!-- Day of Week Headers -->
+              <div class="grid grid-cols-7 gap-1 text-center">
+                <span class="text-[9px] font-bold text-[#6B696F]">Su</span>
+                <span class="text-[9px] font-bold text-[#6B696F]">Mo</span>
+                <span class="text-[9px] font-bold text-[#6B696F]">Tu</span>
+                <span class="text-[9px] font-bold text-[#6B696F]">We</span>
+                <span class="text-[9px] font-bold text-[#6B696F]">Th</span>
+                <span class="text-[9px] font-bold text-[#6B696F]">Fr</span>
+                <span class="text-[9px] font-bold text-[#6B696F]">Sa</span>
+              </div>
+
+              <!-- Dynamic Days Grid -->
+              <div id="calDaysGrid" class="grid grid-cols-7 gap-1 text-center min-h-[140px]">
+                <!-- Day buttons render dynamically -->
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT CARD: Time Selector (Separated Box on Right) -->
+          <div class="p-4 bg-[#FAF7F5] neo-border-card rounded-2xl flex flex-col justify-center items-center gap-3 select-none">
+            <span class="text-[11px] font-bold text-[#6B696F] uppercase tracking-wider text-center">Time (Hour & Minute)</span>
+            
+            <!-- Time Numeric Boxes + Dedicated AM / PM Toggle -->
+            <div class="flex items-center justify-center gap-2 p-3 bg-white neo-border-card rounded-xl">
+              <!-- Hour Box -->
+              <div class="flex flex-col items-center">
+                <input type="number" id="pickerHourInput" min="1" max="12" value="9" 
+                       oninput="onPickerTimeInput()" onchange="onPickerHourChange(this)"
+                       class="w-12 h-11 text-center font-display font-black text-xl text-[#000A3A] bg-[#FAF7F5] neo-border-card rounded-xl focus:bg-white focus:outline-none" />
+                <span class="text-[9px] font-bold text-[#6B696F] mt-1">HR</span>
+              </div>
+
+              <span class="font-bold text-2xl text-[#000A3A] -mt-3.5">:</span>
+
+              <!-- Minute Box -->
+              <div class="flex flex-col items-center">
+                <input type="number" id="pickerMinuteInput" min="0" max="59" step="5" value="00" 
+                       oninput="onPickerTimeInput()" onchange="onPickerMinuteChange(this)"
+                       class="w-12 h-11 text-center font-display font-black text-xl text-[#000A3A] bg-[#FAF7F5] neo-border-card rounded-xl focus:bg-white focus:outline-none" />
+                <span class="text-[9px] font-bold text-[#6B696F] mt-1">MIN</span>
+              </div>
+
+              <!-- Tactile AM / PM Segmented Toggle Pill -->
+              <div class="flex flex-col items-center ml-1.5">
+                <div class="flex bg-[#FAF7F5] neo-border-card rounded-xl p-0.5 h-11 items-center">
+                  <button type="button" id="pickerBtnAm" onclick="setPickerAmPm('AM')" 
+                          class="px-3 h-full rounded-lg text-xs font-black transition-all bg-[#C9C9FD] text-[#000A3A] neo-border-pill shadow-sm cursor-pointer">
+                    AM
+                  </button>
+                  <button type="button" id="pickerBtnPm" onclick="setPickerAmPm('PM')" 
+                          class="px-3 h-full rounded-lg text-xs font-bold transition-all text-[#6B696F] hover:text-[#000A3A] cursor-pointer">
+                    PM
+                  </button>
+                </div>
+                <span class="text-[9px] font-bold text-[#6B696F] mt-1">PERIOD</span>
+              </div>
+            </div>
+          </div>
+
         </div>
       </div>
 
       <!-- Action Buttons -->
-      <div class="mt-5 pt-3 border-t border-[#000A3A] flex items-center justify-between gap-2">
-        <div class="flex items-center gap-1.5">
-          <button id="btnRemoveReminder" onclick="clearCurrentReminder()" class="px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-50 rounded-xl transition">
+      <div class="mt-4 pt-3 border-t border-[#000A3A] flex items-center justify-between gap-2">
+        <div>
+          <button id="btnRemoveReminder" onclick="clearCurrentReminder()" class="px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-50 rounded-xl transition cursor-pointer">
             Remove Reminder
-          </button>
-          <button type="button" onclick="testDesktopNotification()" class="px-2.5 py-1.5 text-xs font-bold text-[#6366F1] hover:bg-[#F0EFFF] rounded-xl transition flex items-center gap-1.5 neo-btn border border-transparent hover:border-[#6366F1]/30" title="Trigger instant Windows notification to verify setup">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
-            <span>Test Alert Now</span>
           </button>
         </div>
         <div class="flex items-center gap-2">
-          <button onclick="closeReminderModal()" class="px-4 py-2 text-xs font-medium text-[#000A3A] hover:bg-zinc-100 rounded-xl transition">
+          <button onclick="closeReminderModal()" class="px-4 py-2 text-xs font-medium text-[#000A3A] hover:bg-zinc-100 rounded-xl transition cursor-pointer">
             Cancel
           </button>
-          <button onclick="saveCustomReminder()" class="px-4 py-2 text-xs font-semibold bg-[#C9C9FD] neo-border-card neo-shadow-pill rounded-xl neo-btn text-[#000A3A] flex items-center gap-1.5">
+          <button onclick="saveCustomReminder()" class="px-5 py-2 text-xs font-semibold bg-[#FE8A5F] hover:bg-[#ff9c74] neo-border-card neo-shadow-pill rounded-xl neo-btn text-[#000A3A] flex items-center gap-1.5 cursor-pointer">
             <span>Set Reminder</span>
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
           </button>
         </div>
       </div>
@@ -1030,9 +1205,11 @@
     <div class="w-full max-w-lg bg-white neo-border-main neo-shadow-modal rounded-2xl p-6 relative select-none max-h-[90vh] flex flex-col">
       <!-- Header -->
       <div class="flex items-center justify-between pb-3 border-b border-[#000A3A]">
-        <div class="flex items-center gap-2">
-          <span id="noteDetailTagBadge" class="px-2.5 py-1 bg-[#C9C9FD] border border-[#000A3A] rounded-lg text-xs font-semibold text-[#000A3A] hidden">
-          </span>
+        <div class="flex items-center gap-2 flex-wrap max-w-[70%]">
+          <div id="noteDetailTagBadgesContainer" class="flex items-center gap-1.5 flex-wrap">
+            <span id="noteDetailTagBadge" class="px-2.5 py-1 bg-[#C9C9FD] border border-[#000A3A] rounded-lg text-xs font-semibold text-[#000A3A] hidden">
+            </span>
+          </div>
           <span id="noteDetailTime" class="text-xs text-[#6B696F]">Timestamp</span>
         </div>
         <div class="flex items-center gap-1.5">
@@ -1058,11 +1235,11 @@
           <span class="w-4 h-4 flex items-center justify-center text-[#FE8A5F] flex-shrink-0">
             <svg class="w-4 h-4 text-current" viewBox="64 20 24 24" fill="currentColor"><path d="M84.2502 39.5002C84.6644 39.5002 85.0002 39.836 85.0002 40.2502C85.0002 40.6644 84.6644 41.0002 84.2502 41.0002H75.5002C75.0859 41.0002 74.7502 40.6644 74.7502 40.2502C74.7502 39.836 75.0859 39.5002 75.5002 39.5002H84.2502ZM76.8556 26.2405C77.3241 27.1223 78.0133 28.236 78.8888 29.1116C79.7643 29.9871 80.8781 30.6763 81.7599 31.1448L76.0597 36.844C75.7061 37.1976 75.2472 37.4276 74.7521 37.4983L71.3195 37.9885C70.5569 38.0973 69.9031 37.4435 70.0119 36.6809L70.5021 33.2483C70.5728 32.7532 70.8028 32.2943 71.1564 31.9407L76.8556 26.2405ZM79.4191 23.677C80.3219 22.7744 81.7859 22.7743 82.6886 23.677L84.3234 25.3118C85.2261 26.2145 85.226 27.6785 84.3234 28.5813L82.8742 30.0305C82.7604 29.9742 82.6399 29.9132 82.5158 29.8479C81.6804 29.4081 80.6892 28.7908 79.9494 28.051C79.2096 27.3112 78.5923 26.32 78.1525 25.4846C78.0872 25.3605 78.0262 25.24 77.9699 25.1262L79.4191 23.677Z"/></svg>
           </span>
-          <span>This note is in your <strong>Review queue</strong>.</span>
+          <span>This note is in your <strong>Reminders</strong> queue.</span>
         </div>
         <button id="btnModalMarkReviewed" onclick="markReviewedFromModal()" class="px-3 py-1 bg-[#FE8A5F] text-[#000A3A] font-bold text-xs rounded-lg border border-[#000A3A] neo-shadow-pill neo-btn hover:brightness-105 flex items-center gap-1.5">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-          <span>Mark as Reviewed</span>
+          <span>Mark Done</span>
         </button>
       </div>
 
@@ -1083,12 +1260,22 @@
       <div class="mt-4 flex-1 flex flex-col gap-3 overflow-y-auto pr-1">
         <div>
           <label class="text-[11px] font-bold text-[#6B696F] uppercase tracking-wider block mb-1">Title</label>
-          <input id="noteDetailTitleInput" type="text" class="w-full px-3 py-2 bg-[#FAF7F5] neo-border-card rounded-xl font-semibold text-sm text-[#000A3A] focus:outline-none focus:bg-white" />
+          <div class="relative">
+            <input id="noteDetailTitleInput" type="text" class="w-full pl-3 pr-9 py-2 bg-[#FAF7F5] neo-border-card rounded-xl font-semibold text-sm text-[#000A3A] focus:outline-none focus:bg-white" />
+            <button type="button" onclick="copyDetailField('title')" title="Copy Title" class="absolute right-2 top-2 w-6 h-6 rounded-lg hover:bg-black/10 active:bg-black/15 flex items-center justify-center text-[#6B696F] hover:text-[#000A3A] transition cursor-pointer">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+            </button>
+          </div>
         </div>
 
         <div class="flex-1 flex flex-col">
           <label class="text-[11px] font-bold text-[#6B696F] uppercase tracking-wider block mb-1">Content / Excerpt</label>
-          <textarea id="noteDetailContentInput" rows="5" class="w-full flex-1 px-3 py-2 bg-[#FAF7F5] neo-border-card rounded-xl font-medium text-xs text-[#000A3A] focus:outline-none focus:bg-white resize-none leading-relaxed"></textarea>
+          <div class="relative flex-1 flex flex-col min-h-0">
+            <textarea id="noteDetailContentInput" rows="5" class="w-full flex-1 pl-3 pr-9 py-2 bg-[#FAF7F5] neo-border-card rounded-xl font-medium text-xs text-[#000A3A] focus:outline-none focus:bg-white resize-none leading-relaxed custom-scrollbar"></textarea>
+            <button type="button" onclick="copyDetailField('content')" title="Copy Content" class="absolute right-2 top-2.5 w-6 h-6 rounded-lg hover:bg-black/10 active:bg-black/15 flex items-center justify-center text-[#6B696F] hover:text-[#000A3A] transition cursor-pointer z-10">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+            </button>
+          </div>
         </div>
 
         <div>
@@ -1130,10 +1317,6 @@
           <span>Delete Note</span>
         </button>
         <div class="flex items-center gap-2">
-          <button onclick="copyNoteContentFromModal()" class="px-3.5 py-2 text-xs font-semibold bg-[#FAF7F5] hover:bg-zinc-100 neo-border-card rounded-xl transition neo-btn flex items-center gap-1.5 text-[#000A3A]">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-            <span>Copy Text</span>
-          </button>
           <button onclick="saveNoteDetailModal()" class="px-4 py-2 text-xs font-bold bg-[#C9C9FD] neo-border-card neo-shadow-pill rounded-xl neo-btn text-[#000A3A] flex items-center gap-1.5">
             <span>Save Changes</span>
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
@@ -1245,17 +1428,76 @@
             </div>
           </div>
 
-          <!-- Review Workflow -->
+          <!-- Text Size & Accessibility (Low Vision Assistance) -->
+          <div class="p-4 bg-[#FAF7F5] neo-border-card rounded-2xl flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <h4 class="font-bold text-sm text-[#000A3A]">Text Size & Accessibility</h4>
+                <p class="text-xs text-[#6B696F]">Adjust font size for optimal readability and low vision comfort.</p>
+              </div>
+              <span id="prefFontPercentBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-lg bg-[#C9C9FD] border border-[#000A3A] text-[#000A3A]">100%</span>
+            </div>
+
+            <!-- 4 Preset Buttons -->
+            <div class="grid grid-cols-4 gap-2">
+              <button type="button" onclick="setFontScalePreference('small')" id="prefFontSmall" class="p-2.5 bg-white border border-zinc-200 hover:border-[#000A3A] rounded-xl flex flex-col items-center justify-center gap-1 transition neo-btn cursor-pointer">
+                <span class="text-xs font-bold text-[#000A3A]">A</span>
+                <span class="text-[11px] font-semibold text-[#000A3A]">Small</span>
+                <span class="text-[10px] text-[#6B696F]">90%</span>
+              </button>
+              <button type="button" onclick="setFontScalePreference('normal')" id="prefFontNormal" class="p-2.5 bg-[#C9C9FD] border-2 border-[#000A3A] rounded-xl flex flex-col items-center justify-center gap-1 transition neo-btn cursor-pointer shadow-[2px_2px_0px_#000A3A]">
+                <span class="text-sm font-bold text-[#000A3A]">A</span>
+                <span class="text-[11px] font-semibold text-[#000A3A]">Default</span>
+                <span class="text-[10px] text-[#6B696F]">100%</span>
+              </button>
+              <button type="button" onclick="setFontScalePreference('large')" id="prefFontLarge" class="p-2.5 bg-white border border-zinc-200 hover:border-[#000A3A] rounded-xl flex flex-col items-center justify-center gap-1 transition neo-btn cursor-pointer">
+                <span class="text-base font-bold text-[#000A3A]">A</span>
+                <span class="text-[11px] font-semibold text-[#000A3A]">Large</span>
+                <span class="text-[10px] text-[#6B696F]">115%</span>
+              </button>
+              <button type="button" onclick="setFontScalePreference('xlarge')" id="prefFontXLarge" class="p-2.5 bg-white border border-zinc-200 hover:border-[#000A3A] rounded-xl flex flex-col items-center justify-center gap-1 transition neo-btn cursor-pointer">
+                <span class="text-lg font-bold text-[#000A3A]">A</span>
+                <span class="text-[11px] font-semibold text-[#000A3A]">Huge</span>
+                <span class="text-[10px] text-[#6B696F]">130%</span>
+              </button>
+            </div>
+
+            <!-- Live Sample Preview Box with Quick Step Buttons -->
+            <div class="p-3 bg-white neo-border-card rounded-xl flex items-center justify-between gap-3">
+              <div class="min-w-0">
+                <span class="text-[10px] font-bold text-[#6B696F] uppercase tracking-wider block mb-0.5">Live Preview</span>
+                <p id="fontPreviewSample" class="text-sm font-semibold text-[#000A3A] truncate">IdeaDrop makes capturing thoughts effortless and clear.</p>
+              </div>
+              <div class="flex items-center gap-1.5 flex-shrink-0">
+                <button type="button" onclick="adjustFontScaleStep(-1)" title="Decrease font size (Ctrl + -)" class="w-8 h-8 rounded-lg border border-zinc-300 bg-[#FAF7F5] hover:bg-zinc-100 flex items-center justify-center font-bold text-xs text-[#000A3A] neo-btn cursor-pointer">A-</button>
+                <button type="button" onclick="adjustFontScaleStep(1)" title="Increase font size (Ctrl + +)" class="w-8 h-8 rounded-lg border border-zinc-300 bg-[#FAF7F5] hover:bg-zinc-100 flex items-center justify-center font-bold text-xs text-[#000A3A] neo-btn cursor-pointer">A+</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Reminders & Review Workflow -->
           <div class="p-4 bg-[#FAF7F5] neo-border-card rounded-2xl flex flex-col gap-3">
             <div>
-              <h4 class="font-bold text-sm text-[#000A3A]">Review Workflow</h4>
-              <p class="text-xs text-[#6B696F]">Control how notes are cleared from the Review queue.</p>
+              <h4 class="font-bold text-sm text-[#000A3A]">Reminders & Follow-up</h4>
+              <p class="text-xs text-[#6B696F]">Control reminder triggers for pending or unopened notes.</p>
+            </div>
+
+            <!-- Auto-reminder threshold in days -->
+            <div class="flex items-center justify-between p-3 bg-white neo-border-card rounded-xl">
+              <div>
+                <span class="block text-xs font-bold text-[#000A3A]">Remind me about unopened notes</span>
+                <span class="text-[11px] text-[#6B696F]">Sends a reminder if a new note isn't opened or reviewed within:</span>
+              </div>
+              <div class="flex items-center gap-1.5 flex-shrink-0">
+                <input type="number" id="prefAutoReviewReminderDays" min="1" max="30" value="3" onchange="updateAutoReviewDaysPreference(this.value)" class="w-14 px-2 py-1 text-xs font-bold text-center text-[#000A3A] bg-[#FAF7F5] neo-border-card rounded-lg focus:outline-none focus:bg-white" />
+                <span class="text-xs font-bold text-[#000A3A]">days</span>
+              </div>
             </div>
 
             <div class="flex items-center justify-between p-3 bg-white neo-border-card rounded-xl">
               <div>
-                <span class="block text-xs font-bold text-[#000A3A]">Auto-mark as Reviewed on View</span>
-                <span class="text-[11px] text-[#6B696F]">When enabled, opening a note detail modal automatically marks it as reviewed.</span>
+                <span class="block text-xs font-bold text-[#000A3A]">Auto-mark as Done on View</span>
+                <span class="text-[11px] text-[#6B696F]">When enabled, opening a note detail modal automatically clears it from reminders.</span>
               </div>
               <label class="relative inline-flex items-center cursor-pointer">
                 <input type="checkbox" id="prefAutoReview" onchange="toggleAutoReviewPreference(this.checked)" class="sr-only peer">
@@ -1371,6 +1613,88 @@
               </div>
             </div>
           </div>
+
+          <!-- Built-in Shortcuts List -->
+          <div class="p-4 bg-[#FAF7F5] neo-border-card rounded-2xl flex flex-col gap-3">
+            <div>
+              <h4 class="font-bold text-sm text-[#000A3A]">App Keyboard Shortcuts</h4>
+              <p class="text-xs text-[#6B696F]">Quick navigation and accessibility shortcuts.</p>
+            </div>
+
+            <div class="space-y-2">
+              <div class="flex items-center justify-between p-2.5 bg-white neo-border-card rounded-xl">
+                <div>
+                  <span class="text-xs font-bold text-[#000A3A] block">Increase Font / Zoom In</span>
+                  <span class="text-[10px] text-[#6B696F]">Makes all text and content larger</span>
+                </div>
+                <div class="flex items-center gap-1">
+                  <kbd class="neo-key text-[11px] px-1.5 py-0.5">Ctrl</kbd>
+                  <span class="text-xs font-bold text-[#000A3A]">+</span>
+                  <kbd class="neo-key text-[11px] px-1.5 py-0.5">+</kbd>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between p-2.5 bg-white neo-border-card rounded-xl">
+                <div>
+                  <span class="text-xs font-bold text-[#000A3A] block">Decrease Font / Zoom Out</span>
+                  <span class="text-[10px] text-[#6B696F]">Makes all text and content smaller</span>
+                </div>
+                <div class="flex items-center gap-1">
+                  <kbd class="neo-key text-[11px] px-1.5 py-0.5">Ctrl</kbd>
+                  <span class="text-xs font-bold text-[#000A3A]">+</span>
+                  <kbd class="neo-key text-[11px] px-1.5 py-0.5">-</kbd>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between p-2.5 bg-white neo-border-card rounded-xl">
+                <div>
+                  <span class="text-xs font-bold text-[#000A3A] block">Reset Font Size</span>
+                  <span class="text-[10px] text-[#6B696F]">Restores default 100% font scale</span>
+                </div>
+                <div class="flex items-center gap-1">
+                  <kbd class="neo-key text-[11px] px-1.5 py-0.5">Ctrl</kbd>
+                  <span class="text-xs font-bold text-[#000A3A]">+</span>
+                  <kbd class="neo-key text-[11px] px-1.5 py-0.5">0</kbd>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between p-2.5 bg-white neo-border-card rounded-xl">
+                <div>
+                  <span class="text-xs font-bold text-[#000A3A] block">Focus Quick Input</span>
+                  <span class="text-[10px] text-[#6B696F]">Jump directly to capture thoughts</span>
+                </div>
+                <div class="flex items-center gap-1">
+                  <kbd class="neo-key text-[11px] px-1.5 py-0.5">Ctrl</kbd>
+                  <span class="text-xs font-bold text-[#000A3A]">+</span>
+                  <kbd class="neo-key text-[11px] px-1.5 py-0.5">N</kbd>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between p-2.5 bg-white neo-border-card rounded-xl">
+                <div>
+                  <span class="text-xs font-bold text-[#000A3A] block">Search Notes</span>
+                  <span class="text-[10px] text-[#6B696F]">Quickly filter notes and tags</span>
+                </div>
+                <div class="flex items-center gap-1">
+                  <kbd class="neo-key text-[11px] px-1.5 py-0.5">Ctrl</kbd>
+                  <span class="text-xs font-bold text-[#000A3A]">+</span>
+                  <kbd class="neo-key text-[11px] px-1.5 py-0.5">F</kbd>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between p-2.5 bg-white neo-border-card rounded-xl">
+                <div>
+                  <span class="text-xs font-bold text-[#000A3A] block">Settings</span>
+                  <span class="text-[10px] text-[#6B696F]">Open or close Settings modal</span>
+                </div>
+                <div class="flex items-center gap-1">
+                  <kbd class="neo-key text-[11px] px-1.5 py-0.5">Ctrl</kbd>
+                  <span class="text-xs font-bold text-[#000A3A]">+</span>
+                  <kbd class="neo-key text-[11px] px-1.5 py-0.5">,</kbd>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
 
         <!-- ==================== TAB 3: SOUND & AUDIO ==================== -->
@@ -1473,7 +1797,7 @@
             <img src="../assets/logo.png" alt="IdeaDrop Logo" class="w-24 h-24 object-contain" />
             <div>
               <h3 class="font-display font-bold text-lg text-[#000A3A]">IdeaDrop Desktop</h3>
-              <p id="aboutAppVersion" class="text-xs text-[#FE8A5F] font-bold">v1.0.0</p>
+              <p id="aboutAppVersion" class="text-xs text-[#FE8A5F] font-bold">v1.0.2</p>
             </div>
             <p class="text-xs text-[#6B696F] max-w-md leading-relaxed">
               A lightning-fast thought capture & review notebook designed for focus, delightful tactile interactions, and offline privacy.
@@ -1484,7 +1808,7 @@
           <div class="p-4 bg-[#FAF7F5] neo-border-card rounded-2xl flex items-center justify-between gap-4">
             <div class="flex flex-col gap-0.5">
               <span class="text-xs font-bold text-[#000A3A]">Software Updates</span>
-              <span id="updateStatusText" class="text-xs text-[#6B696F]">Version 1.0.0 is installed</span>
+              <span id="updateStatusText" class="text-xs text-[#6B696F]">Version 1.0.2 is installed</span>
             </div>
             <div class="flex items-center gap-2">
               <button id="btnCheckUpdate" onclick="handleManualCheckUpdate()" class="px-4 py-1.5 text-xs font-bold bg-white hover:bg-zinc-50 neo-border-card neo-shadow-pill rounded-xl neo-btn text-[#000A3A] transition flex items-center gap-1.5 cursor-pointer">
@@ -1516,7 +1840,7 @@
       <div class="px-6 py-3 border-t border-[#000A3A] bg-[#FAF7F5] flex items-center justify-between shrink-0">
         <div class="flex items-center gap-2">
           <span class="text-[11px] font-bold text-[#000A3A] uppercase tracking-wider">IdeaDrop Desktop</span>
-          <span id="settingsFooterVersion" class="text-[11px] font-semibold text-[#6B696F]">v1.0.0</span>
+          <span id="settingsFooterVersion" class="text-[11px] font-semibold text-[#6B696F]">v1.0.2</span>
         </div>
         <div class="flex items-center gap-3">
           <span class="text-[11px] font-medium text-[#6B696F]">All settings save automatically</span>
@@ -1626,6 +1950,110 @@
     </div>
   </div>
 
+  <!-- ======================================================== -->
+  <!-- MODAL: UPDATE AVAILABLE POPUP (Startup & Manual Alerts)   -->
+  <!-- ======================================================== -->
+  <div id="updateAvailableModal" class="absolute inset-0 bg-[#000A3A]/45 flex items-center justify-center p-3 sm:p-5 z-50 hidden transition-opacity duration-150">
+    <div class="w-full max-w-lg bg-white neo-border-main neo-shadow-modal rounded-2xl p-6 relative select-none flex flex-col max-h-[90vh]">
+      <!-- Header -->
+      <div class="flex items-start justify-between gap-3 pb-4 border-b border-[#000A3A]">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-[#FFE600] border-2 border-[#000A3A] flex items-center justify-center shadow-[2px_2px_0px_#000A3A] text-[#000A3A] shrink-0">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"></path>
+              <path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"></path>
+              <path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"></path>
+              <path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"></path>
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 class="font-display font-bold text-lg text-[#000A3A] leading-tight">Update Available!</h3>
+              <span id="updateModalNewVersionBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#FE8A5F] text-[#000A3A] border border-[#000A3A]">v1.0.2</span>
+            </div>
+            <p id="updateModalCurrentVersionText" class="text-xs text-[#6B696F] mt-0.5">Currently installed: v1.0.1</p>
+          </div>
+        </div>
+        <button onclick="closeUpdateAvailableModal()" class="w-8 h-8 rounded-xl neo-border-pill hover:bg-zinc-100 flex items-center justify-center font-bold text-xs text-[#000A3A] neo-btn cursor-pointer" title="Close">✕</button>
+      </div>
+
+      <!-- Body / Release Summary -->
+      <div class="my-4 flex-1 overflow-y-auto custom-scrollbar flex flex-col gap-3 pr-1">
+        <div class="p-3 bg-[#FFF4ED] border border-[#FE8A5F] rounded-xl flex items-center justify-between gap-2">
+          <span class="text-xs font-semibold text-[#000A3A]">A fresh update for IdeaDrop is ready! Here is what's new:</span>
+        </div>
+
+        <div>
+          <span class="text-[11px] font-bold text-[#6B696F] uppercase tracking-wider block mb-1.5">Release Notes</span>
+          <div id="updateModalReleaseNotes" class="p-3.5 bg-[#FAF7F5] neo-border-card rounded-xl text-xs text-[#000A3A] max-h-48 overflow-y-auto custom-scrollbar leading-relaxed">
+            <!-- Release notes text / markdown content -->
+          </div>
+        </div>
+
+        <!-- Download Progress Bar (shown when downloading) -->
+        <div id="updateModalProgressContainer" class="hidden p-3 bg-[#FAF7F5] neo-border-card rounded-xl flex flex-col gap-2">
+          <div class="flex items-center justify-between text-xs font-bold text-[#000A3A]">
+            <span id="updateModalProgressLabel">Downloading update...</span>
+            <span id="updateModalProgressPercent">0%</span>
+          </div>
+          <div class="w-full h-3 bg-zinc-200 neo-border-pill rounded-full overflow-hidden p-0.5">
+            <div id="updateModalProgressBar" class="h-full bg-[#FE8A5F] rounded-full transition-all duration-200" style="width: 0%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer Buttons -->
+      <div class="pt-3 border-t border-[#000A3A] flex items-center justify-end gap-2.5">
+        <button type="button" onclick="handleUpdateModalDismiss()" class="px-4 py-2 text-xs font-bold bg-[#FAF7F5] hover:bg-zinc-200 neo-border-card rounded-xl text-[#000A3A] transition neo-btn cursor-pointer">
+          Not Now
+        </button>
+        <button type="button" id="btnUpdateModalPrimary" onclick="handleUpdateModalPrimaryAction()" class="px-5 py-2 text-xs font-bold bg-[#FE8A5F] hover:bg-[#ff7a47] text-[#000A3A] neo-border-card neo-shadow-pill rounded-xl neo-btn flex items-center gap-1.5 cursor-pointer">
+          <svg id="btnUpdateModalSpinner" class="w-3.5 h-3.5 hidden animate-spin text-[#000A3A]" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>
+          <span id="btnUpdateModalPrimaryText">Update & Restart</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- MODAL: WHAT'S NEW POPUP (Post-Update Summary & Highlights) -->
+  <!-- ======================================================== -->
+  <div id="whatsNewModal" class="absolute inset-0 bg-[#000A3A]/45 flex items-center justify-center p-3 sm:p-5 z-50 hidden transition-opacity duration-150">
+    <div class="w-full max-w-lg bg-white neo-border-main neo-shadow-modal rounded-2xl p-6 relative select-none flex flex-col max-h-[90vh]">
+      <!-- Header with Mascot -->
+      <div class="flex items-start justify-between gap-3 pb-4 border-b border-[#000A3A]">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-[#C9C9FD] border-2 border-[#000A3A] flex items-center justify-center shadow-[2px_2px_0px_#000A3A] shrink-0">
+            <img src="../assets/mascot/saved.svg" class="w-8 h-8 object-contain" alt="Wisp Mascot" />
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 class="font-display font-bold text-lg text-[#000A3A] leading-tight">What's New in IdeaDrop</h3>
+              <span id="whatsNewVersionBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#FFE600] text-[#000A3A] border border-[#000A3A]">v1.0.1</span>
+            </div>
+            <p id="whatsNewSubheading" class="text-xs text-[#6B696F] mt-0.5">Here are the latest updates & improvements.</p>
+          </div>
+        </div>
+        <button onclick="closeWhatsNewModal()" class="w-8 h-8 rounded-xl neo-border-pill hover:bg-zinc-100 flex items-center justify-center font-bold text-xs text-[#000A3A] neo-btn cursor-pointer" title="Close">✕</button>
+      </div>
+
+      <!-- Feature Highlights List -->
+      <div id="whatsNewListContainer" class="my-4 flex-1 overflow-y-auto custom-scrollbar space-y-2.5 max-h-[50vh] pr-1">
+        <!-- Rendered dynamically from CHANGELOG_DATA or release notes -->
+      </div>
+
+      <!-- Footer Action -->
+      <div class="pt-3 border-t border-[#000A3A] flex items-center justify-between gap-3">
+        <span class="text-[11px] font-medium text-[#6B696F]">IdeaDrop Desktop is up to date</span>
+        <button type="button" onclick="closeWhatsNewModal()" class="px-6 py-2 text-xs font-bold bg-[#C9C9FD] hover:bg-[#b8b8fc] text-[#000A3A] neo-border-card neo-shadow-pill rounded-xl neo-btn flex items-center gap-1.5 cursor-pointer">
+          <span>Awesome, Got It!</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+
   <!-- TOAST NOTIFICATION -->
   <div id="toastNotification" class="absolute bottom-6 right-6 bg-white neo-border-card neo-shadow-pill px-4 py-2 rounded-xl text-xs font-semibold text-[#000A3A] flex items-center gap-2.5 z-50 transform translate-y-20 opacity-0 transition-all duration-200">
     <span id="toastIcon" class="w-4 h-4 flex items-center justify-center text-[#000A3A]">
@@ -1647,6 +2075,8 @@
     let searchQuery = '';
     let currentReminderNoteId = null;
     let draggedNoteId = null;
+    let draggedTagName = null;
+    let isTagDraggingJustFinished = false;
     let currentViewMode = localStorage.getItem('ideadrop_view_mode') || 'grid'; // 'grid' (2 columns side by side) | 'list' (1 column)
 
     // ========================================================
@@ -1988,6 +2418,7 @@
       await initSettings();
       renderAllFilterChips();
       renderNotes();
+      updateBottomQuickInputPlaceholder();
 
       // Listen for notes updates from global spotlight or background
       if (isElectron) {
@@ -2009,6 +2440,16 @@
         if (window.electronAPI.onMaximizedChanged) {
           window.electronAPI.onMaximizedChanged((isMax) => {
             applyMaximizedState(isMax);
+          });
+        }
+        if (window.electronAPI.isFullScreen) {
+          window.electronAPI.isFullScreen().then(isFull => {
+            if (isFull) applyFullScreenState(true);
+          }).catch(() => {});
+        }
+        if (window.electronAPI.onFullScreenChanged) {
+          window.electronAPI.onFullScreenChanged((isFull) => {
+            applyFullScreenState(isFull);
           });
         }
 
@@ -2038,12 +2479,16 @@
         if (window.electronAPI.getAppVersion) {
           window.electronAPI.getAppVersion().then(ver => {
             if (ver) {
+              appCurrentVersion = ver;
               const aboutVer = document.getElementById('aboutAppVersion');
               if (aboutVer) aboutVer.textContent = `v${ver}`;
               const footerVer = document.getElementById('settingsFooterVersion');
               if (footerVer) footerVer.textContent = `v${ver}`;
               const statusText = document.getElementById('updateStatusText');
               if (statusText) statusText.textContent = `Version ${ver} is installed`;
+
+              // Initialize App Update & What's New Workflow
+              initAppUpdateWorkflow(ver);
             }
           });
         }
@@ -2054,7 +2499,9 @@
           bodyEl.classList.remove('bg-transparent');
           bodyEl.classList.add('bg-[#EFECE6]');
         }
+        initAppUpdateWorkflow('1.0.2');
       }
+
 
       // Pause animations when window is inactive or blurred to save CPU and battery
       document.addEventListener('visibilitychange', () => {
@@ -2104,6 +2551,8 @@
 
       // Live dynamic time update every 60 seconds
       setInterval(updateAllNoteTimes, 60000);
+      // Auto-cleanup expired reminders every 15 seconds
+      setInterval(cleanupExpiredReminders, 15000);
     });
 
     async function loadInitialNotes() {
@@ -2119,6 +2568,7 @@
         fallbackStorage();
       }
       normalizeNoteTimestamps();
+      cleanupExpiredReminders();
     }
 
     function fallbackStorage() {
@@ -2223,6 +2673,33 @@
     }
 
     // ========================================================
+    // MULTI-TAG HELPERS (Full backward compatibility for note.tag & note.tags)
+    // ========================================================
+    function getNoteTags(note) {
+      if (!note) return [];
+      if (Array.isArray(note.tags) && note.tags.length > 0) {
+        return note.tags
+          .filter(t => typeof t === 'string' && t.trim())
+          .map(t => t.trim().replace(/^#+/, ''));
+      }
+      if (note.tag && typeof note.tag === 'string' && note.tag.trim()) {
+        return [note.tag.trim().replace(/^#+/, '')];
+      }
+      return [];
+    }
+
+    function setNoteTags(note, tagsArray) {
+      if (!note) return;
+      const clean = Array.from(new Set(
+        (Array.isArray(tagsArray) ? tagsArray : [tagsArray])
+          .map(t => typeof t === 'string' ? t.trim().replace(/^#+/, '') : '')
+          .filter(Boolean)
+      ));
+      note.tags = clean;
+      note.tag = clean.length > 0 ? clean[0] : '';
+    }
+
+    // ========================================================
     // SMART TITLE & CONTENT SEPARATION (Apple Notes Style)
     // ========================================================
     function splitNoteTitleAndContent(rawText) {
@@ -2312,7 +2789,7 @@
 
       if (isMax) {
         if (appBody) {
-          appBody.classList.remove('p-3');
+          appBody.classList.remove('p-2', 'p-3');
           appBody.classList.add('p-0');
         }
         if (appRoot) {
@@ -2326,17 +2803,82 @@
       } else {
         if (appBody) {
           appBody.classList.remove('p-0');
-          appBody.classList.add('p-3');
+          appBody.classList.add('p-2');
         }
         if (appRoot) {
           appRoot.classList.remove('rounded-none');
-          appRoot.classList.add('rounded-2xl', 'neo-shadow-window');
+          appRoot.classList.add('rounded-2xl');
         }
         if (btnMax) {
           btnMax.innerText = '□';
           btnMax.title = 'Maximize';
         }
       }
+    }
+
+    function applyFullScreenState(isFull) {
+      const appRoot = document.getElementById('appRoot');
+      const appBody = document.getElementById('appBody');
+      const btnMax = document.getElementById('btnMaximize');
+
+      if (isFull) {
+        if (appBody) {
+          appBody.classList.remove('p-2', 'p-3');
+          appBody.classList.add('p-0');
+        }
+        if (appRoot) {
+          appRoot.classList.remove('rounded-2xl', 'neo-shadow-window');
+          appRoot.classList.add('rounded-none');
+        }
+        if (btnMax) {
+          btnMax.innerText = '❐';
+          btnMax.title = 'Exit Fullscreen (F11)';
+        }
+      } else {
+        if (isElectron && window.electronAPI && window.electronAPI.isMaximized) {
+          window.electronAPI.isMaximized().then(isMax => {
+            applyMaximizedState(isMax);
+          }).catch(() => {
+            applyMaximizedState(false);
+          });
+        } else {
+          applyMaximizedState(false);
+        }
+      }
+    }
+
+    // Helper: Filter notes according to currentTab, currentFilterTag, and searchQuery
+    function getFilteredNotes() {
+      return notes.filter(n => {
+        if (currentTab === 'archive') {
+          if (!n.archived) return false;
+        } else if (currentTab === 'review') {
+          if (n.archived) return false;
+          // In Reminders queue: needs review or has active reminder
+          if (!n.needsReview && !isNoteReminderActive(n)) return false;
+        } else {
+          // Home stream: show all active notes
+          if (n.archived) return false;
+        }
+
+        if (currentFilterTag !== 'All') {
+          const noteTags = getNoteTags(n);
+          if (!noteTags.some(t => t.toLowerCase() === currentFilterTag.toLowerCase())) {
+            return false;
+          }
+        }
+
+        if (searchQuery) {
+          const q = searchQuery.toLowerCase();
+          const matchTitle = (n.title || '').toLowerCase().includes(q);
+          const matchExcerpt = (n.excerpt || '').toLowerCase().includes(q);
+          const noteTags = getNoteTags(n).join(' ').toLowerCase();
+          const matchTag = noteTags.includes(q);
+          if (!matchTitle && !matchExcerpt && !matchTag) return false;
+        }
+
+        return true;
+      });
     }
 
     // ========================================================
@@ -2353,40 +2895,12 @@
       pinnedListEl.innerHTML = '';
       streamListEl.innerHTML = '';
 
-      // Filter notes according to currentTab, currentFilterTag, and searchQuery
-      let filtered = notes.filter(n => {
-        if (currentTab === 'archive') {
-          if (!n.archived) return false;
-        } else if (currentTab === 'review') {
-          if (n.archived) return false;
-          // In Review queue: needs review or has active reminder
-          if (!n.needsReview && !n.reminder) return false;
-        } else {
-          // Home stream: show all active notes
-          if (n.archived) return false;
-        }
-
-        if (currentFilterTag !== 'All') {
-          if (!n.tag || n.tag.toLowerCase() !== currentFilterTag.toLowerCase()) {
-            return false;
-          }
-        }
-
-        if (searchQuery) {
-          const q = searchQuery.toLowerCase();
-          const matchTitle = (n.title || '').toLowerCase().includes(q);
-          const matchExcerpt = (n.excerpt || '').toLowerCase().includes(q);
-          const matchTag = (n.tag || '').toLowerCase().includes(q);
-          if (!matchTitle && !matchExcerpt && !matchTag) return false;
-        }
-
-        return true;
-      });
+      const filtered = getFilteredNotes();
 
       // Update contextual empty state messages
       if (currentTab === 'review') {
-        if (emptyTitle) emptyTitle.innerText = "All caught up on Review!";
-        if (emptyDesc) emptyDesc.innerText = "No notes currently need review. New captures and reminder notes will appear here.";
+        if (emptyTitle) emptyTitle.innerText = "No pending reminders!";
+        if (emptyDesc) emptyDesc.innerText = "No notes currently need attention. New captures and scheduled reminders will appear here.";
       } else if (currentTab === 'archive') {
         if (emptyTitle) emptyTitle.innerText = "Archive is empty";
         if (emptyDesc) emptyDesc.innerText = "Notes you bookmark / archive will be stored here safely.";
@@ -2395,19 +2909,27 @@
         if (emptyDesc) emptyDesc.innerText = "No notes in this view. Use the bottom bar to capture a quick thought!";
       }
 
-      // Split into Pinned vs Stream (in 'home' view)
-      let pinnedNotes = [];
-      let streamNotes = [];
+      // Split into Pinned vs Stream across ALL tabs
+      const pinnedNotes = filtered
+        .filter(n => n.pinned)
+        .sort((a, b) => {
+          if (a.order != null && b.order != null) return a.order - b.order;
+          if (a.order != null) return -1;
+          if (b.order != null) return 1;
+          return b.id - a.id;
+        });
 
-      if (currentTab === 'home') {
-        pinnedNotes = filtered.filter(n => n.pinned).sort((a, b) => a.order - b.order);
-        streamNotes = filtered.filter(n => !n.pinned).sort((a, b) => b.id - a.id);
-      } else {
-        streamNotes = filtered.sort((a, b) => b.id - a.id);
-      }
+      const streamNotes = filtered
+        .filter(n => !n.pinned)
+        .sort((a, b) => {
+          if (a.streamOrder != null && b.streamOrder != null) return a.streamOrder - b.streamOrder;
+          if (a.streamOrder != null) return -1;
+          if (b.streamOrder != null) return 1;
+          return b.id - a.id;
+        });
 
-      // Render Pinned Section
-      if (pinnedNotes.length > 0 && currentTab === 'home') {
+      // Render Pinned Section across ALL tabs whenever pinned notes exist
+      if (pinnedNotes.length > 0) {
         pinnedWrapper.classList.remove('hidden');
         pinnedNotes.forEach(note => {
           pinnedListEl.appendChild(createNoteCardElement(note, true));
@@ -2471,61 +2993,64 @@
     }
 
     // Helper: Create Note Card DOM Element (Matching media_1790612765138.png)
+    let isCardDragging = false;
+
     function createNoteCardElement(note, isPinned) {
       const card = document.createElement('div');
       card.id = `note-card-${note.id}`;
       // All cards have clean white background & turn lilac (#EEEDFE) on hover
       card.className = `note-card relative neo-border-card rounded-2xl p-4 select-none cursor-pointer transition-all duration-150 flex flex-col justify-between h-full`;
       
-      // Card click opens detail modal (unless clicking an action button)
+      // Card click opens detail modal (unless clicking an action button or actively dragging)
       card.onclick = (e) => {
+        if (isCardDragging) return;
         if (e.target.closest('button') || e.target.closest('input')) return;
         openNoteDetailModal(note.id);
       };
 
-      // If pinned, enable HTML5 Drag-and-Drop
-      if (isPinned) {
-        card.setAttribute('draggable', 'true');
-        card.addEventListener('dragstart', (e) => handleDragStart(e, note.id));
-        card.addEventListener('dragover', (e) => handleDragOver(e, note.id));
-        card.addEventListener('dragenter', (e) => handleDragEnter(e));
-        card.addEventListener('dragleave', (e) => handleDragLeave(e));
-        card.addEventListener('drop', (e) => handleDrop(e, note.id));
-        card.addEventListener('dragend', (e) => handleDragEnd(e));
-      }
+      // Enable HTML5 Drag-and-Drop for all cards (pinned among pinned, unpinned among unpinned)
+      card.setAttribute('draggable', 'true');
+      card.addEventListener('dragstart', (e) => handleDragStart(e, note.id, isPinned));
+      card.addEventListener('dragover', (e) => handleDragOver(e, note.id, isPinned));
+      card.addEventListener('dragenter', (e) => handleDragEnter(e, note.id, isPinned));
+      card.addEventListener('dragleave', (e) => handleDragLeave(e, note.id, isPinned));
+      card.addEventListener('drop', (e) => handleDrop(e, note.id, isPinned));
+      card.addEventListener('dragend', (e) => handleDragEnd(e));
 
       // Determine icons based on states
-      const bellSvg = note.reminder ? ICONS.bellSolid : ICONS.bellOutline;
+      const isReminderActive = isNoteReminderActive(note);
+      const bellSvg = isReminderActive ? ICONS.bellSolid : ICONS.bellOutline;
       const pinSvg = note.pinned ? ICONS.pinSolid : ICONS.pinOutline;
       const bookmarkSvg = note.archived ? ICONS.bookmarkSolid : ICONS.bookmarkOutline;
 
-      // Pinned drag affordance icon
-      const dragGripHtml = isPinned ? `
-        <div class="cursor-grab active:cursor-grabbing text-[#6B696F]/50 hover:text-[#000A3A] px-1 flex items-center justify-center rounded" title="Drag to reorder">
+      // Drag affordance grip icon visible on all cards
+      const dragGripHtml = `
+        <div class="cursor-grab active:cursor-grabbing text-[#6B696F]/40 hover:text-[#000A3A] px-1 flex items-center justify-center rounded" title="Drag to reorder">
           ${ICONS.dragGrip}
         </div>
-      ` : '';
+      `;
 
       // Review action button for cards in the Review tab (Positioned at bottom right)
       let reviewActionBottomHtml = '';
       if (currentTab === 'review') {
         reviewActionBottomHtml = `
           <div class="flex items-center justify-end mt-2.5 pt-2 border-t border-[#000A3A]/10">
-            <button onclick="markNoteReviewed(${note.id}, event)" title="Mark as Reviewed" class="px-3 py-1 bg-[#FE8A5F] hover:bg-[#ff9c74] text-[#000A3A] font-bold text-xs rounded-xl neo-border-card neo-shadow-pill neo-btn flex items-center gap-1.5 transition">
+            <button onclick="markNoteReviewed(${note.id}, event)" title="Dismiss / Mark Done" class="px-3 py-1 bg-[#FE8A5F] hover:bg-[#ff9c74] text-[#000A3A] font-bold text-xs rounded-xl neo-border-card neo-shadow-pill neo-btn flex items-center gap-1.5 transition">
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#000A3A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                 <polyline points="20 6 9 17 4 12"></polyline>
               </svg>
-              <span>Mark Reviewed</span>
+              <span>Mark Done</span>
             </button>
           </div>
         `;
       }
 
-      const tagBadgeHtml = (note.tag && note.tag.trim()) ? `
-        <span class="px-2 py-0.5 bg-[#C9C9FD] border border-[#000A3A] rounded-lg text-[11px] font-semibold text-[#000A3A] truncate max-w-[130px]" title="#${escapeHtml(note.tag.trim())}">
-          #${escapeHtml(note.tag.trim())}
+      const noteTags = getNoteTags(note);
+      const tagBadgeHtml = noteTags.length > 0 ? noteTags.map(tag => `
+        <span class="px-2 py-0.5 bg-[#C9C9FD] border border-[#000A3A] rounded-lg text-[11px] font-semibold text-[#000A3A] truncate max-w-[110px]" title="#${escapeHtml(tag)}">
+          #${escapeHtml(tag)}
         </span>
-      ` : '';
+      `).join('') : '';
 
       card.innerHTML = `
         <div class="flex-1 flex flex-col">
@@ -2540,7 +3065,7 @@
             <div class="flex items-center gap-1 text-[#000A3A] flex-shrink-0">
               ${dragGripHtml}
               <!-- 1. BELL (Reminder) -->
-              <button onclick="openReminderModal(${note.id}, event)" title="${note.reminder ? 'Reminder: ' + note.reminder : 'Set Reminder'}" class="w-7 h-7 rounded hover:bg-black/5 flex items-center justify-center transition neo-btn">
+              <button onclick="openReminderModal(${note.id}, event)" title="${isReminderActive ? 'Reminder: ' + note.reminder : 'Set Reminder'}" class="w-7 h-7 rounded hover:bg-black/5 flex items-center justify-center transition neo-btn">
                 ${bellSvg}
               </button>
 
@@ -2575,57 +3100,168 @@
     }
 
     // ========================================================
-    // DRAG AND DROP REORDERING FOR PINNED NOTES
+    // DRAG AND DROP REORDERING (PINNED & UNPINNED)
     // ========================================================
-    function handleDragStart(e, id) {
+    let isDraggedPinned = false;
+
+    function handleDragStart(e, id, isPinned) {
+      if (e.target.closest('button') || e.target.closest('input')) {
+        e.preventDefault();
+        return false;
+      }
+      isCardDragging = true;
       draggedNoteId = id;
+      isDraggedPinned = isPinned;
       e.dataTransfer.effectAllowed = 'move';
-      e.currentTarget.classList.add('dragging-card');
+      e.dataTransfer.setData('text/plain', String(id));
+
+      const card = document.getElementById(`note-card-${id}`) || e.currentTarget;
+      setTimeout(() => {
+        if (card) card.classList.add('dragging-card');
+      }, 0);
+      activateTrashBasket('note', id);
     }
 
-    function handleDragOver(e, id) {
+    function handleDragOver(e, id, isPinned) {
+      if (draggedTagName) {
+        if (e.preventDefault) e.preventDefault();
+        e.dataTransfer.dropEffect = 'copy';
+        return false;
+      }
+      // Pinned can only swap with pinned; unpinned can only swap with unpinned
+      if (isPinned !== isDraggedPinned || id === draggedNoteId) {
+        return false;
+      }
       if (e.preventDefault) e.preventDefault();
       e.dataTransfer.dropEffect = 'move';
       return false;
     }
 
-    function handleDragEnter(e) {
-      e.currentTarget.classList.add('drag-over-indicator');
+    function handleDragEnter(e, id, isPinned) {
+      if (draggedTagName) {
+        const card = document.getElementById(`note-card-${id}`) || e.currentTarget;
+        if (card) card.classList.add('tag-over-note-indicator');
+        return;
+      }
+      if (isPinned !== isDraggedPinned || id === draggedNoteId) {
+        return;
+      }
+      const card = document.getElementById(`note-card-${id}`) || e.currentTarget;
+      if (card && !card.classList.contains('dragging-card')) {
+        card.classList.add('drag-over-indicator');
+      }
     }
 
-    function handleDragLeave(e) {
-      e.currentTarget.classList.remove('drag-over-indicator');
+    function handleDragLeave(e, id, isPinned) {
+      const card = document.getElementById(`note-card-${id}`) || e.currentTarget;
+      if (card && (!e.relatedTarget || !card.contains(e.relatedTarget))) {
+        card.classList.remove('drag-over-indicator');
+        card.classList.remove('tag-over-note-indicator');
+      }
     }
 
-    function handleDrop(e, targetId) {
-      e.stopPropagation();
-      e.currentTarget.classList.remove('drag-over-indicator');
+    function handleDrop(e, targetId, isTargetPinned) {
+      if (e.stopPropagation) e.stopPropagation();
+      if (e.preventDefault) e.preventDefault();
 
-      if (draggedNoteId && draggedNoteId !== targetId) {
-        // Collect currently pinned notes sorted by order
-        const pinnedNotes = notes.filter(n => n.pinned).sort((a, b) => (a.order || 0) - (b.order || 0));
-        const draggedIdx = pinnedNotes.findIndex(n => n.id === draggedNoteId);
-        const targetIdx = pinnedNotes.findIndex(n => n.id === targetId);
+      document.querySelectorAll('.drag-over-indicator').forEach(el => el.classList.remove('drag-over-indicator'));
+      document.querySelectorAll('.tag-over-note-indicator').forEach(el => el.classList.remove('tag-over-note-indicator'));
+
+      // If a tag is dropped on this note card, assign tag to note!
+      if (draggedTagName) {
+        const note = notes.find(n => n.id === targetId);
+        if (note) {
+          const currentTags = getNoteTags(note);
+          const cleanTag = draggedTagName.trim().replace(/^#+/, '');
+          if (currentTags.some(t => t.toLowerCase() === cleanTag.toLowerCase())) {
+            SoundEngine.playClick?.();
+            showToast(`Note already has #${cleanTag}`, ICONS.check);
+          } else {
+            currentTags.push(cleanTag);
+            setNoteTags(note, currentTags);
+            persistNotes();
+            SoundEngine.playSuccess?.();
+            showToast(`Added #${cleanTag} to note!`, ICONS.check);
+            renderNotes();
+          }
+        }
+        return false;
+      }
+
+      // Reject invalid drops (cross-category or dropping onto self)
+      if (isTargetPinned !== isDraggedPinned || !draggedNoteId || draggedNoteId === targetId) {
+        return false;
+      }
+
+      const filtered = getFilteredNotes();
+
+      if (isDraggedPinned) {
+        const visiblePinned = filtered
+          .filter(n => n.pinned)
+          .sort((a, b) => {
+            if (a.order != null && b.order != null) return a.order - b.order;
+            if (a.order != null) return -1;
+            if (b.order != null) return 1;
+            return b.id - a.id;
+          });
+
+        const draggedIdx = visiblePinned.findIndex(n => n.id === draggedNoteId);
+        const targetIdx = visiblePinned.findIndex(n => n.id === targetId);
 
         if (draggedIdx !== -1 && targetIdx !== -1) {
-          const [movedItem] = pinnedNotes.splice(draggedIdx, 1);
-          pinnedNotes.splice(targetIdx, 0, movedItem);
+          const [moved] = visiblePinned.splice(draggedIdx, 1);
+          visiblePinned.splice(targetIdx, 0, moved);
 
-          pinnedNotes.forEach((p, idx) => {
+          visiblePinned.forEach((p, idx) => {
             p.order = idx + 1;
           });
 
           persistNotes();
+          SoundEngine.playCapture?.();
           showToast("Pinned notes reordered!", ICONS.pinSolid);
           renderNotes();
         }
+      } else {
+        const visibleStream = filtered
+          .filter(n => !n.pinned)
+          .sort((a, b) => {
+            if (a.streamOrder != null && b.streamOrder != null) return a.streamOrder - b.streamOrder;
+            if (a.streamOrder != null) return -1;
+            if (b.streamOrder != null) return 1;
+            return b.id - a.id;
+          });
+
+        const draggedIdx = visibleStream.findIndex(n => n.id === draggedNoteId);
+        const targetIdx = visibleStream.findIndex(n => n.id === targetId);
+
+        if (draggedIdx !== -1 && targetIdx !== -1) {
+          const [moved] = visibleStream.splice(draggedIdx, 1);
+          visibleStream.splice(targetIdx, 0, moved);
+
+          visibleStream.forEach((s, idx) => {
+            s.streamOrder = idx + 1;
+          });
+
+          persistNotes();
+          SoundEngine.playCapture?.();
+          showToast("Notes reordered!", ICONS.check);
+          renderNotes();
+        }
       }
+
       return false;
     }
 
     function handleDragEnd(e) {
-      e.currentTarget.classList.remove('dragging-card');
+      draggedNoteId = null;
+      isDraggedPinned = false;
+      setTimeout(() => {
+        isCardDragging = false;
+      }, 100);
+      document.querySelectorAll('.dragging-card').forEach(el => el.classList.remove('dragging-card'));
       document.querySelectorAll('.drag-over-indicator').forEach(el => el.classList.remove('drag-over-indicator'));
+      document.querySelectorAll('.tag-over-note-indicator').forEach(el => el.classList.remove('tag-over-note-indicator'));
+      deactivateTrashBasket();
     }
 
     // ========================================================
@@ -2679,6 +3315,7 @@
         });
         showToast("Pinned to top of list!", ICONS.pinSolid);
       } else {
+        delete note.order;
         showToast("Note unpinned.", ICONS.pinOutline);
       }
       persistNotes();
@@ -2694,6 +3331,8 @@
         (document.getElementById('noteDetailModal') && !document.getElementById('noteDetailModal').classList.contains('hidden')) ||
         (document.getElementById('reminderModal') && !document.getElementById('reminderModal').classList.contains('hidden')) ||
         (document.getElementById('newTagModal') && !document.getElementById('newTagModal').classList.contains('hidden')) ||
+        (document.getElementById('updateAvailableModal') && !document.getElementById('updateAvailableModal').classList.contains('hidden')) ||
+        (document.getElementById('whatsNewModal') && !document.getElementById('whatsNewModal').classList.contains('hidden')) ||
         (document.getElementById('customConfirmModal') && !document.getElementById('customConfirmModal').classList.contains('hidden'))
       );
       if (anyModalOpen) {
@@ -2703,32 +3342,282 @@
       }
     }
 
+
     // ========================================================
-    // REMINDER MODAL CONTROLS
+    // REMINDER SYSTEM & ACTIVE STATE CONTROLS
     // ========================================================
+    function isNoteReminderActive(note) {
+      if (!note || !note.reminder || !note.reminderTimestamp) return false;
+      if (note.reminderTriggered) return false;
+      return Number(note.reminderTimestamp) > Date.now();
+    }
+
+    function cleanupExpiredReminders() {
+      if (!Array.isArray(notes)) return;
+      let changed = false;
+      const now = Date.now();
+      notes.forEach(n => {
+        if (n.reminderTimestamp && Number(n.reminderTimestamp) <= now) {
+          n.reminder = null;
+          n.reminderTimestamp = null;
+          n.reminderTriggered = true;
+          n.needsReview = true;
+          changed = true;
+        }
+      });
+      if (changed) {
+        persistNotes();
+        renderNotes();
+        updateSidebarCounts();
+      }
+    }
+
+    // ========================================================
+    // CALM NEO-BRUTALIST CUSTOM DATE & TIME PICKER STATE
+    // ========================================================
+    let pickerViewingYear = new Date().getFullYear();
+    let pickerViewingMonth = new Date().getMonth(); // 0-11
+    let pickerSelectedYear = new Date().getFullYear();
+    let pickerSelectedMonth = new Date().getMonth();
+    let pickerSelectedDay = new Date().getDate();
+    let pickerAmPm = 'AM';
+
+    function setPickerAmPm(period) {
+      pickerAmPm = period;
+      const btnAm = document.getElementById('pickerBtnAm');
+      const btnPm = document.getElementById('pickerBtnPm');
+      if (btnAm && btnPm) {
+        if (period === 'AM') {
+          btnAm.className = "px-2.5 h-full rounded-lg text-xs font-black transition-all bg-[#C9C9FD] text-[#000A3A] neo-border-pill shadow-sm cursor-pointer";
+          btnPm.className = "px-2.5 h-full rounded-lg text-xs font-bold transition-all text-[#6B696F] hover:text-[#000A3A] cursor-pointer";
+        } else {
+          btnAm.className = "px-2.5 h-full rounded-lg text-xs font-bold transition-all text-[#6B696F] hover:text-[#000A3A] cursor-pointer";
+          btnPm.className = "px-2.5 h-full rounded-lg text-xs font-black transition-all bg-[#FE8A5F] text-[#000A3A] neo-border-pill shadow-sm cursor-pointer";
+        }
+      }
+      updatePickerPreview();
+    }
+
+    function changePickerMonth(delta) {
+      const now = new Date();
+      const currentYear = now.getFullYear();
+      const currentMonth = now.getMonth();
+
+      let targetMonth = pickerViewingMonth + delta;
+      let targetYear = pickerViewingYear;
+      if (targetMonth < 0) {
+        targetMonth = 11;
+        targetYear--;
+      } else if (targetMonth > 11) {
+        targetMonth = 0;
+        targetYear++;
+      }
+
+      // Do not allow going before current month of current year
+      if (targetYear < currentYear || (targetYear === currentYear && targetMonth < currentMonth)) {
+        return;
+      }
+
+      pickerViewingYear = targetYear;
+      pickerViewingMonth = targetMonth;
+      renderCustomCalendar();
+    }
+
+    function selectPickerDate(year, month, day) {
+      const target = new Date(year, month, day, 23, 59, 59);
+      if (target.getTime() < Date.now()) {
+        showToast("Cannot select a date in the past", ICONS.trash);
+        return;
+      }
+      pickerSelectedYear = year;
+      pickerSelectedMonth = month;
+      pickerSelectedDay = day;
+      renderCustomCalendar();
+      updatePickerPreview();
+    }
+
+    function selectPickerPresetDate(offsetDays) {
+      const target = new Date();
+      target.setDate(target.getDate() + offsetDays);
+      pickerViewingYear = target.getFullYear();
+      pickerViewingMonth = target.getMonth();
+      pickerSelectedYear = target.getFullYear();
+      pickerSelectedMonth = target.getMonth();
+      pickerSelectedDay = target.getDate();
+      renderCustomCalendar();
+      updatePickerPreview();
+    }
+
+    function setPickerExactTime(hour, minute, ampm) {
+      const hrInput = document.getElementById('pickerHourInput');
+      const minInput = document.getElementById('pickerMinuteInput');
+      if (hrInput) hrInput.value = hour;
+      if (minInput) minInput.value = String(minute).padStart(2, '0');
+      setPickerAmPm(ampm);
+      updatePickerPreview();
+    }
+
+    function onPickerHourChange(el) {
+      let val = parseInt(el.value, 10);
+      if (isNaN(val) || val < 1) val = 1;
+      if (val > 12) val = 12;
+      el.value = val;
+      updatePickerPreview();
+    }
+
+    function onPickerMinuteChange(el) {
+      let val = parseInt(el.value, 10);
+      if (isNaN(val) || val < 0) val = 0;
+      if (val > 59) val = 59;
+      el.value = String(val).padStart(2, '0');
+      updatePickerPreview();
+    }
+
+    function onPickerTimeInput() {
+      updatePickerPreview();
+    }
+
+    function renderCustomCalendar() {
+      const titleEl = document.getElementById('calMonthYearTitle');
+      const gridEl = document.getElementById('calDaysGrid');
+      const prevBtn = document.getElementById('calPrevMonth');
+      if (!titleEl || !gridEl) return;
+
+      const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+      titleEl.innerText = `${months[pickerViewingMonth]} ${pickerViewingYear}`;
+
+      const now = new Date();
+      const currentYear = now.getFullYear();
+      const currentMonth = now.getMonth();
+      const currentDay = now.getDate();
+
+      // Disable previous month button if at current month
+      if (prevBtn) {
+        const isCurrentMonth = (pickerViewingYear === currentYear && pickerViewingMonth === currentMonth);
+        prevBtn.disabled = isCurrentMonth;
+        prevBtn.style.opacity = isCurrentMonth ? '0.3' : '1';
+        prevBtn.style.cursor = isCurrentMonth ? 'not-allowed' : 'pointer';
+      }
+
+      gridEl.innerHTML = '';
+
+      const firstDayOfWeek = new Date(pickerViewingYear, pickerViewingMonth, 1).getDay();
+      const daysInMonth = new Date(pickerViewingYear, pickerViewingMonth + 1, 0).getDate();
+
+      // Leading empty placeholders
+      for (let i = 0; i < firstDayOfWeek; i++) {
+        const emptyCell = document.createElement('div');
+        emptyCell.className = "w-full h-7";
+        gridEl.appendChild(emptyCell);
+      }
+
+      // Day cells
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dayBtn = document.createElement('button');
+        dayBtn.type = "button";
+        dayBtn.innerText = d;
+
+        const isToday = (pickerViewingYear === currentYear && pickerViewingMonth === currentMonth && d === currentDay);
+        const isSelected = (pickerViewingYear === pickerSelectedYear && pickerViewingMonth === pickerSelectedMonth && d === pickerSelectedDay);
+        const dayCheck = new Date(pickerViewingYear, pickerViewingMonth, d, 23, 59, 59);
+        const isPast = dayCheck.getTime() < now.getTime();
+
+        if (isPast) {
+          dayBtn.className = "w-full h-7 rounded-lg text-xs font-medium text-[#6B696F]/30 cursor-not-allowed select-none flex items-center justify-center";
+          dayBtn.disabled = true;
+        } else if (isSelected) {
+          dayBtn.className = "w-full h-7 rounded-lg text-xs font-black bg-[#C9C9FD] text-[#000A3A] neo-border-card neo-shadow-pill select-none flex items-center justify-center transition";
+        } else if (isToday) {
+          dayBtn.className = "w-full h-7 rounded-lg text-xs font-bold text-[#000A3A] border-2 border-[#FE8A5F] hover:bg-[#FAF7F5] select-none flex items-center justify-center transition cursor-pointer";
+        } else {
+          dayBtn.className = "w-full h-7 rounded-lg text-xs font-bold text-[#000A3A] hover:bg-white neo-border-card-hover select-none flex items-center justify-center transition cursor-pointer";
+        }
+
+        if (!isPast) {
+          dayBtn.onclick = () => selectPickerDate(pickerViewingYear, pickerViewingMonth, d);
+        }
+
+        gridEl.appendChild(dayBtn);
+      }
+    }
+
+    function updatePickerPreview() {
+      const previewEl = document.getElementById('customPickerPreview');
+      if (!previewEl) return;
+
+      const hrInput = document.getElementById('pickerHourInput');
+      const minInput = document.getElementById('pickerMinuteInput');
+      let hr = hrInput ? parseInt(hrInput.value, 10) : 9;
+      let min = minInput ? parseInt(minInput.value, 10) : 0;
+      if (isNaN(hr)) hr = 9;
+      if (isNaN(min)) min = 0;
+
+      const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      const monthStr = months[pickerSelectedMonth] || 'Oct';
+      const minStr = String(min).padStart(2, '0');
+
+      previewEl.innerText = `${monthStr} ${pickerSelectedDay}, ${hr}:${minStr} ${pickerAmPm}`;
+    }
+
     function openReminderModal(noteId, event) {
       if (event && event.stopPropagation) event.stopPropagation();
       currentReminderNoteId = noteId;
       const note = notes.find(n => n.id === noteId);
       if (!note) return;
 
-      document.getElementById('reminderModalNoteTitle').innerText = note.title;
+      const titleEl = document.getElementById('reminderModalNoteTitle');
+      if (titleEl) titleEl.innerText = note.title || 'Untitled Note';
       const modal = document.getElementById('reminderModal');
-      modal.classList.remove('hidden');
+      if (modal) modal.classList.remove('hidden');
       updateModalOpenState();
 
-      const customInput = document.getElementById('customReminderDateTime');
-      const tomorrow = new Date();
-      tomorrow.setDate(tomorrow.getDate() + 1);
-      tomorrow.setHours(9, 0, 0, 0);
-      const isoString = new Date(tomorrow.getTime() - (tomorrow.getTimezoneOffset() * 60000)).toISOString().slice(0, 16);
-      customInput.value = isoString;
+      if (isNoteReminderActive(note)) {
+        const d = new Date(Number(note.reminderTimestamp));
+        pickerViewingYear = d.getFullYear();
+        pickerViewingMonth = d.getMonth();
+        pickerSelectedYear = d.getFullYear();
+        pickerSelectedMonth = d.getMonth();
+        pickerSelectedDay = d.getDate();
+
+        let hr = d.getHours();
+        const ampm = hr >= 12 ? 'PM' : 'AM';
+        if (hr > 12) hr -= 12;
+        if (hr === 0) hr = 12;
+
+        const hrInput = document.getElementById('pickerHourInput');
+        const minInput = document.getElementById('pickerMinuteInput');
+        if (hrInput) hrInput.value = hr;
+        if (minInput) minInput.value = String(d.getMinutes()).padStart(2, '0');
+        setPickerAmPm(ampm);
+      } else {
+        // Default: today (or tomorrow if past 8pm), 9:00 AM
+        const now = new Date();
+        if (now.getHours() >= 20) {
+          now.setDate(now.getDate() + 1);
+        }
+        pickerViewingYear = now.getFullYear();
+        pickerViewingMonth = now.getMonth();
+        pickerSelectedYear = now.getFullYear();
+        pickerSelectedMonth = now.getMonth();
+        pickerSelectedDay = now.getDate();
+
+        const hrInput = document.getElementById('pickerHourInput');
+        const minInput = document.getElementById('pickerMinuteInput');
+        if (hrInput) hrInput.value = 9;
+        if (minInput) minInput.value = "00";
+        setPickerAmPm('AM');
+      }
+
+      renderCustomCalendar();
+      updatePickerPreview();
 
       const btnRemove = document.getElementById('btnRemoveReminder');
-      if (note.reminder) {
-        btnRemove.classList.remove('hidden');
-      } else {
-        btnRemove.classList.add('hidden');
+      if (btnRemove) {
+        if (isNoteReminderActive(note)) {
+          btnRemove.classList.remove('hidden');
+        } else {
+          btnRemove.classList.add('hidden');
+        }
       }
     }
 
@@ -2745,8 +3634,11 @@
       if (note) {
         let targetTimestamp = Date.now() + 24 * 60 * 60 * 1000; // default tomorrow
 
-        if (presetText.includes('1 Min')) {
-          targetTimestamp = Date.now() + 60 * 1000;
+        if (presetText.includes('15 Min')) {
+          targetTimestamp = Date.now() + 15 * 60 * 1000;
+          const d = new Date(targetTimestamp);
+          const timeStr = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+          presetText = `In 15 Mins (${timeStr})`;
         } else if (presetText.includes('Tomorrow')) {
           const d = new Date();
           d.setDate(d.getDate() + 1);
@@ -2776,7 +3668,10 @@
         note.reminder = presetText;
         note.reminderTimestamp = targetTimestamp;
         note.reminderTriggered = false;
-        note.needsReview = true; // Reminders automatically enter Review queue!
+        // User set a manual reminder -> cancel 3-day auto-reminder completely!
+        note.autoReminderTimestamp = null;
+        note.autoReminderTriggered = true;
+        note.needsReview = true;
         persistNotes();
         showToast(`Reminder set: ${presetText}`, ICONS.bellSolid);
         renderNotes();
@@ -2786,25 +3681,47 @@
 
     function saveCustomReminder() {
       if (!currentReminderNoteId) return;
-      const val = document.getElementById('customReminderDateTime').value;
-      if (!val) {
-        alert("Please choose a date and time");
+      const note = notes.find(n => n.id === currentReminderNoteId);
+      if (!note) return;
+
+      const hrInput = document.getElementById('pickerHourInput');
+      const minInput = document.getElementById('pickerMinuteInput');
+
+      let hour = hrInput ? parseInt(hrInput.value, 10) : 9;
+      if (isNaN(hour) || hour < 1) hour = 12;
+      if (hour > 12) hour = 12;
+
+      let minute = minInput ? parseInt(minInput.value, 10) : 0;
+      if (isNaN(minute) || minute < 0) minute = 0;
+      if (minute > 59) minute = 59;
+
+      if (pickerAmPm === 'PM' && hour < 12) hour += 12;
+      if (pickerAmPm === 'AM' && hour === 12) hour = 0;
+
+      const targetDate = new Date(pickerSelectedYear, pickerSelectedMonth, pickerSelectedDay, hour, minute, 0, 0);
+
+      if (targetDate.getTime() <= Date.now()) {
+        showToast("Please choose a future date & time!", ICONS.trash);
         return;
       }
 
-      const d = new Date(val);
-      const formatted = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ', ' + d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
-      
-      const note = notes.find(n => n.id === currentReminderNoteId);
-      if (note) {
-        note.reminder = formatted;
-        note.reminderTimestamp = d.getTime();
-        note.reminderTriggered = false;
-        note.needsReview = true; // Reminders automatically enter Review queue!
-        persistNotes();
-        showToast(`Reminder set: ${formatted}`, ICONS.bellSolid);
-        renderNotes();
-      }
+      const isToday = targetDate.toDateString() === new Date().toDateString();
+      const timeFormatted = targetDate.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+      const formatted = isToday 
+        ? `Today, ${timeFormatted}`
+        : `${targetDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}, ${timeFormatted}`;
+
+      note.reminder = formatted;
+      note.reminderTimestamp = targetDate.getTime();
+      note.reminderTriggered = false;
+      // User set manual reminder -> cancel 3-day auto-reminder completely!
+      note.autoReminderTimestamp = null;
+      note.autoReminderTriggered = true;
+      note.needsReview = true;
+
+      persistNotes();
+      showToast(`Reminder set for ${formatted}`, ICONS.bellSolid);
+      renderNotes();
       closeReminderModal();
     }
 
@@ -2820,34 +3737,6 @@
         renderNotes();
       }
       closeReminderModal();
-    }
-
-    async function testDesktopNotification() {
-      if (isElectron && window.electronAPI.showTestNotification) {
-        try {
-          const res = await window.electronAPI.showTestNotification();
-          if (res && res.success) {
-            showToast("Desktop notification sent to Windows!", ICONS.bellSolid);
-            return;
-          }
-        } catch (e) {
-          console.error("Test notification error:", e);
-        }
-      }
-      if ("Notification" in window) {
-        Notification.requestPermission().then(perm => {
-          if (perm === "granted") {
-            new Notification("🔔 IdeaDrop Desktop Alert Test", {
-              body: "Desktop notifications are active! You will be reminded on time when notes are due."
-            });
-            showToast("Desktop notification sent!", ICONS.bellSolid);
-          } else {
-            showToast("Notification permission not granted", ICONS.trash);
-          }
-        });
-      } else {
-        showToast("Notifications not supported in this browser", ICONS.trash);
-      }
     }
 
     // ========================================================
@@ -2970,6 +3859,33 @@
       }, 550);
     }
 
+    // Friendly mascot greeting placeholders
+    const MASCOT_PLACEHOLDERS = [
+      "Ready when you are... what's on your mind?...",
+      "What's inspiring you today?...",
+      "Got a quick thought? Let's write it down...",
+      "What's on your mind?...",
+      "Drop an idea here, I'll keep it safe...",
+      "Whisper a thought to me...",
+      "What's floating in your head right now?...",
+      "Drop a spark before it fades...",
+      "Drop your thought, I've got you covered...",
+      "Tell me what you're thinking...",
+      "I'm all ears! What's on your mind?..."
+    ];
+
+    let lastMascotPlaceholderIndex = -1;
+    function updateBottomQuickInputPlaceholder() {
+      const input = document.getElementById('bottomQuickInput');
+      if (!input) return;
+      let newIndex;
+      do {
+        newIndex = Math.floor(Math.random() * MASCOT_PLACEHOLDERS.length);
+      } while (newIndex === lastMascotPlaceholderIndex && MASCOT_PLACEHOLDERS.length > 1);
+      lastMascotPlaceholderIndex = newIndex;
+      input.placeholder = `${MASCOT_PLACEHOLDERS[newIndex]} (Enter)`;
+    }
+
     function onBottomInputKey(e) {
       if (e.key === 'Enter') {
         submitBottomQuickNote();
@@ -3020,18 +3936,30 @@
       // 3. Add note to state & local file
       const newId = Date.now();
       const { title, excerpt } = splitNoteTitleAndContent(text);
+      const autoDays = (appSettings && appSettings.autoReviewReminderDays) ? Number(appSettings.autoReviewReminderDays) : 3;
+
+      // Ensure newly captured note sits at the very top of stream
+      notes.filter(n => !n.pinned).forEach(n => {
+        if (n.streamOrder != null) n.streamOrder += 1;
+      });
+
+      const newTag = currentFilterTag === 'All' ? '' : currentFilterTag;
       const newNote = {
         id: newId,
         title: title,
         excerpt: excerpt,
-        tag: currentFilterTag === 'All' ? '' : currentFilterTag,
+        tag: newTag,
+        tags: newTag ? [newTag] : [],
         time: "Just now",
         createdAt: newId,
         pinned: false,
         archived: false,
         reminder: null,
-        needsReview: true, // Captured notes start in Review queue!
-        order: notes.length + 1
+        needsReview: true, // Captured notes start in Reminders queue!
+        autoReminderDays: autoDays,
+        autoReminderTimestamp: newId + (autoDays * 24 * 60 * 60 * 1000),
+        autoReminderTriggered: false,
+        streamOrder: 1
       };
       notes.unshift(newNote);
       persistNotes();
@@ -3053,7 +3981,7 @@
         if (mascotSavedImg) {
           mascotSavedImg.className = "absolute bottom-[-3px] right-[7px] w-[64px] h-[86px] object-contain block drop-shadow-none translate-y-[130px] pointer-events-none transition-transform duration-200";
         }
-        input.placeholder = oldPlaceholder;
+        updateBottomQuickInputPlaceholder();
         input.classList.remove('text-[#FE8C61]');
         isTyping = false;
         putMascotToSleep();
@@ -3077,7 +4005,7 @@
       
       const tabs = [
         { id: 'navHome', name: 'home', iconContainer: 'navHomeIconContainer', outline: ICONS.homeOutline, solid: ICONS.homeSolid },
-        { id: 'navReview', name: 'review', iconContainer: 'navReviewIconContainer', outline: ICONS.pencilOutline, solid: ICONS.pencilSolid },
+        { id: 'navReview', name: 'review', iconContainer: 'navReviewIconContainer', outline: ICONS.bellOutline, solid: ICONS.bellSolid },
         { id: 'navArchive', name: 'archive', iconContainer: 'navArchiveIconContainer', outline: ICONS.bookmarkOutline, solid: ICONS.bookmarkSolid }
       ];
 
@@ -3085,10 +4013,10 @@
         const btn = document.getElementById(t.id);
         const iconEl = document.getElementById(t.iconContainer);
         if (t.name === tab) {
-          btn.className = "sidebar-tab-btn active-tab w-full flex items-center justify-between px-3.5 py-2.5 text-sm font-semibold text-[#000A3A]";
+          btn.className = "sidebar-tab-btn active-tab w-full flex items-center justify-between px-3 py-2.5 text-sm font-semibold text-[#000A3A]";
           if (iconEl) iconEl.innerHTML = t.solid;
         } else {
-          btn.className = "sidebar-tab-btn w-full flex items-center justify-between px-3.5 py-2.5 text-sm font-medium text-[#6B696F]";
+          btn.className = "sidebar-tab-btn w-full flex items-center justify-between px-3 py-2.5 text-sm font-medium text-[#6B696F]";
           if (iconEl) iconEl.innerHTML = t.outline;
         }
       });
@@ -3135,7 +4063,7 @@
 
     function updateSidebarCounts() {
       const homeCount = notes.filter(n => !n.archived).length;
-      const reviewCount = notes.filter(n => !n.archived && (n.needsReview || Boolean(n.reminder))).length;
+      const reviewCount = notes.filter(n => !n.archived && (n.needsReview || isNoteReminderActive(n))).length;
       const archiveCount = notes.filter(n => n.archived).length;
 
       const homeBadge = document.getElementById('homeCountBadge');
@@ -3182,10 +4110,23 @@
         const chip = document.createElement('button');
         chip.type = 'button';
         chip.id = `filter${tag}`;
+        chip.setAttribute('data-tag', tag);
+        chip.setAttribute('draggable', 'true');
         const isActive = (currentFilterTag.toLowerCase() === tag.toLowerCase());
         chip.className = `filter-tag-btn custom-tag-chip px-3.5 py-1 rounded-xl text-xs font-medium text-[#000A3A] select-none cursor-pointer ${isActive ? 'active-tag' : ''}`;
         chip.textContent = tag;
-        chip.onclick = () => setFilter(tag);
+        
+        chip.onclick = (e) => {
+          if (isTagDraggingJustFinished) return;
+          setFilter(tag);
+        };
+
+        chip.ondragstart = (e) => handleTagDragStart(e, tag);
+        chip.ondragover = (e) => handleTagDragOver(e, tag);
+        chip.ondragenter = (e) => handleTagDragEnter(e, tag);
+        chip.ondragleave = (e) => handleTagDragLeave(e, tag);
+        chip.ondrop = (e) => handleTagDrop(e, tag);
+        chip.ondragend = (e) => handleTagDragEnd(e);
 
         container.insertBefore(chip, plusBtn);
       });
@@ -3199,6 +4140,187 @@
       }
     }
 
+    function handleTagDragStart(e, tag) {
+      draggedTagName = tag;
+      e.dataTransfer.effectAllowed = 'copyMove';
+      e.dataTransfer.setData('text/plain', tag);
+      const chip = document.getElementById(`filter${tag}`) || e.currentTarget;
+      setTimeout(() => {
+        if (chip) chip.classList.add('dragging-tag');
+      }, 0);
+      activateTagTrashBasket(tag);
+    }
+
+    function handleTagDragOver(e, tag) {
+      if (!draggedTagName || draggedTagName.toLowerCase() === tag.toLowerCase()) return;
+      if (e.preventDefault) e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+      return false;
+    }
+
+    function handleTagDragEnter(e, tag) {
+      if (!draggedTagName || draggedTagName.toLowerCase() === tag.toLowerCase()) return;
+      const chip = document.getElementById(`filter${tag}`) || e.currentTarget;
+      if (chip && !chip.classList.contains('dragging-tag')) {
+        chip.classList.add('tag-reorder-target');
+      }
+    }
+
+    function handleTagDragLeave(e, tag) {
+      const chip = document.getElementById(`filter${tag}`) || e.currentTarget;
+      if (chip && (!e.relatedTarget || !chip.contains(e.relatedTarget))) {
+        chip.classList.remove('tag-reorder-target');
+      }
+    }
+
+    function handleTagDrop(e, targetTag) {
+      if (e.stopPropagation) e.stopPropagation();
+      if (e.preventDefault) e.preventDefault();
+
+      document.querySelectorAll('.tag-reorder-target').forEach(el => el.classList.remove('tag-reorder-target'));
+
+      if (!draggedTagName || draggedTagName.toLowerCase() === targetTag.toLowerCase()) {
+        return false;
+      }
+
+      const allTags = getAllKnownTags();
+      const fromIdx = allTags.findIndex(t => t.toLowerCase() === draggedTagName.toLowerCase());
+      const toIdx = allTags.findIndex(t => t.toLowerCase() === targetTag.toLowerCase());
+
+      if (fromIdx !== -1 && toIdx !== -1) {
+        const [moved] = allTags.splice(fromIdx, 1);
+        allTags.splice(toIdx, 0, moved);
+        try {
+          localStorage.setItem('ideadrop_custom_tags', JSON.stringify(allTags));
+        } catch (_) {}
+        SoundEngine.playPop?.();
+        renderAllFilterChips();
+        showToast(`Reordered #${moved}`, ICONS.check);
+      }
+      return false;
+    }
+
+    function handleTagDragEnd(e) {
+      draggedTagName = null;
+      document.querySelectorAll('.dragging-tag').forEach(el => el.classList.remove('dragging-tag'));
+      document.querySelectorAll('.tag-reorder-target').forEach(el => el.classList.remove('tag-reorder-target'));
+      document.querySelectorAll('.tag-over-note-indicator').forEach(el => el.classList.remove('tag-over-note-indicator'));
+      deactivateTagTrashBasket();
+      isTagDraggingJustFinished = true;
+      setTimeout(() => {
+        isTagDraggingJustFinished = false;
+      }, 120);
+    }
+
+    let currentBasketType = null; // 'tag' | 'note'
+    let currentBasketItem = null;
+
+    function activateTrashBasket(type, item) {
+      currentBasketType = type;
+      currentBasketItem = item;
+      const btn = document.getElementById('btnEditTags');
+      if (!btn) return;
+      if (!btn.dataset.originalHtml) {
+        btn.dataset.originalHtml = btn.innerHTML;
+        btn.dataset.originalClass = btn.className;
+      }
+      btn.className = "px-3 py-1 text-xs font-bold bg-[#FF5C5C] text-white border-2 border-[#000A3A] rounded-xl flex items-center gap-1.5 flex-shrink-0 shadow-[2px_2px_0px_#000A3A] transition-all animate-pulse scale-105";
+      btn.innerHTML = `
+        <svg class="pointer-events-none" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="3 6 5 6 21 6"></polyline>
+          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+        </svg>
+        <span class="pointer-events-none">Drop to Delete</span>
+      `;
+      btn.ondragover = (e) => {
+        if (draggedTagName || draggedNoteId) {
+          if (e.preventDefault) e.preventDefault();
+          e.dataTransfer.dropEffect = 'move';
+          btn.classList.add('scale-110', 'bg-red-600');
+          return false;
+        }
+      };
+      btn.ondragleave = (e) => {
+        if (!e.relatedTarget || !btn.contains(e.relatedTarget)) {
+          btn.classList.remove('scale-110', 'bg-red-600');
+        }
+      };
+      btn.ondrop = (e) => {
+        if (e.preventDefault) e.preventDefault();
+        if (e.stopPropagation) e.stopPropagation();
+        btn.classList.remove('scale-110', 'bg-red-600');
+        const dropType = currentBasketType;
+        const dropItem = currentBasketItem;
+        deactivateTrashBasket();
+        if (dropType === 'tag') {
+          handleTagDragEnd(e);
+          if (dropItem) {
+            setTimeout(() => {
+              confirmDeleteCustomTag(dropItem);
+            }, 30);
+          }
+        } else if (dropType === 'note') {
+          handleDragEnd(e);
+          if (dropItem) {
+            setTimeout(() => {
+              confirmDeleteNote(dropItem);
+            }, 30);
+          }
+        }
+        return false;
+      };
+    }
+
+    function deactivateTrashBasket() {
+      currentBasketType = null;
+      currentBasketItem = null;
+      const btn = document.getElementById('btnEditTags');
+      if (!btn) return;
+      if (btn.dataset.originalHtml) {
+        btn.innerHTML = btn.dataset.originalHtml;
+        btn.className = btn.dataset.originalClass;
+        delete btn.dataset.originalHtml;
+        delete btn.dataset.originalClass;
+      }
+      btn.ondragover = null;
+      btn.ondragleave = null;
+      btn.ondrop = null;
+    }
+
+    function activateTagTrashBasket(tag) {
+      activateTrashBasket('tag', tag);
+    }
+
+    function deactivateTagTrashBasket() {
+      deactivateTrashBasket();
+    }
+
+    function confirmDeleteNote(noteId) {
+      const note = notes.find(n => n.id === noteId);
+      if (!note) return;
+      const titlePreview = (note.title || 'Untitled Note').trim();
+      const truncated = titlePreview.length > 40 ? titlePreview.substring(0, 40) + '...' : titlePreview;
+
+      showCustomConfirm({
+        title: "Delete this note?",
+        message: `Are you sure you want to permanently delete "${truncated}"? This action cannot be undone.`,
+        confirmText: "Delete Note",
+        confirmColor: "bg-[#FF5C5C] hover:bg-[#ff4040] text-white",
+        iconType: "trash",
+        onConfirm: () => {
+          notes = notes.filter(n => n.id !== noteId);
+          persistNotes();
+          renderNotes();
+          updateSidebarCounts();
+          if (currentDetailNoteId === noteId) {
+            closeNoteDetailModal();
+          }
+          SoundEngine.playDelete();
+          showToast("Note deleted.", ICONS.trash);
+        }
+      });
+    }
+
     function confirmDeleteCustomTag(tagName, event) {
       if (event) {
         event.stopPropagation();
@@ -3207,7 +4329,7 @@
       const clean = (tagName || '').trim().replace(/^#+/, '');
       if (!clean) return;
 
-      const notesCount = notes.filter(n => n.tag && n.tag.toLowerCase() === clean.toLowerCase()).length;
+      const notesCount = notes.filter(n => getNoteTags(n).some(t => t.toLowerCase() === clean.toLowerCase())).length;
       const countMsg = notesCount > 0 ? ` (${notesCount} note${notesCount > 1 ? 's' : ''} will be untagged)` : '';
 
       showCustomConfirm({
@@ -3233,8 +4355,10 @@
       let updatedAny = false;
       if (Array.isArray(notes)) {
         notes.forEach(n => {
-          if (n.tag && n.tag.toLowerCase() === clean.toLowerCase()) {
-            n.tag = '';
+          const currentTags = getNoteTags(n);
+          if (currentTags.some(t => t.toLowerCase() === clean.toLowerCase())) {
+            const remaining = currentTags.filter(t => t.toLowerCase() !== clean.toLowerCase());
+            setNoteTags(n, remaining);
             updatedAny = true;
           }
         });
@@ -3248,18 +4372,15 @@
         currentFilterTag = 'All';
       }
 
-      // If note detail modal is open with this tag, reset selectedDetailTag
-      if (selectedDetailTag && selectedDetailTag.toLowerCase() === clean.toLowerCase()) {
-        selectedDetailTag = '';
-        const tagBadge = document.getElementById('noteDetailTagBadge');
-        if (tagBadge) tagBadge.style.display = 'none';
-        const preview = document.getElementById('selectedTagPreview');
-        if (preview) preview.innerText = 'No Tag';
+      // If note detail modal is open with this tag, remove it from selectedDetailTags
+      if (Array.isArray(selectedDetailTags)) {
+        selectedDetailTags = selectedDetailTags.filter(t => t.toLowerCase() !== clean.toLowerCase());
+        updateNoteDetailModalTagsUi();
       }
 
       renderAllFilterChips();
       renderNotes();
-      renderNoteDetailTags(selectedDetailTag);
+      renderNoteDetailTags(selectedDetailTags);
       renderEditTagsList();
       SoundEngine.playDelete();
       showToast(`Tag #${clean} deleted`, ICONS.trash);
@@ -3396,8 +4517,10 @@
       let updatedAny = false;
       if (Array.isArray(notes)) {
         notes.forEach(n => {
-          if (n.tag && n.tag.toLowerCase() === oldName.toLowerCase()) {
-            n.tag = newName;
+          const currentTags = getNoteTags(n);
+          if (currentTags.some(t => t.toLowerCase() === oldName.toLowerCase())) {
+            const updated = currentTags.map(t => t.toLowerCase() === oldName.toLowerCase() ? newName : t);
+            setNoteTags(n, updated);
             updatedAny = true;
           }
         });
@@ -3409,14 +4532,15 @@
         currentFilterTag = newName;
       }
 
-      // Update selectedDetailTag if needed
-      if (selectedDetailTag && selectedDetailTag.toLowerCase() === oldName.toLowerCase()) {
-        selectedDetailTag = newName;
+      // Update selectedDetailTags if needed
+      if (Array.isArray(selectedDetailTags)) {
+        selectedDetailTags = selectedDetailTags.map(t => t.toLowerCase() === oldName.toLowerCase() ? newName : t);
+        updateNoteDetailModalTagsUi();
       }
 
       renderAllFilterChips();
       renderNotes();
-      renderNoteDetailTags(selectedDetailTag);
+      renderNoteDetailTags(selectedDetailTags);
       renderEditTagsList();
       showToast(`Tag renamed to #${newName}`, ICONS.check);
     }
@@ -3482,9 +4606,11 @@
     let appSettings = {
       shortcut: 'CommandOrControl+Shift+Space',
       defaultViewMode: 'grid',
+      fontScale: 'normal',
       mascotEnabled: true,
       zzzEnabled: true,
       autoReviewOnOpen: false,
+      autoReviewReminderDays: 3,
       runAtStartup: true
     };
 
@@ -3517,6 +4643,9 @@
       if (appSettings.defaultViewMode && appSettings.defaultViewMode !== currentViewMode) {
         setViewMode(appSettings.defaultViewMode);
       }
+
+      // Apply initial font scale
+      applyFontScale(appSettings.fontScale || 'normal');
 
       // Apply initial ZZZ state
       applyZzzState(appSettings.zzzEnabled !== false);
@@ -3586,7 +4715,7 @@
       const archivedNotesEl = document.getElementById('statArchivedNotes');
 
       const total = notes.length;
-      const inReview = notes.filter(n => !n.archived && (n.needsReview || Boolean(n.reminder))).length;
+      const inReview = notes.filter(n => !n.archived && (n.needsReview || isNoteReminderActive(n))).length;
       const pinned = notes.filter(n => !n.archived && n.pinned).length;
       const archived = notes.filter(n => n.archived).length;
 
@@ -3602,10 +4731,14 @@
       const chkAuto = document.getElementById('prefAutoReview');
       if (chkAuto) chkAuto.checked = Boolean(appSettings.autoReviewOnOpen);
 
+      const inpDays = document.getElementById('prefAutoReviewReminderDays');
+      if (inpDays) inpDays.value = appSettings.autoReviewReminderDays || 3;
+
       const chkStartup = document.getElementById('prefRunAtStartup');
       if (chkStartup) chkStartup.checked = appSettings.runAtStartup !== false;
 
       updateSettingsViewModeBadges(currentViewMode);
+      updateFontScaleUI(appSettings.fontScale || 'normal');
       updateShortcutKbdUI(appSettings.shortcut || 'CommandOrControl+Shift+Space');
       updateVolumeSlidersUI();
       cancelRecordingShortcut();
@@ -3909,6 +5042,70 @@
       }
     }
 
+    // ========================================================
+    // TEXT SIZE & ACCESSIBILITY PREFERENCES
+    // ========================================================
+    const FONT_SCALES = {
+      small: { root: '14.5px', label: 'Small', percent: '90%' },
+      normal: { root: '16px', label: 'Default', percent: '100%' },
+      large: { root: '18.5px', label: 'Large', percent: '115%' },
+      xlarge: { root: '21px', label: 'Huge', percent: '130%' }
+    };
+
+    function setFontScalePreference(scaleKey, showNotification = true) {
+      if (!FONT_SCALES[scaleKey]) scaleKey = 'normal';
+      appSettings.fontScale = scaleKey;
+      applyFontScale(scaleKey);
+      saveAppSettings();
+      updateFontScaleUI(scaleKey);
+      if (showNotification) {
+        const item = FONT_SCALES[scaleKey];
+        SoundEngine.playClick?.();
+        showToast(`Text Size: ${item.label} (${item.percent})`, ICONS.check);
+      }
+    }
+
+    function applyFontScale(scaleKey) {
+      const item = FONT_SCALES[scaleKey] || FONT_SCALES.normal;
+      document.documentElement.style.fontSize = item.root;
+      document.body.classList.remove('font-scale-small', 'font-scale-normal', 'font-scale-large', 'font-scale-xlarge');
+      document.body.classList.add(`font-scale-${scaleKey}`);
+    }
+
+    function updateFontScaleUI(scaleKey) {
+      const item = FONT_SCALES[scaleKey] || FONT_SCALES.normal;
+      const badge = document.getElementById('prefFontPercentBadge');
+      if (badge) badge.innerText = item.percent;
+
+      const mapping = {
+        small: 'prefFontSmall',
+        normal: 'prefFontNormal',
+        large: 'prefFontLarge',
+        xlarge: 'prefFontXLarge'
+      };
+      Object.keys(mapping).forEach(k => {
+        const btn = document.getElementById(mapping[k]);
+        if (btn) {
+          if (k === scaleKey) {
+            btn.className = "p-2.5 bg-[#C9C9FD] border-2 border-[#000A3A] rounded-xl flex flex-col items-center justify-center gap-1 transition neo-btn cursor-pointer shadow-[2px_2px_0px_#000A3A]";
+          } else {
+            btn.className = "p-2.5 bg-white border border-zinc-200 hover:border-[#000A3A] rounded-xl flex flex-col items-center justify-center gap-1 transition neo-btn cursor-pointer";
+          }
+        }
+      });
+    }
+
+    function adjustFontScaleStep(direction) {
+      const keys = ['small', 'normal', 'large', 'xlarge'];
+      const current = appSettings.fontScale || 'normal';
+      let idx = keys.indexOf(current);
+      if (idx === -1) idx = 1;
+      let nextIdx = idx + direction;
+      if (nextIdx < 0) nextIdx = 0;
+      if (nextIdx >= keys.length) nextIdx = keys.length - 1;
+      setFontScalePreference(keys[nextIdx], true);
+    }
+
     function toggleZzzPreference(enabled) {
       appSettings.zzzEnabled = enabled;
       applyZzzState(enabled);
@@ -3948,6 +5145,29 @@
       showToast(enabled ? "Auto-review on open enabled!" : "Auto-review disabled.", ICONS.check);
     }
 
+    function updateAutoReviewDaysPreference(val) {
+      let days = parseInt(val, 10);
+      if (isNaN(days) || days < 1) days = 3;
+      if (days > 30) days = 30;
+      appSettings.autoReviewReminderDays = days;
+      saveAppSettings();
+
+      let updatedAny = false;
+      notes.forEach(n => {
+        if (n.needsReview && !n.reminderTimestamp && !n.autoReminderTriggered) {
+          const baseTime = (n.id && n.id > 1000000000000) ? n.id : (n.createdAt || Date.now());
+          n.autoReminderDays = days;
+          n.autoReminderTimestamp = baseTime + (days * 24 * 60 * 60 * 1000);
+          updatedAny = true;
+        }
+      });
+      if (updatedAny) {
+        persistNotes();
+        renderNotes();
+      }
+      showToast(`Reminder for unopened notes set to ${days} days!`, ICONS.check);
+    }
+
     async function toggleStartupPreference(enabled) {
       appSettings.runAtStartup = enabled;
       if (isElectron && window.electronAPI.setStartupSetting) {
@@ -3984,58 +5204,583 @@
     }
 
     // ==========================================
-    // Software Updates & Auto-Updater Handler
+    // Software Updates & What's New System
     // ==========================================
-    let currentUpdateState = 'idle';
+    let currentUpdateState = 'idle'; // 'idle' | 'checking' | 'available' | 'downloading' | 'downloaded' | 'error'
+    let availableUpdateInfo = null;
+    let appCurrentVersion = '1.0.2';
 
+    // Clean SVG icons for changelog features
+    const CHANGELOG_ICONS = {
+      tag: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>',
+      layers: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg>',
+      target: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>',
+      zap: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>',
+      search: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+      mascot: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M8 14s1.5 2 4 2 4-2 4-2"></path><line x1="9" y1="9" x2="9.01" y2="9"></line><line x1="15" y1="9" x2="15.01" y2="9"></line></svg>',
+      bell: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>'
+    };
+
+    // Built-in rich highlights for versions (fallback & offline & instant display)
+    const CHANGELOG_DATA = {
+      '1.0.2': {
+        title: "Sidebar Scaling, Drag & Drop Polish & Font Accessibility",
+        date: "October 2026",
+        features: [
+          {
+            icon: CHANGELOG_ICONS.layers,
+            badge: "Accessibility",
+            badgeColor: "bg-[#C9C9FD]",
+            title: "Adaptive Sidebar for All Font Sizes",
+            description: "The sidebar now scales proportionally with your chosen text size — no more overflowing badges or cramped labels at Huge / 130% font scale."
+          },
+          {
+            icon: CHANGELOG_ICONS.zap,
+            badge: "UI Polish",
+            badgeColor: "bg-[#FFE600]",
+            title: "Fluid Drag & Drop Reordering",
+            description: "Notes and tags now reorder with smooth displacement animations. Drop a note and neighbours glide out of the way naturally."
+          },
+          {
+            icon: CHANGELOG_ICONS.tag,
+            badge: "New Feature",
+            badgeColor: "bg-[#FE8A5F]",
+            title: "Multi-Tag Selection & Tag Drag to Note",
+            description: "Assign multiple tags to a note at once, and drag any tag directly onto a note card to tag it instantly."
+          },
+          {
+            icon: CHANGELOG_ICONS.bell,
+            badge: "Reminders",
+            badgeColor: "bg-emerald-100",
+            title: "Smart Reminder Scheduling",
+            description: "Auto-reminder for new notes after a configurable number of days. Setting a manual reminder cancels the automatic one."
+          }
+        ]
+      },
+      '1.0.1': {
+        title: "Tag Management Redesign & UI Polish",
+        date: "October 2026",
+        features: [
+          {
+            icon: CHANGELOG_ICONS.tag,
+            badge: "New Feature",
+            badgeColor: "bg-[#FE8A5F]",
+            title: "Dedicated Edit Tags Window",
+            description: "Easily manage your custom tags! Rename any tag inline or safely delete unused tags with instant sync across all your notes."
+          },
+          {
+            icon: CHANGELOG_ICONS.layers,
+            badge: "UI Polish",
+            badgeColor: "bg-[#C9C9FD]",
+            title: "Streamlined Tag Chips",
+            description: "Tag chips in the top bar are now clean and distraction-free, without accidental delete triggers."
+          },
+          {
+            icon: CHANGELOG_ICONS.target,
+            badge: "Workflow",
+            badgeColor: "bg-[#FFE600]",
+            title: "Interactive Note Tag Toggles",
+            description: "Assign or unassign tags inside note details with a single click. Notes re-index immediately."
+          },
+          {
+            icon: CHANGELOG_ICONS.zap,
+            badge: "Performance",
+            badgeColor: "bg-emerald-100",
+            title: "Tactile Audio & Animation Polish",
+            description: "Smoother Neo-Brutalist animations, updated sound triggers, and optimized memory usage."
+          }
+        ]
+      },
+      '1.0.0': {
+        title: "Initial Launch of IdeaDrop Desktop",
+        date: "September 2026",
+        features: [
+          {
+            icon: CHANGELOG_ICONS.search,
+            badge: "Core",
+            badgeColor: "bg-[#C9C9FD]",
+            title: "Instant Global Spotlight (Ctrl+Shift+Space)",
+            description: "Summon the quick capture bar from anywhere across Windows in under 5ms."
+          },
+          {
+            icon: CHANGELOG_ICONS.mascot,
+            badge: "Mascot",
+            badgeColor: "bg-[#FFE600]",
+            title: "Living Mascot 'Wisp'",
+            description: "An animated companion that reacts to your writing, sleeps when idle, and wakes on activity."
+          },
+          {
+            icon: CHANGELOG_ICONS.bell,
+            badge: "Review",
+            badgeColor: "bg-[#FE8A5F]",
+            title: "Calm Spaced Review & Reminders",
+            description: "Never lose a thought. Triage notes, set reminders, and build your digital brain."
+          }
+        ]
+      }
+    };
+
+    function isNewerVersion(remote, local) {
+      if (!remote || !local) return false;
+      const parse = v => (v || '').replace(/[^0-9.]/g, '').split('.').map(n => parseInt(n, 10) || 0);
+      const r = parse(remote);
+      const l = parse(local);
+      for (let i = 0; i < Math.max(r.length, l.length); i++) {
+        const rv = r[i] || 0;
+        const lv = l[i] || 0;
+        if (rv > lv) return true;
+        if (rv < lv) return false;
+      }
+      return false;
+    }
+
+    function renderReleaseNotesMarkdown(md) {
+      if (!md || typeof md !== 'string' || !md.trim()) {
+        return '<p class="text-zinc-500 italic">No detailed release notes provided for this version.</p>';
+      }
+
+      let html = md
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+
+      // Headers
+      html = html.replace(/^### (.*$)/gim, '<h4 class="font-bold text-xs text-[#000A3A] mt-2 mb-1">$1</h4>');
+      html = html.replace(/^## (.*$)/gim, '<h3 class="font-bold text-sm text-[#000A3A] mt-3 mb-1.5 pb-1 border-b border-zinc-200">$1</h3>');
+      html = html.replace(/^# (.*$)/gim, '<h2 class="font-bold text-base text-[#000A3A] mt-3 mb-2">$1</h2>');
+
+      // Bold & Italic
+      html = html.replace(/\*\*(.*?)\*\*/g, '<strong class="font-bold text-[#000A3A]">$1</strong>');
+      html = html.replace(/\*(.*?)\*/g, '<em class="italic">$1</em>');
+
+      // Bullet points
+      const lines = html.split('\n');
+      let inList = false;
+      let result = [];
+
+      for (let line of lines) {
+        const trimmed = line.trim();
+        if (trimmed.startsWith('- ') || trimmed.startsWith('* ')) {
+          if (!inList) {
+            result.push('<ul class="space-y-1.5 my-2">');
+            inList = true;
+          }
+          const itemContent = trimmed.substring(2);
+          result.push(`<li class="flex items-start gap-2 text-xs text-[#000A3A]"><span class="text-[#FE8A5F] font-bold select-none">•</span><span>${itemContent}</span></li>`);
+        } else {
+          if (inList) {
+            result.push('</ul>');
+            inList = false;
+          }
+          if (trimmed.length > 0 && !trimmed.startsWith('<h')) {
+            result.push(`<p class="text-xs text-[#000A3A] my-1 leading-relaxed">${trimmed}</p>`);
+          } else {
+            result.push(trimmed);
+          }
+        }
+      }
+      if (inList) {
+        result.push('</ul>');
+      }
+
+      return result.join('\n');
+    }
+
+    // ------------------------------------------
+    // Search Bar Update Button
+    // ------------------------------------------
+    function showSearchBarUpdateButton(version) {
+      const btn = document.getElementById('searchUpdateBtn');
+      const label = document.getElementById('searchUpdateBtnLabel');
+      if (!btn) return;
+
+      if (currentUpdateState === 'downloaded') {
+        if (label) label.textContent = 'Restart to Update';
+        btn.classList.remove('bg-[#FE8A5F]');
+        btn.classList.add('bg-[#FFE600]');
+      } else {
+        if (label) label.textContent = version ? `Update v${version}` : 'Update';
+        btn.classList.remove('bg-[#FFE600]');
+        btn.classList.add('bg-[#FE8A5F]');
+      }
+      btn.classList.remove('hidden');
+    }
+
+    function hideSearchBarUpdateButton() {
+      const btn = document.getElementById('searchUpdateBtn');
+      if (btn) btn.classList.add('hidden');
+    }
+
+    // ------------------------------------------
+    // Snooze Management (Remind Me Later)
+    // ------------------------------------------
+    function isUpdateSnoozed(version) {
+      try {
+        const raw = localStorage.getItem('ideadrop_snooze_update');
+        if (!raw) return false;
+        const data = JSON.parse(raw);
+        if (data && data.version === version && data.timestamp) {
+          // Snooze duration: 12 hours (12 * 60 * 60 * 1000 = 43,200,000 ms)
+          const twelveHours = 12 * 60 * 60 * 1000;
+          if (Date.now() - data.timestamp < twelveHours) {
+            return true;
+          }
+        }
+      } catch (_) {}
+      return false;
+    }
+
+    function handleUpdateModalDismiss() {
+      if (typeof SoundEngine !== 'undefined' && SoundEngine.playClick) {
+        SoundEngine.playClick();
+      }
+      const ver = availableUpdateInfo ? availableUpdateInfo.latestVersion : '';
+      try {
+        localStorage.setItem('ideadrop_snooze_update', JSON.stringify({
+          version: ver,
+          timestamp: Date.now()
+        }));
+      } catch (_) {}
+
+      closeUpdateAvailableModal();
+    }
+
+    function snoozeUpdateReminder() {
+      handleUpdateModalDismiss();
+    }
+
+    // ------------------------------------------
+    // Update Available Modal
+    // ------------------------------------------
+    function openUpdateAvailableModal(updateData) {
+      if (typeof SoundEngine !== 'undefined' && SoundEngine.playClick) {
+        SoundEngine.playClick();
+      }
+
+      if (updateData) {
+        availableUpdateInfo = updateData;
+      }
+
+      const modal = document.getElementById('updateAvailableModal');
+      const badge = document.getElementById('updateModalNewVersionBadge');
+      const currentVerText = document.getElementById('updateModalCurrentVersionText');
+      const releaseNotesEl = document.getElementById('updateModalReleaseNotes');
+      const progressContainer = document.getElementById('updateModalProgressContainer');
+      const primaryBtn = document.getElementById('btnUpdateModalPrimary');
+      const primaryBtnText = document.getElementById('btnUpdateModalPrimaryText');
+      const spinner = document.getElementById('btnUpdateModalSpinner');
+
+      const latestVer = (availableUpdateInfo && availableUpdateInfo.latestVersion) ? availableUpdateInfo.latestVersion : '1.0.2';
+      const currentVer = appCurrentVersion || '1.0.1';
+
+      if (badge) badge.textContent = `v${latestVer}`;
+      if (currentVerText) currentVerText.textContent = `Currently installed: v${currentVer}`;
+
+      if (releaseNotesEl) {
+        if (availableUpdateInfo && availableUpdateInfo.releaseNotes) {
+          releaseNotesEl.innerHTML = renderReleaseNotesMarkdown(availableUpdateInfo.releaseNotes);
+        } else if (CHANGELOG_DATA[latestVer]) {
+          const ch = CHANGELOG_DATA[latestVer];
+          releaseNotesEl.innerHTML = `
+            <div class="space-y-2">
+              <h4 class="font-bold text-xs text-[#000A3A]">${ch.title} (${ch.date})</h4>
+              <ul class="space-y-1.5">
+                ${ch.features.map(f => `<li class="flex items-start gap-1.5"><span class="text-[#FE8A5F] font-bold">•</span><span><strong>${escapeHtml(f.title)}:</strong> ${escapeHtml(f.description)}</span></li>`).join('')}
+              </ul>
+            </div>
+          `;
+        } else {
+          releaseNotesEl.innerHTML = `
+            <div class="space-y-1.5 text-xs text-[#000A3A]">
+              <p class="font-semibold">IdeaDrop v${escapeHtml(latestVer)} includes:</p>
+              <ul class="space-y-1 pl-1">
+                <li>• Performance, memory, and offline capture optimizations.</li>
+                <li>• User experience and tactile interaction enhancements.</li>
+                <li>• Important stability fixes and UI polish.</li>
+              </ul>
+            </div>
+          `;
+        }
+      }
+
+      // Configure button and progress state based on currentUpdateState
+      if (currentUpdateState === 'downloaded') {
+        if (progressContainer) progressContainer.classList.add('hidden');
+        if (primaryBtnText) primaryBtnText.textContent = 'Restart & Install Now';
+        if (primaryBtn) {
+          primaryBtn.disabled = false;
+          primaryBtn.classList.remove('bg-[#FE8A5F]');
+          primaryBtn.classList.add('bg-[#FFE600]');
+        }
+        if (spinner) spinner.classList.add('hidden');
+      } else if (currentUpdateState === 'downloading') {
+        if (progressContainer) progressContainer.classList.remove('hidden');
+        if (primaryBtnText) primaryBtnText.textContent = 'Downloading...';
+        if (primaryBtn) primaryBtn.disabled = true;
+        if (spinner) spinner.classList.remove('hidden');
+      } else {
+        if (progressContainer) progressContainer.classList.add('hidden');
+        if (primaryBtnText) primaryBtnText.textContent = 'Update & Restart';
+        if (primaryBtn) {
+          primaryBtn.disabled = false;
+          primaryBtn.classList.remove('bg-[#FFE600]');
+          primaryBtn.classList.add('bg-[#FE8A5F]');
+        }
+        if (spinner) spinner.classList.add('hidden');
+      }
+
+      if (modal) modal.classList.remove('hidden');
+      updateModalOpenClass();
+    }
+
+    function closeUpdateAvailableModal() {
+      const modal = document.getElementById('updateAvailableModal');
+      if (modal) modal.classList.add('hidden');
+      updateModalOpenClass();
+    }
+
+    async function handleUpdateModalPrimaryAction() {
+      if (typeof SoundEngine !== 'undefined' && SoundEngine.playClick) {
+        SoundEngine.playClick();
+      }
+
+      // Case 1: Update is already downloaded -> restart and install
+      if (currentUpdateState === 'downloaded') {
+        if (isElectron && window.electronAPI.restartAndInstallUpdate) {
+          window.electronAPI.restartAndInstallUpdate();
+        }
+        return;
+      }
+
+      // Case 2: Trigger download / check
+      const progressContainer = document.getElementById('updateModalProgressContainer');
+      const primaryBtn = document.getElementById('btnUpdateModalPrimary');
+      const primaryBtnText = document.getElementById('btnUpdateModalPrimaryText');
+      const spinner = document.getElementById('btnUpdateModalSpinner');
+
+      if (progressContainer) progressContainer.classList.remove('hidden');
+      if (primaryBtnText) primaryBtnText.textContent = 'Downloading...';
+      if (primaryBtn) primaryBtn.disabled = true;
+      if (spinner) spinner.classList.remove('hidden');
+
+      if (isElectron && window.electronAPI.checkForUpdates) {
+        try {
+          const res = await window.electronAPI.checkForUpdates();
+          // If in dev / unpackaged mode and downloadUrl exists, open external browser fallback
+          if (res && res.downloadUrl && !window.electronAPI.isPackaged) {
+            window.electronAPI.openExternal(res.downloadUrl);
+            showToast("Opening installer download in your browser...", ICONS.check);
+            closeUpdateAvailableModal();
+            return;
+          }
+        } catch (_) {}
+      } else {
+        // Fallback for browser testing
+        setTimeout(() => {
+          handleUpdaterStatusEvent({ status: 'downloading', percent: 60 });
+          setTimeout(() => {
+            handleUpdaterStatusEvent({ status: 'downloaded', version: availableUpdateInfo?.latestVersion || '1.0.2' });
+          }, 1200);
+        }, 600);
+      }
+    }
+
+    // ------------------------------------------
+    // What's New Modal (Post-Update Highlights)
+    // ------------------------------------------
+    function openWhatsNewModal(version) {
+      if (typeof SoundEngine !== 'undefined' && SoundEngine.playClick) {
+        SoundEngine.playClick();
+      }
+
+      const ver = version || appCurrentVersion || '1.0.1';
+      const modal = document.getElementById('whatsNewModal');
+      const badge = document.getElementById('whatsNewVersionBadge');
+      const subheading = document.getElementById('whatsNewSubheading');
+      const listContainer = document.getElementById('whatsNewListContainer');
+
+      if (badge) badge.textContent = `v${ver}`;
+      if (subheading) subheading.textContent = `Here are the latest updates & improvements in v${ver}.`;
+
+      if (listContainer) {
+        listContainer.innerHTML = '';
+        const data = CHANGELOG_DATA[ver] || CHANGELOG_DATA['1.0.1'];
+
+        if (data && Array.isArray(data.features)) {
+          listContainer.innerHTML = data.features.map(f => `
+            <div class="p-3 bg-[#FAF7F5] neo-border-card rounded-xl flex items-start gap-3">
+              <div class="w-9 h-9 rounded-xl ${f.badgeColor || 'bg-[#C9C9FD]'} border border-[#000A3A] flex items-center justify-center text-[#000A3A] shrink-0 shadow-[1.5px_1.5px_0px_#000A3A]">
+                ${f.icon || CHANGELOG_ICONS.layers}
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-2 mb-0.5 flex-wrap">
+                  <span class="text-xs font-bold text-[#000A3A]">${escapeHtml(f.title)}</span>
+                  <span class="text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded-md border border-[#000A3A]/20 bg-white text-[#000A3A]">${escapeHtml(f.badge)}</span>
+                </div>
+                <p class="text-xs text-[#6B696F] leading-relaxed">${escapeHtml(f.description)}</p>
+              </div>
+            </div>
+          `).join('');
+        } else {
+          listContainer.innerHTML = `
+            <div class="p-4 bg-[#FAF7F5] neo-border-card rounded-xl">
+              <h4 class="font-bold text-xs text-[#000A3A] mb-1">Version v${escapeHtml(ver)}</h4>
+              <p class="text-xs text-[#6B696F] leading-relaxed">This update brings performance refinements, smoother Neo-Brutalist animations, and stability fixes to IdeaDrop.</p>
+            </div>
+          `;
+        }
+      }
+
+      if (modal) modal.classList.remove('hidden');
+      updateModalOpenClass();
+    }
+
+    function closeWhatsNewModal() {
+      const modal = document.getElementById('whatsNewModal');
+      if (modal) modal.classList.add('hidden');
+      updateModalOpenClass();
+    }
+
+    function checkWhatsNewOnStartup(currentVersion) {
+      try {
+        const lastSeen = localStorage.getItem('ideadrop_last_seen_version');
+        if (lastSeen) {
+          if (isNewerVersion(currentVersion, lastSeen)) {
+            // New version detected! Show What's New modal
+            openWhatsNewModal(currentVersion);
+            localStorage.setItem('ideadrop_last_seen_version', currentVersion);
+            return true;
+          }
+        } else {
+          // Fresh install: save current version without interrupting initial onboarding
+          localStorage.setItem('ideadrop_last_seen_version', currentVersion);
+        }
+      } catch (_) {}
+      return false;
+    }
+
+    // ------------------------------------------
+    // Background Startup Update Check
+    // ------------------------------------------
+    async function checkSoftwareUpdateOnStartup(allowPopup = true) {
+      if (!isElectron || !window.electronAPI.checkForUpdates) return;
+
+      try {
+        const res = await window.electronAPI.checkForUpdates();
+        if (res && res.success && res.hasUpdate) {
+          availableUpdateInfo = res;
+          // Show Update button next to search bar
+          showSearchBarUpdateButton(res.latestVersion);
+
+          // If allowed and not snoozed, show Update Available modal
+          if (allowPopup && !isUpdateSnoozed(res.latestVersion)) {
+            openUpdateAvailableModal(res);
+          }
+        }
+      } catch (err) {
+        console.log('Startup update check:', err ? err.message : '');
+      }
+    }
+
+    // ------------------------------------------
+    // App Launch Orchestrator
+    // ------------------------------------------
+    function initAppUpdateWorkflow(version) {
+      appCurrentVersion = version;
+
+      // 1. Check if user just updated -> show What's New popup
+      const whatsNewShown = checkWhatsNewOnStartup(version);
+
+      // 2. Perform background check for new updates
+      setTimeout(async () => {
+        // If What's New was shown, do not popup Update Available over it, but still show the search bar update button!
+        await checkSoftwareUpdateOnStartup(!whatsNewShown);
+      }, 2500);
+    }
+
+    // ------------------------------------------
+    // Status Event Receiver from electron-updater
+    // ------------------------------------------
     function handleUpdaterStatusEvent(data) {
       const statusText = document.getElementById('updateStatusText');
       const btn = document.getElementById('btnCheckUpdate');
       const btnLabel = document.getElementById('btnCheckUpdateLabel');
       const spinner = document.getElementById('updateSpinner');
-      if (!statusText || !btn || !btnLabel) return;
 
       const st = data ? data.status : '';
       currentUpdateState = st;
 
       if (st === 'checking') {
-        statusText.textContent = 'Checking GitHub for updates...';
-        btnLabel.textContent = 'Checking...';
+        if (statusText) statusText.textContent = 'Checking GitHub for updates...';
+        if (btnLabel) btnLabel.textContent = 'Checking...';
         if (spinner) spinner.classList.remove('hidden');
-        btn.disabled = true;
+        if (btn) btn.disabled = true;
       } else if (st === 'available') {
         const ver = data.version ? `v${data.version}` : '';
-        statusText.textContent = `New update ${ver} found! Downloading...`;
-        btnLabel.textContent = 'Downloading...';
+        if (statusText) statusText.textContent = `New update ${ver} found! Downloading...`;
+        if (btnLabel) btnLabel.textContent = 'Downloading...';
         if (spinner) spinner.classList.remove('hidden');
-        btn.disabled = true;
-        showToast(`🚀 New update ${ver} found! Downloading in background...`, ICONS.check);
+        if (btn) btn.disabled = true;
+
+        availableUpdateInfo = { ...availableUpdateInfo, latestVersion: data.version, hasUpdate: true, ...data };
+        showSearchBarUpdateButton(data.version);
+        showToast(`New update ${ver} found! Downloading in background...`, ICONS.check);
       } else if (st === 'not-available') {
-        statusText.textContent = "You're on the latest version!";
-        btnLabel.textContent = 'Check for Updates';
+        if (statusText) statusText.textContent = "You're on the latest version!";
+        if (btnLabel) btnLabel.textContent = 'Check for Updates';
         if (spinner) spinner.classList.add('hidden');
-        btn.disabled = false;
-        showToast("✓ IdeaDrop is up to date!", ICONS.check);
+        if (btn) btn.disabled = false;
+        hideSearchBarUpdateButton();
+        showToast("IdeaDrop is up to date!", ICONS.check);
       } else if (st === 'downloading') {
         const pct = data.percent !== undefined ? data.percent : 0;
-        statusText.textContent = `Downloading update: ${pct}%`;
-        btnLabel.textContent = `${pct}%`;
+        if (statusText) statusText.textContent = `Downloading update: ${pct}%`;
+        if (btnLabel) btnLabel.textContent = `${pct}%`;
         if (spinner) spinner.classList.remove('hidden');
-        btn.disabled = true;
+        if (btn) btn.disabled = true;
+
+        // Update modal progress bar if open
+        const progressContainer = document.getElementById('updateModalProgressContainer');
+        const progressBar = document.getElementById('updateModalProgressBar');
+        const progressPercent = document.getElementById('updateModalProgressPercent');
+        const primaryBtnText = document.getElementById('btnUpdateModalPrimaryText');
+        const primaryBtn = document.getElementById('btnUpdateModalPrimary');
+
+        if (progressContainer) progressContainer.classList.remove('hidden');
+        if (progressBar) progressBar.style.width = `${pct}%`;
+        if (progressPercent) progressPercent.textContent = `${pct}%`;
+        if (primaryBtnText) primaryBtnText.textContent = `Downloading... ${pct}%`;
+        if (primaryBtn) primaryBtn.disabled = true;
       } else if (st === 'downloaded') {
         const ver = data.version ? `v${data.version}` : '';
-        statusText.textContent = `Update ${ver} is ready to install!`;
-        btnLabel.textContent = 'Restart & Install';
+        if (statusText) statusText.textContent = `Update ${ver} is ready to install!`;
+        if (btnLabel) btnLabel.textContent = 'Restart & Install';
         if (spinner) spinner.classList.add('hidden');
-        btn.disabled = false;
-        btn.classList.remove('bg-white');
-        btn.classList.add('bg-[#FFE600]');
-        showToast(`🎉 Update ${ver} ready! Click Restart to apply.`, ICONS.check);
+        if (btn) {
+          btn.disabled = false;
+          btn.classList.remove('bg-white');
+          btn.classList.add('bg-[#FFE600]');
+        }
+
+        // Update modal & search bar button
+        showSearchBarUpdateButton(data.version);
+        const progressContainer = document.getElementById('updateModalProgressContainer');
+        const primaryBtnText = document.getElementById('btnUpdateModalPrimaryText');
+        const primaryBtn = document.getElementById('btnUpdateModalPrimary');
+
+        if (progressContainer) progressContainer.classList.add('hidden');
+        if (primaryBtnText) primaryBtnText.textContent = 'Restart & Install Now';
+        if (primaryBtn) {
+          primaryBtn.disabled = false;
+          primaryBtn.classList.remove('bg-[#FE8A5F]');
+          primaryBtn.classList.add('bg-[#FFE600]');
+        }
+        showToast(`Update ${ver} ready! Click Restart to apply.`, ICONS.check);
       } else if (st === 'error') {
-        statusText.textContent = 'Check failed (offline or server error)';
-        btnLabel.textContent = 'Retry Check';
+        if (statusText) statusText.textContent = 'Check failed (offline or server error)';
+        if (btnLabel) btnLabel.textContent = 'Retry Check';
         if (spinner) spinner.classList.add('hidden');
-        btn.disabled = false;
+        if (btn) btn.disabled = false;
       }
     }
 
@@ -4078,17 +5823,21 @@
         if (btn) btn.disabled = false;
 
         if (res && res.success) {
-          const currentV = res.currentVersion || '1.0.0';
+          const currentV = res.currentVersion || appCurrentVersion || '1.0.1';
           const latestV = res.latestVersion || currentV;
 
           if (res.hasUpdate) {
+            availableUpdateInfo = res;
             statusText.innerHTML = `New update <strong class="text-[#000A3A]">v${latestV}</strong> is available! (Current: v${currentV})`;
-            btnLabel.textContent = 'Downloading...';
-            showToast(`🚀 New update v${latestV} available!`, ICONS.check);
+            btnLabel.textContent = 'Update Available';
+            showSearchBarUpdateButton(latestV);
+            openUpdateAvailableModal(res);
+            showToast(`New update v${latestV} available!`, ICONS.check);
           } else {
             statusText.innerHTML = `You are on the latest version! (<strong class="text-[#000A3A]">v${currentV}</strong>) ✓`;
             btnLabel.textContent = 'Check for Updates';
-            showToast(`✓ IdeaDrop is up to date! (v${currentV})`, ICONS.check);
+            hideSearchBarUpdateButton();
+            showToast(`IdeaDrop is up to date! (v${currentV})`, ICONS.check);
           }
         } else {
           statusText.textContent = 'Could not reach update server. Check connection.';
@@ -4102,6 +5851,29 @@
         if (btn) btn.disabled = false;
       }
     }
+
+    // ------------------------------------------
+    // Developer Testing Helpers (Console / Preview)
+    // ------------------------------------------
+    window.testUpdateAvailableModal = (fakeVersion = '1.0.2') => {
+      availableUpdateInfo = {
+        success: true,
+        currentVersion: appCurrentVersion || '1.0.1',
+        latestVersion: fakeVersion,
+        hasUpdate: true,
+        releaseName: `IdeaDrop v${fakeVersion}`,
+        releaseNotes: `## What's new in v${fakeVersion}\n\n- **Live Auto-Update** - Automatic updates on startup with instant restart.\n- **Search Bar Update Trigger** - Convenient update badge next to search.\n- **What's New Summary** - Beautiful recap of all new features after updating.`,
+        downloadUrl: 'https://github.com/itskhalidreda/IdeaDrop/releases',
+        htmlUrl: 'https://github.com/itskhalidreda/IdeaDrop/releases'
+      };
+      showSearchBarUpdateButton(fakeVersion);
+      openUpdateAvailableModal(availableUpdateInfo);
+    };
+
+    window.testWhatsNewModal = (ver = '1.0.1') => {
+      openWhatsNewModal(ver);
+    };
+
 
     async function refreshSystemMetrics() {
       const ramEl = document.getElementById('metricRAM');
@@ -4223,7 +5995,7 @@
               const archivedNotesEl = document.getElementById('statArchivedNotes');
 
               if (totalNotesEl) totalNotesEl.innerText = notes.length;
-              if (reviewNotesEl) reviewNotesEl.innerText = notes.filter(n => !n.archived && (n.needsReview || Boolean(n.reminder))).length;
+              if (reviewNotesEl) reviewNotesEl.innerText = notes.filter(n => !n.archived && (n.needsReview || isNoteReminderActive(n))).length;
               if (pinnedNotesEl) pinnedNotesEl.innerText = notes.filter(n => !n.archived && n.pinned).length;
               if (archivedNotesEl) archivedNotesEl.innerText = notes.filter(n => n.archived).length;
 
@@ -4315,80 +6087,116 @@
     // NOTE DETAIL & EDIT MODAL
     // ========================================================
     let currentDetailNoteId = null;
-    let selectedDetailTag = '';
+    let selectedDetailTags = [];
 
     function getAllKnownTags() {
       let custom = [];
       try {
         custom = JSON.parse(localStorage.getItem('ideadrop_custom_tags') || '[]');
       } catch (_) {}
-      const tagSet = new Set(Array.isArray(custom) ? custom : []);
+      if (!Array.isArray(custom)) custom = [];
+      const tagList = [...custom];
+      const tagLowerSet = new Set(tagList.map(t => t.toLowerCase()));
       if (Array.isArray(notes)) {
         notes.forEach(n => {
-          if (n.tag && typeof n.tag === 'string' && n.tag.trim()) {
-            tagSet.add(n.tag.trim());
-          }
+          const tags = getNoteTags(n);
+          tags.forEach(t => {
+            if (t && typeof t === 'string' && t.trim()) {
+              const clean = t.trim().replace(/^#+/, '');
+              if (clean && !tagLowerSet.has(clean.toLowerCase())) {
+                tagList.push(clean);
+                tagLowerSet.add(clean.toLowerCase());
+              }
+            }
+          });
         });
       }
-      return Array.from(tagSet);
+      return tagList;
     }
 
-    function renderNoteDetailTags(currentTag) {
-      selectedDetailTag = (currentTag || '').trim();
-      const container = document.getElementById('noteDetailTagsChips');
+    function updateNoteDetailModalTagsUi() {
+      const container = document.getElementById('noteDetailTagBadgesContainer');
+      const singleBadge = document.getElementById('noteDetailTagBadge');
       const preview = document.getElementById('selectedTagPreview');
       const hiddenInput = document.getElementById('noteDetailTagInput');
-      
-      if (hiddenInput) hiddenInput.value = selectedDetailTag;
-      if (preview) {
-        preview.innerText = selectedDetailTag ? `#${selectedDetailTag}` : 'No Tag';
+
+      if (hiddenInput) hiddenInput.value = selectedDetailTags.join(', ');
+
+      if (container) {
+        if (selectedDetailTags.length === 0) {
+          container.innerHTML = '';
+          if (singleBadge) singleBadge.style.display = 'none';
+        } else {
+          container.innerHTML = selectedDetailTags.map(tag => `
+            <span class="px-2.5 py-0.5 bg-[#C9C9FD] border border-[#000A3A] rounded-lg text-xs font-semibold text-[#000A3A] truncate max-w-[120px]" title="#${escapeHtml(tag)}">
+              #${escapeHtml(tag)}
+            </span>
+          `).join('');
+        }
       }
-      
+
+      if (preview) {
+        if (selectedDetailTags.length === 0) {
+          preview.innerText = 'No Tags';
+          preview.className = 'text-xs font-bold text-[#6B696F] bg-zinc-100 border border-zinc-300 px-2.5 py-0.5 rounded-lg';
+        } else if (selectedDetailTags.length === 1) {
+          preview.innerText = `#${selectedDetailTags[0]}`;
+          preview.className = 'text-xs font-bold text-[#000A3A] bg-[#C9C9FD] border border-[#000A3A] px-2.5 py-0.5 rounded-lg shadow-none';
+        } else {
+          preview.innerText = `${selectedDetailTags.length} tags selected`;
+          preview.className = 'text-xs font-bold text-[#000A3A] bg-[#C9C9FD] border border-[#000A3A] px-2.5 py-0.5 rounded-lg shadow-none';
+        }
+      }
+    }
+
+    function renderNoteDetailTags(initialTags) {
+      if (initialTags !== undefined && initialTags !== null) {
+        if (Array.isArray(initialTags)) {
+          selectedDetailTags = [...initialTags];
+        } else if (typeof initialTags === 'string') {
+          selectedDetailTags = initialTags.trim() ? [initialTags.trim().replace(/^#+/, '')] : [];
+        }
+      }
+      updateNoteDetailModalTagsUi();
+
+      const container = document.getElementById('noteDetailTagsChips');
       if (!container) return;
       const allTags = getAllKnownTags();
-      
+
       if (allTags.length === 0) {
         container.innerHTML = `<span class="text-xs text-[#6B696F] italic py-0.5">No custom tags yet. Click "+ New" to add one.</span>`;
         return;
       }
 
       container.innerHTML = allTags.map(tag => {
-        const isSelected = (selectedDetailTag && tag.toLowerCase() === selectedDetailTag.toLowerCase());
+        const isSelected = selectedDetailTags.some(t => t.toLowerCase() === tag.toLowerCase());
         const activeClass = isSelected 
-          ? 'bg-[#000A3A] text-white border-[#000A3A] font-semibold' 
+          ? 'bg-[#000A3A] text-white border-[#000A3A] font-bold shadow-[1px_1px_0px_#000A3A]' 
           : 'bg-white hover:bg-zinc-100 text-[#000A3A] border-zinc-300 hover:border-[#000A3A] font-medium';
+        const checkIcon = isSelected ? '<span class="mr-1 text-[11px] font-black text-[#FE8A5F]">✓</span>' : '';
         return `
-          <button type="button" onclick="selectDetailTag('${escapeHtml(tag)}')" class="inline-flex items-center rounded-lg border text-xs px-2.5 py-0.5 transition-colors ${activeClass} select-none cursor-pointer">
-            #${escapeHtml(tag)}
+          <button type="button" onclick="toggleDetailTag('${escapeHtml(tag)}')" class="inline-flex items-center rounded-lg border text-xs px-2.5 py-0.5 transition-all select-none cursor-pointer ${activeClass}">
+            ${checkIcon}#${escapeHtml(tag)}
           </button>
         `;
       }).join('');
     }
 
-    function selectDetailTag(tag) {
-      const clean = (tag || '').trim();
-      // If clicking already selected tag, deselect it!
-      if (selectedDetailTag && selectedDetailTag.toLowerCase() === clean.toLowerCase()) {
-        selectedDetailTag = '';
+    function toggleDetailTag(tag) {
+      const clean = (tag || '').trim().replace(/^#+/, '');
+      if (!clean) return;
+      const idx = selectedDetailTags.findIndex(t => t.toLowerCase() === clean.toLowerCase());
+      if (idx !== -1) {
+        selectedDetailTags.splice(idx, 1);
       } else {
-        selectedDetailTag = clean;
+        selectedDetailTags.push(clean);
       }
-      const tagBadge = document.getElementById('noteDetailTagBadge');
-      const preview = document.getElementById('selectedTagPreview');
-      const hiddenInput = document.getElementById('noteDetailTagInput');
-      
-      if (tagBadge) {
-        if (selectedDetailTag) {
-          tagBadge.innerText = `#${selectedDetailTag}`;
-          tagBadge.style.display = 'inline-block';
-        } else {
-          tagBadge.style.display = 'none';
-        }
-      }
-      if (preview) preview.innerText = selectedDetailTag ? `#${selectedDetailTag}` : 'No Tag';
-      if (hiddenInput) hiddenInput.value = selectedDetailTag;
+      SoundEngine.playClick?.();
+      renderNoteDetailTags(selectedDetailTags);
+    }
 
-      renderNoteDetailTags(selectedDetailTag);
+    function selectDetailTag(tag) {
+      toggleDetailTag(tag);
     }
 
     function toggleInlineNewTagInput(show) {
@@ -4425,7 +6233,10 @@
       }
       saveCustomTag(val);
       renderAllFilterChips();
-      selectDetailTag(val);
+      if (!selectedDetailTags.some(t => t.toLowerCase() === val.toLowerCase())) {
+        selectedDetailTags.push(val);
+      }
+      renderNoteDetailTags(selectedDetailTags);
       toggleInlineNewTagInput(false);
       showToast(`Tag added: #${val}`, ICONS.check);
     }
@@ -4436,7 +6247,6 @@
       if (!note) return;
 
       const modal = document.getElementById('noteDetailModal');
-      const tagBadge = document.getElementById('noteDetailTagBadge');
       const timeEl = document.getElementById('noteDetailTime');
       const titleInput = document.getElementById('noteDetailTitleInput');
       const contentInput = document.getElementById('noteDetailContentInput');
@@ -4447,21 +6257,14 @@
       const reminderBanner = document.getElementById('modalReminderBanner');
       const reminderText = document.getElementById('modalReminderText');
 
-      if (tagBadge) {
-        if (note.tag && note.tag.trim()) {
-          tagBadge.innerText = `#${note.tag.trim()}`;
-          tagBadge.style.display = 'inline-block';
-        } else {
-          tagBadge.style.display = 'none';
-        }
-      }
       if (timeEl) timeEl.innerText = getNoteTimeDisplay(note);
       if (titleInput) titleInput.value = note.title;
       if (contentInput) contentInput.value = note.excerpt || note.title;
-      if (tagInput) tagInput.value = note.tag || '';
+      if (tagInput) tagInput.value = getNoteTags(note).join(', ');
 
       // Populate interactive tag chips and reset inline input
-      renderNoteDetailTags(note.tag || '');
+      selectedDetailTags = [...getNoteTags(note)];
+      renderNoteDetailTags(selectedDetailTags);
       toggleInlineNewTagInput(false);
 
       // Pin button styling
@@ -4478,9 +6281,10 @@
 
       // Reminder button styling
       const btnReminder = document.getElementById('btnModalReminder');
+      const isReminderActive = isNoteReminderActive(note);
       if (btnReminder) {
-        btnReminder.innerHTML = note.reminder ? ICONS.bellSolid : ICONS.bellOutline;
-        if (note.reminder) {
+        btnReminder.innerHTML = isReminderActive ? ICONS.bellSolid : ICONS.bellOutline;
+        if (isReminderActive) {
           btnReminder.className = "w-8 h-8 rounded-lg neo-border-card bg-[#C9C9FD] flex items-center justify-center neo-btn text-xs text-[#000A3A]";
           btnReminder.title = `Reminder: ${note.reminder}`;
         } else {
@@ -4503,7 +6307,7 @@
 
       // Reminder banner
       if (reminderBanner) {
-        if (note.reminder) {
+        if (isReminderActive) {
           reminderBanner.classList.remove('hidden');
           if (reminderText) reminderText.innerText = `Reminder: ${note.reminder}`;
         } else {
@@ -4514,6 +6318,8 @@
       // Auto-review preference check: automatically mark note reviewed when viewed if enabled
       if (appSettings.autoReviewOnOpen && note.needsReview) {
         note.needsReview = false;
+        note.autoReminderTimestamp = null;
+        note.autoReminderTriggered = true;
         persistNotes();
         renderNotes();
         updateSidebarCounts();
@@ -4556,16 +6362,15 @@
         note.excerpt = contentInput.value.trim() || note.title;
       }
       
-      const targetTag = (selectedDetailTag !== undefined && selectedDetailTag !== null ? selectedDetailTag : ((tagInput && tagInput.value.trim()) || note.tag || '')).trim().replace(/^#+/, '');
-      note.tag = targetTag;
-      if (targetTag) {
-        saveCustomTag(targetTag);
-        renderAllFilterChips();
-      }
+      setNoteTags(note, selectedDetailTags);
+      selectedDetailTags.forEach(t => saveCustomTag(t));
+      renderAllFilterChips();
 
       // If user edits and saves in Review tab, mark as reviewed
       if (currentTab === 'review') {
         note.needsReview = false;
+        note.autoReminderTimestamp = null;
+        note.autoReminderTriggered = true;
       }
 
       persistNotes();
@@ -4580,6 +6385,8 @@
       if (!note) return;
 
       note.needsReview = false;
+      note.autoReminderTimestamp = null;
+      note.autoReminderTriggered = true;
       persistNotes();
       renderNotes();
 
@@ -4587,7 +6394,7 @@
       if (banner) banner.classList.add('hidden');
 
       SoundEngine.playSuccess();
-      showToast("Note marked as reviewed!", ICONS.check);
+      showToast("Note marked as done!", ICONS.check);
     }
 
     function markNoteReviewed(id, event) {
@@ -4596,46 +6403,59 @@
       if (!note) return;
 
       note.needsReview = false;
+      note.autoReminderTimestamp = null;
+      note.autoReminderTriggered = true;
       persistNotes();
       renderNotes();
       SoundEngine.playSuccess();
-      showToast("Note marked as reviewed!", ICONS.check);
+      showToast("Note marked as done!", ICONS.check);
     }
 
     function deleteNoteFromModal() {
       if (!currentDetailNoteId) return;
-      showCustomConfirm({
-        title: "Delete this note?",
-        message: "This note will be permanently removed from your library. This action cannot be undone.",
-        confirmText: "Delete Note",
-        confirmColor: "bg-[#FF5C5C] hover:bg-[#ff4040] text-white",
-        iconType: "trash",
-        onConfirm: () => {
-          notes = notes.filter(n => n.id !== currentDetailNoteId);
-          persistNotes();
-          renderNotes();
-          closeNoteDetailModal();
-          SoundEngine.playDelete();
-          showToast("Note deleted.", ICONS.trash);
+      confirmDeleteNote(currentDetailNoteId);
+    }
+
+    function copyDetailField(field) {
+      let text = '';
+      if (field === 'title') {
+        const el = document.getElementById('noteDetailTitleInput');
+        text = el ? el.value.trim() : '';
+      } else if (field === 'content') {
+        const el = document.getElementById('noteDetailContentInput');
+        text = el ? el.value.trim() : '';
+      }
+
+      if (!text) {
+        showToast(field === 'title' ? "Title is empty." : "Content is empty.", ICONS.copy);
+        return;
+      }
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          SoundEngine.playSuccess?.();
+          showToast(field === 'title' ? "Title copied!" : "Content copied!", ICONS.copy);
+        }).catch(() => {
+          showToast("Failed to copy.", ICONS.trash);
+        });
+      } else {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          SoundEngine.playSuccess?.();
+          showToast(field === 'title' ? "Title copied!" : "Content copied!", ICONS.copy);
+        } catch (e) {
+          showToast("Clipboard not supported.", ICONS.trash);
         }
-      });
+      }
     }
 
     function copyNoteContentFromModal() {
-      if (!currentDetailNoteId) return;
-      const note = notes.find(n => n.id === currentDetailNoteId);
-      if (!note) return;
-
-      const text = `${note.title}\n\n${note.excerpt || ''}`;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(() => {
-          showToast("Copied to clipboard!", ICONS.copy);
-        }).catch(() => {
-          showToast("Failed to copy", ICONS.trash);
-        });
-      } else {
-        showToast("Clipboard not supported", ICONS.trash);
-      }
+      copyDetailField('content');
     }
 
     function togglePinFromModal() {
@@ -4654,6 +6474,7 @@
         SoundEngine.playPin();
         showToast("Pinned to top of list!", ICONS.pinSolid);
       } else {
+        delete note.order;
         SoundEngine.playPin();
         showToast("Note unpinned.", ICONS.pinOutline);
       }
@@ -4694,11 +6515,15 @@
       const reminderModal = document.getElementById('reminderModal');
       const settingsModal = document.getElementById('settingsModal');
       const newTagModal = document.getElementById('newTagModal');
+      const updateModal = document.getElementById('updateAvailableModal');
+      const whatsNewModal = document.getElementById('whatsNewModal');
 
       if (e.target === noteModal) closeNoteDetailModal();
       if (e.target === reminderModal) closeReminderModal();
       if (e.target === settingsModal) closeSettingsModal();
       if (e.target === newTagModal) closeNewTagModal();
+      if (e.target === updateModal) closeUpdateAvailableModal();
+      if (e.target === whatsNewModal) closeWhatsNewModal();
       const customConfirmModal = document.getElementById('customConfirmModal');
       if (e.target === customConfirmModal) closeCustomConfirm();
     });
@@ -4716,10 +6541,56 @@
           closeCustomConfirm();
           return;
         }
-        closeNoteDetailModal();
-        closeReminderModal();
-        closeSettingsModal();
-        closeNewTagModal();
+
+        const modalIds = [
+          'noteDetailModal',
+          'reminderModal',
+          'settingsModal',
+          'newTagModal',
+          'editTagsModal',
+          'updateAvailableModal',
+          'whatsNewModal'
+        ];
+        const hasOpenModal = modalIds.some(id => {
+          const el = document.getElementById(id);
+          return el && !el.classList.contains('hidden');
+        });
+
+        if (hasOpenModal) {
+          closeNoteDetailModal();
+          closeReminderModal();
+          closeSettingsModal();
+          closeNewTagModal();
+          if (typeof closeEditTagsModal === 'function') closeEditTagsModal();
+          closeUpdateAvailableModal();
+          closeWhatsNewModal();
+          return;
+        }
+
+        // If no modal is open and we are in fullscreen, exit fullscreen on Escape
+        if (isElectron && window.electronAPI && window.electronAPI.isFullScreen) {
+          window.electronAPI.isFullScreen().then(isFull => {
+            if (isFull && window.electronAPI.toggleFullScreen) {
+              window.electronAPI.toggleFullScreen();
+            }
+          }).catch(() => {});
+        }
+        return;
+      }
+
+      // F11 -> Toggle Fullscreen
+      if (e.key === 'F11') {
+        e.preventDefault();
+        if (isElectron && window.electronAPI && window.electronAPI.toggleFullScreen) {
+          window.electronAPI.toggleFullScreen();
+        }
+        return;
+      }
+
+
+      // Block F12 and Ctrl + Shift + I in production release
+      if (e.key === 'F12' || ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'i')) {
+        e.preventDefault();
         return;
       }
 
@@ -4729,6 +6600,28 @@
         toggleSettingsModal();
         return;
       }
+
+      // Ctrl + = or Ctrl + + -> Increase Font / Zoom In
+      if ((e.ctrlKey || e.metaKey) && (e.key === '=' || e.key === '+')) {
+        e.preventDefault();
+        adjustFontScaleStep(1);
+        return;
+      }
+
+      // Ctrl + - -> Decrease Font / Zoom Out
+      if ((e.ctrlKey || e.metaKey) && (e.key === '-' || e.key === '_')) {
+        e.preventDefault();
+        adjustFontScaleStep(-1);
+        return;
+      }
+
+      // Ctrl + 0 -> Reset Font Size to Default (100%)
+      if ((e.ctrlKey || e.metaKey) && e.key === '0') {
+        e.preventDefault();
+        setFontScalePreference('normal', true);
+        return;
+      }
+
 
       // Check if user is actively typing in an input or textarea
       const activeTag = document.activeElement?.tagName;

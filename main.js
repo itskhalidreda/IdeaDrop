@@ -1,6 +1,7 @@
-const { app, BrowserWindow, globalShortcut, ipcMain, screen, Notification, Tray, Menu } = require('electron');
+const { app, BrowserWindow, globalShortcut, ipcMain, screen, Notification, Tray, Menu, shell } = require('electron');
 const { autoUpdater } = require('electron-updater');
 const path = require('path');
+
 const fs = require('fs');
 
 // Detect if app was launched via Windows startup / silent background flag
@@ -18,6 +19,15 @@ let spotlightWindow = null;
 let tray = null;
 let reminderCheckInterval = null;
 app.isQuitting = false;
+
+// Development Mode Isolation:
+// Ensures dev instance has its own process lock and never touches production installed app
+if (!app.isPackaged) {
+  app.setName('ideadrop-dev');
+  try {
+    app.setPath('userData', path.join(app.getPath('appData'), 'ideadrop-dev'));
+  } catch (_) {}
+}
 
 // Single-instance lock: ensures clicking shortcut or app icon focuses existing instance
 const gotTheLock = app.requestSingleInstanceLock();
@@ -37,8 +47,11 @@ function getDataDir() {
       return path.join(app.getPath('userData'), 'data');
     }
   } catch (_) {}
+  // In dev mode, use local project data directory so testing is 100% isolated
   return path.join(__dirname, 'data');
 }
+
+
 
 const dataDir = getDataDir();
 const dataFilePath = path.join(dataDir, 'notes.json');
@@ -86,6 +99,7 @@ const DEFAULT_SETTINGS = {
   mascotEnabled: true,
   zzzEnabled: true,
   autoReviewOnOpen: false,
+  autoReviewReminderDays: 3,
   runAtStartup: true
 };
 
@@ -198,10 +212,38 @@ function createMainWindow(showImmediately = true) {
 
   mainWindow.loadFile(path.join(__dirname, 'src', 'index.html'));
 
+  // Support F11 fullscreen toggle (F12 / DevTools disabled for production)
+  mainWindow.webContents.on('before-input-event', (event, input) => {
+    if (input.type === 'keyDown') {
+      if (input.key === 'F11') {
+        toggleWindowFullScreen();
+        event.preventDefault();
+        return;
+      }
+      // Block F12 and Ctrl+Shift+I in production
+      if (input.key === 'F12' || ((input.control || input.meta) && input.shift && input.key.toLowerCase() === 'i')) {
+        event.preventDefault();
+        return;
+      }
+    }
+  });
+
   mainWindow.once('ready-to-show', () => {
     if (showImmediately) {
       mainWindow.show();
       mainWindow.focus();
+    }
+  });
+
+  mainWindow.on('enter-full-screen', () => {
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.webContents.send('window:fullscreen-changed', true);
+    }
+  });
+
+  mainWindow.on('leave-full-screen', () => {
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.webContents.send('window:fullscreen-changed', false);
     }
   });
 
@@ -216,6 +258,7 @@ function createMainWindow(showImmediately = true) {
       mainWindow.webContents.send('window:maximized-changed', false);
     }
   });
+
 
   // Intercept window close: hide/minimize to System Tray instead of terminating app
   mainWindow.on('close', (event) => {
@@ -316,16 +359,29 @@ function checkDueReminders() {
     let updated = false;
     const now = Date.now();
 
+    const settings = loadSettings();
+    const autoDays = (settings && settings.autoReviewReminderDays) ? Number(settings.autoReviewReminderDays) : 3;
+
     notes.forEach(note => {
+      // 1. Manual User Reminder Trigger
       if (note.reminderTimestamp && !note.reminderTriggered && Number(note.reminderTimestamp) <= now) {
+        const noteTitle = (note.title && note.title.trim()) || 'IdeaDrop Note';
+        const snippet = (note.excerpt && note.excerpt.trim() && note.excerpt !== note.title) ? note.excerpt.trim() : '';
+        const notifBody = snippet 
+          ? `${snippet}\nDon't forget to check this note!` 
+          : "Don't forget to check this note!";
+
+        // Clear reminder so bell icon becomes inactive immediately
+        note.reminder = null;
+        note.reminderTimestamp = null;
         note.reminderTriggered = true;
         note.needsReview = true;
         updated = true;
 
         if (Notification.isSupported()) {
           const notif = new Notification({
-            title: '🔔 IdeaDrop Reminder',
-            body: note.title + (note.excerpt && note.excerpt !== note.title ? `\n${note.excerpt}` : ''),
+            title: noteTitle,
+            body: notifBody,
             icon: path.join(__dirname, 'assets', 'icon.png'),
             silent: false
           });
@@ -345,6 +401,51 @@ function checkDueReminders() {
             }
           });
           notif.show();
+        }
+      }
+      // 2. Auto-Reminder for Unopened / Unreviewed Notes (after configured days)
+      else if (note.needsReview && !note.autoReminderTriggered && !note.reminderTimestamp) {
+        if (!note.autoReminderTimestamp) {
+          const baseTime = (note.id && note.id > 1000000000000) ? note.id : (note.createdAt || now);
+          note.autoReminderDays = autoDays;
+          note.autoReminderTimestamp = baseTime + (autoDays * 24 * 60 * 60 * 1000);
+          updated = true;
+        }
+
+        if (Number(note.autoReminderTimestamp) <= now) {
+          const noteTitle = (note.title && note.title.trim()) || 'IdeaDrop Note';
+          const snippet = (note.excerpt && note.excerpt.trim() && note.excerpt !== note.title) ? note.excerpt.trim() : '';
+          const notifBody = snippet 
+            ? `${snippet}\nYou haven't reviewed this note yet!` 
+            : "You haven't reviewed this note yet. Don't forget to check it out!";
+
+          note.autoReminderTriggered = true;
+          updated = true;
+
+          if (Notification.isSupported()) {
+            const notif = new Notification({
+              title: noteTitle,
+              body: notifBody,
+              icon: path.join(__dirname, 'assets', 'icon.png'),
+              silent: false
+            });
+            notif.on('click', () => {
+              if (!mainWindow || mainWindow.isDestroyed()) {
+                createMainWindow();
+                mainWindow.once('ready-to-show', () => {
+                  mainWindow.show();
+                  mainWindow.focus();
+                  mainWindow.webContents.send('note:openDetail', note.id);
+                });
+              } else {
+                if (mainWindow.isMinimized()) mainWindow.restore();
+                mainWindow.show();
+                mainWindow.focus();
+                mainWindow.webContents.send('note:openDetail', note.id);
+              }
+            });
+            notif.show();
+          }
         }
       }
     });
@@ -487,8 +588,8 @@ function toggleSpotlight() {
 
 // App Ready
 app.whenReady().then(() => {
-  // Set Windows Application User Model ID so desktop notifications route cleanly
-  app.setAppUserModelId('com.ideadrop.desktop');
+  // Set Windows Application User Model ID so desktop notifications route cleanly as 'IdeaDrop'
+  app.setAppUserModelId('IdeaDrop');
 
   initStorage();
 
@@ -514,9 +615,9 @@ app.whenReady().then(() => {
   // Pre-warm spotlight window in background so global shortcut pops up in < 5ms instantly!
   createSpotlightWindow();
 
-  // Start background reminder watcher (checks in-memory every 30s)
+  // Start background reminder watcher (checks in-memory every 10s for prompt alerts)
   checkDueReminders();
-  reminderCheckInterval = setInterval(checkDueReminders, 30000);
+  reminderCheckInterval = setInterval(checkDueReminders, 10000);
 
   // Auto-updater: check silently on startup in production
   if (app.isPackaged) {
@@ -528,6 +629,23 @@ app.whenReady().then(() => {
       } catch (_) {}
     }, 4000);
   }
+
+  // Startup check: Query GitHub releases and broadcast to mainWindow if a newer release exists
+  setTimeout(async () => {
+    try {
+      const releaseInfo = await fetchLatestGitHubRelease();
+      if (releaseInfo && releaseInfo.hasUpdate) {
+        sendUpdateStatus('available', {
+          version: releaseInfo.latestVersion,
+          releaseName: releaseInfo.releaseName,
+          releaseNotes: releaseInfo.releaseNotes,
+          htmlUrl: releaseInfo.htmlUrl,
+          downloadUrl: releaseInfo.downloadUrl
+        });
+      }
+    } catch (_) {}
+  }, 3000);
+
 
   app.on('activate', () => {
     showMainWindow();
@@ -578,6 +696,19 @@ ipcMain.handle('notes:saveAll', async (event, notes) => {
 
 ipcMain.handle('notes:add', async (event, newNote) => {
   const current = loadNotes();
+  const settings = loadSettings();
+  const autoDays = (settings && settings.autoReviewReminderDays) ? Number(settings.autoReviewReminderDays) : 3;
+  if (newNote && newNote.needsReview && !newNote.reminderTimestamp) {
+    newNote.autoReminderDays = autoDays;
+    newNote.autoReminderTimestamp = Date.now() + (autoDays * 24 * 60 * 60 * 1000);
+    newNote.autoReminderTriggered = false;
+  }
+  if (newNote && !newNote.pinned) {
+    current.filter(n => !n.pinned).forEach(n => {
+      if (n.streamOrder != null) n.streamOrder += 1;
+    });
+    newNote.streamOrder = 1;
+  }
   current.unshift(newNote);
   saveNotes(current);
   if (mainWindow && !mainWindow.isDestroyed()) {
@@ -592,7 +723,11 @@ ipcMain.on('window:minimize', () => {
 });
 
 ipcMain.on('window:maximize', () => {
-  if (mainWindow) {
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    if (mainWindow.isFullScreen()) {
+      mainWindow.setFullScreen(false);
+      return;
+    }
     if (mainWindow.isMaximized()) {
       mainWindow.unmaximize();
     } else {
@@ -666,9 +801,15 @@ ipcMain.handle('settings:setStartup', async (event, enabled) => {
 // IPC Handler: Test Desktop Notification
 ipcMain.handle('reminder:testNotification', async () => {
   if (Notification.isSupported()) {
+    const current = loadNotes();
+    const sample = (current && current.length > 0) ? current[0] : { title: 'IdeaDrop Note', excerpt: 'Review your thoughts and ideas.' };
+    const notifTitle = (sample.title && sample.title.trim()) || 'IdeaDrop Note';
+    const snippet = (sample.excerpt && sample.excerpt.trim() && sample.excerpt !== sample.title) ? sample.excerpt.trim() : '';
+    const notifBody = snippet ? `${snippet}\nDon't forget to check this note!` : "Don't forget to check this note!";
+
     const notif = new Notification({
-      title: '🔔 IdeaDrop Desktop Notification Test',
-      body: 'Desktop notifications are active! Click here to test opening a note.',
+      title: notifTitle,
+      body: notifBody,
       icon: path.join(__dirname, 'assets', 'icon.png'),
       silent: false
     });
@@ -678,15 +819,13 @@ ipcMain.handle('reminder:testNotification', async () => {
         mainWindow.once('ready-to-show', () => {
           mainWindow.show();
           mainWindow.focus();
-          const current = loadNotes();
-          mainWindow.webContents.send('note:openDetail', current[0]?.id || 1);
+          mainWindow.webContents.send('note:openDetail', sample.id || 1);
         });
       } else {
         if (mainWindow.isMinimized()) mainWindow.restore();
         mainWindow.show();
         mainWindow.focus();
-        const current = loadNotes();
-        mainWindow.webContents.send('note:openDetail', current[0]?.id || 1);
+        mainWindow.webContents.send('note:openDetail', sample.id || 1);
       }
     });
     notif.show();
@@ -821,14 +960,24 @@ function fetchLatestGitHubRelease() {
             const cleanTag = rawTag.replace(/^v/i, '');
             const hasUpdate = isNewerVersion(cleanTag, currentVersion);
 
+            let downloadUrl = release.html_url;
+            if (Array.isArray(release.assets)) {
+              const exeAsset = release.assets.find(a => a.name && (a.name.endsWith('.exe') || a.name.includes('Setup')));
+              if (exeAsset && exeAsset.browser_download_url) {
+                downloadUrl = exeAsset.browser_download_url;
+              }
+            }
+
             resolve({
               success: true,
               currentVersion,
               latestVersion: cleanTag,
               hasUpdate,
               releaseName: release.name || (`v${cleanTag}`),
+              releaseNotes: release.body || '',
               publishedAt: release.published_at,
-              htmlUrl: release.html_url
+              htmlUrl: release.html_url,
+              downloadUrl: downloadUrl
             });
           } else if (res.statusCode === 404) {
             // Repo has no releases yet or is currently private
@@ -866,6 +1015,52 @@ function fetchLatestGitHubRelease() {
   });
 }
 
+// Fetch GitHub release details for a specific tag (used for "What's New" modal)
+function fetchGitHubReleaseByTag(tag) {
+  const currentVersion = app.getVersion();
+  return new Promise((resolve) => {
+    const https = require('https');
+    const cleanTag = (tag || '').startsWith('v') ? tag : `v${tag}`;
+    const req = https.get({
+      hostname: 'api.github.com',
+      path: `/repos/itskhalidreda/IdeaDrop/releases/tags/${cleanTag}`,
+      headers: {
+        'User-Agent': 'IdeaDrop-App/' + currentVersion,
+        'Accept': 'application/vnd.github.v3+json'
+      },
+      timeout: 7000
+    }, (res) => {
+      let rawData = '';
+      res.on('data', chunk => rawData += chunk);
+      res.on('end', () => {
+        try {
+          if (res.statusCode === 200) {
+            const release = JSON.parse(rawData);
+            resolve({
+              success: true,
+              tagName: release.tag_name,
+              name: release.name,
+              releaseNotes: release.body || '',
+              publishedAt: release.published_at,
+              htmlUrl: release.html_url
+            });
+          } else {
+            resolve({ success: false, statusCode: res.statusCode });
+          }
+        } catch (_) {
+          resolve({ success: false });
+        }
+      });
+    });
+
+    req.on('error', () => resolve({ success: false }));
+    req.on('timeout', () => {
+      req.destroy();
+      resolve({ success: false });
+    });
+  });
+}
+
 // IPC Handler: Trigger Manual Update Check
 ipcMain.handle('updater:check', async () => {
   const versionInfo = await fetchLatestGitHubRelease();
@@ -880,6 +1075,24 @@ ipcMain.handle('updater:check', async () => {
   return versionInfo;
 });
 
+// IPC Handler: Get Release Notes for a specific version tag
+ipcMain.handle('updater:getReleaseNotes', async (_event, tag) => {
+  return await fetchGitHubReleaseByTag(tag);
+});
+
+// IPC Handler: Open External URLs in User's Default Browser
+ipcMain.handle('app:openExternal', async (_event, url) => {
+  try {
+    if (url && (url.startsWith('https://') || url.startsWith('http://'))) {
+      await shell.openExternal(url);
+      return { success: true };
+    }
+  } catch (err) {
+    console.error('Error opening external URL:', err);
+  }
+  return { success: false };
+});
+
 // IPC Handler: Quit and Install Update
 ipcMain.handle('updater:restartAndInstall', () => {
   try {
@@ -889,5 +1102,33 @@ ipcMain.handle('updater:restartAndInstall', () => {
     return { success: false, error: err.message };
   }
 });
+
+// Fullscreen Toggle Helper (with debounce to prevent rapid bouncing)
+let lastFullScreenToggleTime = 0;
+function toggleWindowFullScreen() {
+  if (!mainWindow || mainWindow.isDestroyed()) return;
+  const now = Date.now();
+  if (now - lastFullScreenToggleTime < 350) return;
+  lastFullScreenToggleTime = now;
+  const isFull = mainWindow.isFullScreen();
+  mainWindow.setFullScreen(!isFull);
+}
+
+// IPC Handler: Toggle Developer Tools (disabled in production release)
+ipcMain.on('app:toggleDevTools', () => {
+  // Disabled in production release
+});
+
+// IPC Handler: Toggle Fullscreen
+ipcMain.on('window:toggleFullScreen', () => {
+  toggleWindowFullScreen();
+});
+
+ipcMain.handle('window:isFullScreen', () => {
+  return mainWindow && !mainWindow.isDestroyed() ? mainWindow.isFullScreen() : false;
+});
+
+
+
 
 
