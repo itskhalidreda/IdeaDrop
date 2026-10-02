@@ -1,3 +1,10 @@
+// Provide WebSocket polyfill for Electron's embedded Node runtime (< 22)
+try {
+  if (typeof global.WebSocket === 'undefined') {
+    global.WebSocket = require('ws');
+  }
+} catch (_) {}
+
 const { createClient } = require('@supabase/supabase-js');
 const fs = require('fs');
 const path = require('path');
@@ -63,6 +70,9 @@ function init(dataDir) {
         autoRefreshToken: true,
         persistSession: true,
         detectSessionInUrl: false
+      },
+      realtime: {
+        transport: global.WebSocket
       }
     });
 
