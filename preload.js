@@ -46,7 +46,17 @@ contextBridge.exposeInMainWorld('electronAPI', {
 
   // External URLs, DevTools & Links
   openExternal: (url) => ipcRenderer.invoke('app:openExternal', url),
-  toggleDevTools: () => ipcRenderer.send('app:toggleDevTools')
+  toggleDevTools: () => ipcRenderer.send('app:toggleDevTools'),
+
+  // Auth & Cloud Sync (Supabase)
+  authSignUp: (email, password, displayName) => ipcRenderer.invoke('auth:signUp', email, password, displayName),
+  authSignIn: (email, password) => ipcRenderer.invoke('auth:signIn', email, password),
+  authSignOut: () => ipcRenderer.invoke('auth:signOut'),
+  authGetUser: () => ipcRenderer.invoke('auth:getUser'),
+  authResetPassword: (email) => ipcRenderer.invoke('auth:resetPassword', email),
+  syncNotes: () => ipcRenderer.invoke('notes:sync'),
+  onAuthStateChanged: (callback) => ipcRenderer.on('auth:state-changed', (_event, value) => callback(value)),
+  onSyncStatus: (callback) => ipcRenderer.on('sync:status', (_event, value) => callback(value))
 });
 
 

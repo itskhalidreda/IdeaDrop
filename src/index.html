@@ -879,8 +879,23 @@
 
       </div>
 
-      <!-- Sidebar Bottom: Settings -->
-      <div class="sidebar-footer pt-4 border-t border-[#000A3A]/10 w-full">
+      <!-- Sidebar Bottom: Account & Settings -->
+      <div class="sidebar-footer pt-3 border-t border-[#000A3A]/10 w-full flex flex-col gap-1.5">
+        <!-- Account / Cloud Sync Button -->
+        <button id="sidebarAccountBtn" onclick="handleAccountButtonClick()" class="sidebar-settings-btn w-full flex items-center justify-between text-sm font-medium text-[#6B696F] hover:text-[#000A3A] transition py-1.5 px-2 rounded-xl group" title="Account & Cloud Sync">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span id="accountBtnIcon" class="w-5 h-5 flex items-center justify-center flex-shrink-0 text-current">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
+                <circle cx="12" cy="7" r="4"></circle>
+              </svg>
+            </span>
+            <span id="accountBtnLabel" class="sidebar-label truncate text-xs font-semibold">Cloud Sync</span>
+          </div>
+          <span id="accountSyncStatusDot" class="w-2 h-2 rounded-full bg-zinc-300 group-hover:bg-[#FE8A5F] transition-colors" title="Guest Mode (Local Only)"></span>
+        </button>
+
+        <!-- Settings Button -->
         <button onclick="toggleSettingsModal()" class="sidebar-settings-btn w-full flex items-center gap-2.5 text-sm font-medium text-[#6B696F] hover:text-[#000A3A] transition py-1.5 px-2 rounded-xl" title="Settings">
           <svg class="w-5 h-5 text-current flex-shrink-0" viewBox="32 715 18 18" fill="currentColor">
             <path d="M40.284 718.312H41.7159V717.188H40.284V718.312ZM41.7159 730.688H40.284V731.812H41.7159V730.688ZM40.284 730.688C39.7723 730.688 39.4148 730.304 39.4148 729.9H38.2898C38.2898 730.987 39.2143 731.812 40.284 731.812V730.688ZM42.5852 729.9C42.5852 730.304 42.2277 730.688 41.7159 730.688V731.812C42.7857 731.812 43.7102 730.987 43.7102 729.9H42.5852ZM41.7159 718.312C42.2277 718.312 42.5852 718.696 42.5852 719.1H43.7102C43.7102 718.013 42.7857 717.188 41.7159 717.188V718.312ZM40.284 717.188C39.2143 717.188 38.2898 718.013 38.2898 719.1H39.4148C39.4148 718.696 39.7723 718.312 40.284 718.312V717.188ZM47.0782 726.997L46.3623 728.166L47.3217 728.753L48.0376 727.584L47.0782 726.997ZM34.9218 722.003L35.6377 720.834L34.6783 720.247L33.9623 721.416L34.9218 722.003ZM35.6377 720.834C35.8692 720.456 36.4104 720.304 36.8449 720.54L37.3828 719.552C36.4477 719.043 35.2376 719.333 34.6783 720.247L35.6377 720.834ZM35.2351 723.06C34.8181 722.833 34.7032 722.36 34.9218 722.003L33.9623 721.416C33.3901 722.35 33.7445 723.529 34.6972 724.048L35.2351 723.06ZM46.3623 728.166C46.1308 728.544 45.5895 728.696 45.1551 728.46L44.6172 729.448C45.5523 729.957 46.7624 729.667 47.3217 728.753L46.3623 728.166ZM48.0376 727.584C48.6099 726.65 48.2554 725.471 47.3028 724.952L46.7649 725.94C47.1819 726.167 47.2968 726.64 47.0782 726.997L48.0376 727.584ZM35.6377 728.166L34.9218 726.997L33.9623 727.584L34.6783 728.753L35.6377 728.166ZM46.3623 720.834L47.0782 722.003L48.0376 721.416L47.3217 720.247L46.3623 720.834ZM47.0782 722.003C47.2968 722.36 47.1819 722.833 46.7649 723.06L47.3028 724.048C48.2554 723.529 48.6099 722.35 48.0376 721.416L47.0782 722.003ZM45.1551 720.54C45.5895 720.304 46.1308 720.456 46.3623 720.834L47.3217 720.247C46.7624 719.333 45.5523 719.043 44.6172 719.552L45.1551 720.54ZM34.9218 726.997C34.7032 726.64 34.8181 726.167 35.2351 725.94L34.6972 724.952C33.7445 725.471 33.3901 726.65 33.9623 727.584L34.9218 726.997ZM34.6783 728.753C35.2376 729.667 36.4477 729.957 37.3828 729.448L36.8449 728.46C36.4104 728.696 35.8692 728.544 35.6377 728.166L34.6783 728.753ZM45.0789 720.582L45.1551 720.54L44.6172 719.552L44.541 719.594L45.0789 720.582ZM36.8449 720.54L36.9211 720.582L37.4589 719.594L37.3828 719.552L36.8449 720.54ZM45.1551 728.46L45.0789 728.418L44.541 729.406L44.6172 729.448L45.1551 728.46ZM36.9211 728.418L36.8449 728.46L37.3828 729.448L37.4589 729.406L36.9211 728.418ZM34.6972 724.048C35.0555 724.243 35.0555 724.757 34.6972 724.952L35.2351 725.94C36.3762 725.319 36.3762 723.681 35.2351 723.06L34.6972 724.048ZM37.4589 729.406C37.8335 729.202 38.2898 729.474 38.2898 729.9H39.4148C39.4148 728.62 38.0453 727.806 36.9211 728.418L37.4589 729.406ZM43.7102 729.9C43.7102 729.474 44.1665 729.202 44.541 729.406L45.0789 728.418C43.9547 727.806 42.5852 728.62 42.5852 729.9H43.7102ZM47.3028 724.952C46.9445 724.757 46.9445 724.243 47.3028 724.048L46.7649 723.06C45.6237 723.681 45.6237 725.319 46.7649 725.94L47.3028 724.952ZM36.9211 720.582C38.0453 721.194 39.4148 720.38 39.4148 719.1H38.2898C38.2898 719.526 37.8335 719.798 37.4589 719.594L36.9211 720.582ZM44.541 719.594C44.1665 719.798 43.7102 719.526 43.7102 719.1H42.5852C42.5852 720.38 43.9547 721.194 45.0789 720.582L44.541 719.594ZM42.6875 724.5C42.6875 725.432 41.9319 726.188 41 726.188V727.312C42.5533 727.312 43.8125 726.053 43.8125 724.5H42.6875ZM41 726.188C40.068 726.188 39.3125 725.432 39.3125 724.5H38.1875C38.1875 726.053 39.4467 727.312 41 727.312V726.188ZM39.3125 724.5C39.3125 723.568 40.068 722.812 41 722.812V721.688C39.4467 721.688 38.1875 722.947 38.1875 724.5H39.3125ZM41 722.812C41.9319 722.812 42.6875 723.568 42.6875 724.5H43.8125C43.8125 722.947 42.5533 721.688 41 721.688V722.812Z"/>
@@ -895,7 +910,7 @@
 
       <!-- Top Search Bar Section (Exact Figma Geometry) -->
       <div class="px-6 pt-5 pb-3">
-        <!-- Search Input & Update Available Button Row -->
+        <!-- Search Input, Sync & Update Available Button Row -->
         <div class="flex items-center gap-2.5">
           <div class="relative flex-1 group">
             <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#6B696F] group-focus-within:text-[#000A3A] transition-colors">
@@ -909,6 +924,19 @@
               ✕
             </button>
           </div>
+
+          <!-- Cloud Sync Status Button -->
+          <button id="topSyncBtn" onclick="triggerManualSync()" class="px-2.5 py-2 bg-white hover:bg-zinc-50 text-[#000A3A] rounded-xl neo-border-card text-xs font-medium transition flex items-center gap-1.5 flex-shrink-0 cursor-pointer select-none" title="Sync with Cloud">
+            <span id="topSyncIcon" class="w-3.5 h-3.5 flex items-center justify-center">
+              <svg class="w-3.5 h-3.5 text-[#6B696F]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                <path d="M3 3v5h5"></path>
+                <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
+                <path d="M16 16h5v5"></path>
+              </svg>
+            </span>
+            <span id="topSyncText" class="text-[11px] font-semibold text-[#6B696F] hidden sm:inline">Sync</span>
+          </button>
 
           <!-- Update Available Button (Shown beside search bar when an update is available) -->
           <button id="searchUpdateBtn" onclick="openUpdateAvailableModal()" class="hidden px-3 py-2 bg-[#FE8A5F] hover:bg-[#ff7a47] text-[#000A3A] font-bold text-xs rounded-xl neo-border-card shadow-[2px_2px_0px_#000A3A] hover:shadow-[1px_1px_0px_#000A3A] hover:translate-x-px hover:translate-y-px transition-all flex items-center gap-1.5 flex-shrink-0 cursor-pointer select-none" title="New update available! Click to review & install">
@@ -1460,6 +1488,10 @@
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
                 <span>Sound & Audio</span>
               </button>
+              <button id="btnTabAccount" onclick="switchSettingsTab('account')" class="settings-sidebar-tab-btn">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                <span>Account & Cloud</span>
+              </button>
               <button id="btnTabAbout" onclick="switchSettingsTab('about')" class="settings-sidebar-tab-btn">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
                 <span>About</span>
@@ -1891,7 +1923,63 @@
           </div>
         </div>
 
-        <!-- ==================== TAB 4: ABOUT ==================== -->
+        <!-- ==================== TAB 4: ACCOUNT & CLOUD SYNC ==================== -->
+        <div id="settingsContentAccount" class="space-y-4 hidden">
+          <!-- Account Status Card -->
+          <div class="p-5 bg-[#FAF7F5] neo-border-card rounded-2xl flex flex-col gap-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h4 class="font-bold text-sm text-[#000A3A]">Supabase Cloud Sync</h4>
+                <p class="text-xs text-[#6B696F]">Keep your notes synchronized across all your devices.</p>
+              </div>
+              <span id="settingsAccountStatusBadge" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-zinc-200 text-[#6B696F] border border-[#000A3A]/20">
+                Guest (Local Only)
+              </span>
+            </div>
+
+            <!-- Logged In State View (Hidden by default) -->
+            <div id="settingsAccountLoggedInView" class="hidden space-y-3">
+              <div class="p-3 bg-white neo-border-card rounded-xl flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-xl bg-[#C9C9FD] border border-[#000A3A] flex items-center justify-center font-bold text-base text-[#000A3A]" id="accountUserAvatar">
+                    U
+                  </div>
+                  <div>
+                    <h5 id="accountUserEmail" class="text-xs font-bold text-[#000A3A]">user@example.com</h5>
+                    <p id="accountSyncStatusText" class="text-[11px] text-[#6B696F]">Synced with Cloud</p>
+                  </div>
+                </div>
+                <button onclick="triggerManualSync()" class="px-3 py-1.5 bg-[#C9C9FD] hover:bg-[#b8b8fc] text-[#000A3A] font-bold text-xs rounded-xl neo-border-card flex items-center gap-1.5 transition neo-btn">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path><path d="M16 16h5v5"></path></svg>
+                  <span>Sync Now</span>
+                </button>
+              </div>
+
+              <div class="flex items-center justify-between pt-2">
+                <span class="text-xs text-[#6B696F]">Need to sign out of this computer?</span>
+                <button onclick="handleSignOut()" class="px-3.5 py-1.5 text-xs font-bold text-red-600 hover:bg-red-50 rounded-xl transition flex items-center gap-1.5 border border-red-300">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                  <span>Log Out</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Guest State View (Shown when not logged in) -->
+            <div id="settingsAccountGuestView" class="space-y-3">
+              <div class="p-4 bg-white neo-border-card rounded-xl flex items-center justify-between gap-4">
+                <div>
+                  <h5 class="text-xs font-bold text-[#000A3A]">Back up and sync your notes</h5>
+                  <p class="text-[11px] text-[#6B696F] mt-0.5">Sign in or create a free account to never lose an idea.</p>
+                </div>
+                <button onclick="openAuthModal('signin')" class="px-4 py-2 bg-[#FE8A5F] hover:bg-[#ff7a47] text-[#000A3A] font-bold text-xs rounded-xl neo-border-card shadow-[2px_2px_0px_#000A3A] hover:shadow-[1px_1px_0px_#000A3A] hover:translate-x-px hover:translate-y-px transition-all flex items-center gap-1.5 shrink-0 cursor-pointer">
+                  <span>Sign In / Register</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== TAB 5: ABOUT ==================== -->
         <div id="settingsContentAbout" class="space-y-4 hidden">
           <div class="p-6 bg-[#FAF7F5] neo-border-card rounded-2xl flex flex-col items-center text-center gap-3">
             <img src="../assets/logo.png" alt="IdeaDrop Logo" class="w-24 h-24 object-contain" />
@@ -1950,6 +2038,89 @@
         </div>
       </div>
 
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- MODAL: SUPABASE AUTH & CLOUD SYNC MODAL                   -->
+  <!-- ======================================================== -->
+  <div id="authModal" class="absolute inset-0 bg-[#000A3A]/45 flex items-center justify-center p-4 z-50 hidden transition-opacity duration-150">
+    <div class="w-full max-w-sm bg-white neo-border-main neo-shadow-modal rounded-2xl flex flex-col overflow-hidden relative select-none">
+      
+      <!-- Modal Header -->
+      <div class="px-6 pt-6 pb-4 bg-[#FAF7F5] border-b border-[#000A3A] relative flex flex-col items-center text-center">
+        <button onclick="closeAuthModal()" class="absolute top-4 right-4 w-7 h-7 rounded-xl neo-border-pill hover:bg-zinc-100 flex items-center justify-center font-bold text-xs text-[#000A3A] neo-btn" title="Close (Esc)">✕</button>
+        
+        <div class="w-12 h-12 rounded-2xl bg-[#C9C9FD] border-2 border-[#000A3A] shadow-[2px_2px_0px_#000A3A] flex items-center justify-center mb-2.5">
+          <svg class="w-6 h-6 text-[#000A3A]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path>
+          </svg>
+        </div>
+        <h3 id="authModalTitle" class="font-display font-bold text-base text-[#000A3A]">IdeaDrop Cloud</h3>
+        <p id="authModalSubtitle" class="text-[11px] text-[#6B696F] mt-0.5 max-w-xs">Sync notes across devices with secure cloud storage.</p>
+
+        <!-- Mode Switcher Tabs (Sign In / Create Account) -->
+        <div id="authModeTabs" class="mt-3.5 flex bg-white p-1 rounded-xl border border-[#000A3A] shadow-[1px_1px_0px_#000A3A] w-full">
+          <button id="authTabSignIn" onclick="switchAuthMode('signin')" class="flex-1 py-1.5 text-xs font-bold rounded-lg transition-all bg-[#000A3A] text-white">Sign In</button>
+          <button id="authTabSignUp" onclick="switchAuthMode('signup')" class="flex-1 py-1.5 text-xs font-bold rounded-lg transition-all text-[#6B696F] hover:text-[#000A3A]">Create Account</button>
+        </div>
+      </div>
+
+      <!-- Modal Body (Form) -->
+      <div class="p-5 bg-white space-y-3.5">
+        <!-- Error & Success Banners -->
+        <div id="authAlertError" class="hidden p-2.5 bg-red-50 border border-red-300 rounded-xl text-xs font-semibold text-red-700 flex items-center gap-2">
+          <svg class="w-4 h-4 shrink-0 text-red-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+          <span id="authAlertErrorText" class="flex-1 text-[11px]"></span>
+        </div>
+
+        <div id="authAlertSuccess" class="hidden p-2.5 bg-emerald-50 border border-emerald-300 rounded-xl text-xs font-semibold text-emerald-800 flex items-center gap-2">
+          <svg class="w-4 h-4 shrink-0 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+          <span id="authAlertSuccessText" class="flex-1 text-[11px]"></span>
+        </div>
+
+        <!-- Form Fields -->
+        <form id="authForm" onsubmit="handleAuthSubmit(event)" class="space-y-3">
+          <!-- Display Name (Sign Up only) -->
+          <div id="authFieldDisplayName" class="hidden space-y-1">
+            <label class="block text-[10px] font-bold text-[#6B696F] uppercase tracking-wider">Your Name</label>
+            <input id="authInputDisplayName" type="text" placeholder="e.g. Alex" class="w-full px-3 py-2 bg-[#FAF7F5] neo-border-card rounded-xl text-xs font-semibold text-[#000A3A] focus:outline-none focus:bg-white" />
+          </div>
+
+          <!-- Email -->
+          <div class="space-y-1">
+            <label class="block text-[10px] font-bold text-[#6B696F] uppercase tracking-wider">Email Address</label>
+            <input id="authInputEmail" type="email" required placeholder="alex@example.com" class="w-full px-3 py-2 bg-[#FAF7F5] neo-border-card rounded-xl text-xs font-semibold text-[#000A3A] focus:outline-none focus:bg-white" />
+          </div>
+
+          <!-- Password -->
+          <div id="authFieldPassword" class="space-y-1">
+            <div class="flex items-center justify-between">
+              <label class="block text-[10px] font-bold text-[#6B696F] uppercase tracking-wider">Password</label>
+              <button type="button" id="btnForgotPwd" onclick="switchAuthMode('forgot')" class="text-[10px] font-semibold text-[#FE8A5F] hover:underline">Forgot password?</button>
+            </div>
+            <div class="relative">
+              <input id="authInputPassword" type="password" required placeholder="••••••••" class="w-full px-3 py-2 pr-9 bg-[#FAF7F5] neo-border-card rounded-xl text-xs font-semibold text-[#000A3A] focus:outline-none focus:bg-white" />
+              <button type="button" onclick="togglePasswordVisibility()" class="absolute inset-y-0 right-0 pr-3 flex items-center text-[#6B696F] hover:text-[#000A3A]">
+                <svg id="eyeIcon" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Submit Button -->
+          <button type="submit" id="btnAuthSubmit" class="w-full py-2.5 mt-2 bg-[#FE8A5F] hover:bg-[#ff7a47] text-[#000A3A] font-bold text-xs rounded-xl neo-border-card shadow-[2px_2px_0px_#000A3A] hover:shadow-[1px_1px_0px_#000A3A] hover:translate-x-px hover:translate-y-px transition-all flex items-center justify-center gap-2 cursor-pointer select-none">
+            <span id="btnAuthSubmitText">Sign In</span>
+            <span id="authLoadingSpinner" class="hidden animate-spin w-3.5 h-3.5 border-2 border-[#000A3A] border-t-transparent rounded-full"></span>
+          </button>
+        </form>
+
+        <!-- Guest mode fallback -->
+        <div class="pt-2 border-t border-[#000A3A]/10 text-center">
+          <button onclick="closeAuthModal()" class="text-[11px] font-medium text-[#6B696F] hover:text-[#000A3A] hover:underline">
+            Stay in Guest Mode (Offline & Local)
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -2522,11 +2693,326 @@
       dragGrip: `<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="5" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="9" cy="19" r="2"/><circle cx="15" cy="5" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="15" cy="19" r="2"/></svg>`
     };
 
+    // ========================================================
+    // SUPABASE AUTH & REALTIME CLOUD SYNC ENGINE
+    // ========================================================
+    let currentUser = null;
+    let authModalMode = 'signin'; // 'signin' | 'signup' | 'forgot'
+    let isSyncing = false;
+
+    async function initAuth() {
+      if (!isElectron) return;
+      try {
+        if (window.electronAPI.authGetUser) {
+          const res = await window.electronAPI.authGetUser();
+          updateAuthUI(res?.user || null);
+        }
+
+        if (window.electronAPI.onAuthStateChanged) {
+          window.electronAPI.onAuthStateChanged(({ user }) => {
+            updateAuthUI(user);
+          });
+        }
+
+        if (window.electronAPI.onSyncStatus) {
+          window.electronAPI.onSyncStatus(({ status, details }) => {
+            updateSyncStatusUI(status, details);
+          });
+        }
+      } catch (err) {
+        console.warn('[Auth] Init auth error:', err);
+      }
+    }
+
+    function updateAuthUI(user) {
+      currentUser = user;
+      const accountBtn = document.getElementById('sidebarAccountBtn');
+      const accountLabel = document.getElementById('accountBtnLabel');
+      const accountDot = document.getElementById('accountSyncStatusDot');
+
+      // Settings modal elements
+      const statusBadge = document.getElementById('settingsAccountStatusBadge');
+      const loggedInView = document.getElementById('settingsAccountLoggedInView');
+      const guestView = document.getElementById('settingsAccountGuestView');
+      const userAvatar = document.getElementById('accountUserAvatar');
+      const userEmail = document.getElementById('accountUserEmail');
+
+      if (user) {
+        const email = user.email || 'User';
+        const displayName = user.user_metadata?.display_name || email.split('@')[0];
+        const initial = displayName.charAt(0).toUpperCase();
+
+        if (accountLabel) accountLabel.innerText = displayName;
+        if (accountDot) {
+          accountDot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
+          accountDot.title = `Logged in as ${email} (Synced)`;
+        }
+        if (accountBtn) accountBtn.title = `Account: ${email} (Cloud Synced)`;
+
+        if (statusBadge) {
+          statusBadge.innerText = 'Connected & Synced';
+          statusBadge.className = 'text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300';
+        }
+        if (loggedInView) loggedInView.classList.remove('hidden');
+        if (guestView) guestView.classList.add('hidden');
+        if (userAvatar) userAvatar.innerText = initial;
+        if (userEmail) userEmail.innerText = email;
+      } else {
+        if (accountLabel) accountLabel.innerText = 'Cloud Sync';
+        if (accountDot) {
+          accountDot.className = 'w-2 h-2 rounded-full bg-zinc-300 group-hover:bg-[#FE8A5F] transition-colors';
+          accountDot.title = 'Guest Mode (Local Only)';
+        }
+        if (accountBtn) accountBtn.title = 'Sign In to Sync Notes';
+
+        if (statusBadge) {
+          statusBadge.innerText = 'Guest (Local Only)';
+          statusBadge.className = 'text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-zinc-200 text-[#6B696F] border border-[#000A3A]/20';
+        }
+        if (loggedInView) loggedInView.classList.add('hidden');
+        if (guestView) guestView.classList.remove('hidden');
+      }
+    }
+
+    function updateSyncStatusUI(status, details) {
+      const topSyncIcon = document.getElementById('topSyncIcon');
+      const topSyncText = document.getElementById('topSyncText');
+      const accountSyncStatusText = document.getElementById('accountSyncStatusText');
+
+      if (status === 'syncing') {
+        isSyncing = true;
+        if (topSyncIcon) topSyncIcon.classList.add('animate-spin');
+        if (topSyncText) topSyncText.innerText = 'Syncing...';
+        if (accountSyncStatusText) accountSyncStatusText.innerText = 'Syncing with Cloud...';
+      } else if (status === 'success') {
+        isSyncing = false;
+        if (topSyncIcon) topSyncIcon.classList.remove('animate-spin');
+        if (topSyncText) topSyncText.innerText = 'Synced';
+        if (accountSyncStatusText) accountSyncStatusText.innerText = 'All notes backed up & synced';
+        setTimeout(() => {
+          if (topSyncText) topSyncText.innerText = 'Sync';
+        }, 3000);
+      } else {
+        isSyncing = false;
+        if (topSyncIcon) topSyncIcon.classList.remove('animate-spin');
+        if (topSyncText) topSyncText.innerText = 'Sync';
+        if (accountSyncStatusText) accountSyncStatusText.innerText = details || 'Ready to sync';
+      }
+    }
+
+    function handleAccountButtonClick() {
+      SoundEngine.playClick();
+      if (currentUser) {
+        toggleSettingsModal();
+        switchSettingsTab('account');
+      } else {
+        openAuthModal('signin');
+      }
+    }
+
+    async function triggerManualSync() {
+      SoundEngine.playClick();
+      if (!isElectron || !window.electronAPI.syncNotes) return;
+      if (!currentUser) {
+        openAuthModal('signin');
+        return;
+      }
+      updateSyncStatusUI('syncing');
+      try {
+        const res = await window.electronAPI.syncNotes();
+        if (res.success) {
+          SoundEngine.playSuccess();
+        }
+      } catch (err) {
+        updateSyncStatusUI('error', err.message);
+      }
+    }
+
+    function openAuthModal(initialMode = 'signin') {
+      SoundEngine.playClick();
+      authModalMode = initialMode;
+      const modal = document.getElementById('authModal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        switchAuthMode(initialMode);
+      }
+    }
+
+    function closeAuthModal() {
+      SoundEngine.playClick();
+      const modal = document.getElementById('authModal');
+      if (modal) modal.classList.add('hidden');
+      clearAuthAlerts();
+    }
+
+    function switchAuthMode(mode) {
+      SoundEngine.playClick();
+      authModalMode = mode;
+      clearAuthAlerts();
+
+      const title = document.getElementById('authModalTitle');
+      const subtitle = document.getElementById('authModalSubtitle');
+      const tabSignIn = document.getElementById('authTabSignIn');
+      const tabSignUp = document.getElementById('authTabSignUp');
+      const fieldDisplayName = document.getElementById('authFieldDisplayName');
+      const fieldPassword = document.getElementById('authFieldPassword');
+      const submitText = document.getElementById('btnAuthSubmitText');
+      const tabsWrapper = document.getElementById('authModeTabs');
+
+      if (mode === 'signin') {
+        if (tabsWrapper) tabsWrapper.classList.remove('hidden');
+        if (title) title.innerText = 'Welcome Back!';
+        if (subtitle) subtitle.innerText = 'Sign in to access and sync your notes.';
+        if (tabSignIn) {
+          tabSignIn.className = 'flex-1 py-1.5 text-xs font-bold rounded-lg transition-all bg-[#000A3A] text-white';
+        }
+        if (tabSignUp) {
+          tabSignUp.className = 'flex-1 py-1.5 text-xs font-bold rounded-lg transition-all text-[#6B696F] hover:text-[#000A3A]';
+        }
+        if (fieldDisplayName) fieldDisplayName.classList.add('hidden');
+        if (fieldPassword) fieldPassword.classList.remove('hidden');
+        if (submitText) submitText.innerText = 'Sign In';
+      } else if (mode === 'signup') {
+        if (tabsWrapper) tabsWrapper.classList.remove('hidden');
+        if (title) title.innerText = 'Create Free Account';
+        if (subtitle) subtitle.innerText = 'Your notes will be saved and synced automatically.';
+        if (tabSignIn) {
+          tabSignIn.className = 'flex-1 py-1.5 text-xs font-bold rounded-lg transition-all text-[#6B696F] hover:text-[#000A3A]';
+        }
+        if (tabSignUp) {
+          tabSignUp.className = 'flex-1 py-1.5 text-xs font-bold rounded-lg transition-all bg-[#000A3A] text-white';
+        }
+        if (fieldDisplayName) fieldDisplayName.classList.remove('hidden');
+        if (fieldPassword) fieldPassword.classList.remove('hidden');
+        if (submitText) submitText.innerText = 'Create Account & Sync';
+      } else if (mode === 'forgot') {
+        if (tabsWrapper) tabsWrapper.classList.add('hidden');
+        if (title) title.innerText = 'Reset Password';
+        if (subtitle) subtitle.innerText = 'Enter your email and we will send you a reset link.';
+        if (fieldDisplayName) fieldDisplayName.classList.add('hidden');
+        if (fieldPassword) fieldPassword.classList.add('hidden');
+        if (submitText) submitText.innerText = 'Send Reset Link';
+      }
+    }
+
+    function clearAuthAlerts() {
+      const errBox = document.getElementById('authAlertError');
+      const okBox = document.getElementById('authAlertSuccess');
+      if (errBox) errBox.classList.add('hidden');
+      if (okBox) okBox.classList.add('hidden');
+    }
+
+    function showAuthError(msg) {
+      const errBox = document.getElementById('authAlertError');
+      const errText = document.getElementById('authAlertErrorText');
+      if (errBox && errText) {
+        errText.innerText = msg;
+        errBox.classList.remove('hidden');
+      }
+    }
+
+    function showAuthSuccess(msg) {
+      const okBox = document.getElementById('authAlertSuccess');
+      const okText = document.getElementById('authAlertSuccessText');
+      if (okBox && okText) {
+        okText.innerText = msg;
+        okBox.classList.remove('hidden');
+      }
+    }
+
+    function togglePasswordVisibility() {
+      const input = document.getElementById('authInputPassword');
+      if (!input) return;
+      if (input.type === 'password') {
+        input.type = 'text';
+      } else {
+        input.type = 'password';
+      }
+    }
+
+    async function handleAuthSubmit(e) {
+      e.preventDefault();
+      clearAuthAlerts();
+      if (!isElectron) return;
+
+      const email = document.getElementById('authInputEmail')?.value?.trim();
+      const password = document.getElementById('authInputPassword')?.value;
+      const displayName = document.getElementById('authInputDisplayName')?.value?.trim();
+      const spinner = document.getElementById('authLoadingSpinner');
+      const submitBtn = document.getElementById('btnAuthSubmit');
+
+      if (!email) return;
+
+      if (spinner) spinner.classList.remove('hidden');
+      if (submitBtn) submitBtn.disabled = true;
+
+      try {
+        if (authModalMode === 'signin') {
+          const res = await window.electronAPI.authSignIn(email, password);
+          if (res.success) {
+            SoundEngine.playSuccess();
+            updateAuthUI(res.user);
+            showAuthSuccess('Signed in successfully! Syncing your notes...');
+            setTimeout(() => {
+              closeAuthModal();
+            }, 1200);
+          } else {
+            showAuthError(res.error || 'Failed to sign in. Please verify your credentials.');
+          }
+        } else if (authModalMode === 'signup') {
+          const res = await window.electronAPI.authSignUp(email, password, displayName);
+          if (res.success) {
+            SoundEngine.playSuccess();
+            if (res.requiresEmailConfirmation) {
+              showAuthSuccess('Account created! Please check your email to confirm your account, then sign in.');
+            } else {
+              updateAuthUI(res.user);
+              showAuthSuccess('Account created! Syncing your notes...');
+              setTimeout(() => {
+                closeAuthModal();
+              }, 1200);
+            }
+          } else {
+            showAuthError(res.error || 'Failed to create account.');
+          }
+        } else if (authModalMode === 'forgot') {
+          const res = await window.electronAPI.authResetPassword(email);
+          if (res.success) {
+            SoundEngine.playSuccess();
+            showAuthSuccess('Password reset link sent! Check your inbox.');
+            setTimeout(() => {
+              switchAuthMode('signin');
+            }, 2500);
+          } else {
+            showAuthError(res.error || 'Failed to send reset link.');
+          }
+        }
+      } catch (err) {
+        showAuthError(err.message || 'An unexpected error occurred.');
+      } finally {
+        if (spinner) spinner.classList.add('hidden');
+        if (submitBtn) submitBtn.disabled = false;
+      }
+    }
+
+    async function handleSignOut() {
+      SoundEngine.playClick();
+      if (!isElectron || !window.electronAPI.authSignOut) return;
+      try {
+        await window.electronAPI.authSignOut();
+        updateAuthUI(null);
+        SoundEngine.playSuccess();
+      } catch (err) {
+        console.warn('Sign out error:', err);
+      }
+    }
+
     // Initialize UI on page load
     document.addEventListener('DOMContentLoaded', async () => {
       SoundEngine.loadVolumes();
       await loadInitialNotes();
       await initSettings();
+      await initAuth();
       renderAllFilterChips();
       renderNotes();
       updateBottomQuickInputPlaceholder();
@@ -5383,7 +5869,7 @@
 
     function switchSettingsTab(tabName) {
       currentSettingsTab = tabName;
-      const tabs = ['general', 'shortcuts', 'sound', 'about'];
+      const tabs = ['general', 'shortcuts', 'sound', 'account', 'about'];
       tabs.forEach(t => {
         const btn = document.getElementById(`btnTab${capitalize(t)}`);
         const content = document.getElementById(`settingsContent${capitalize(t)}`);

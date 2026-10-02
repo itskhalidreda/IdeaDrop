@@ -3,6 +3,7 @@ const { autoUpdater } = require('electron-updater');
 const path = require('path');
 
 const fs = require('fs');
+const supabaseService = require('./src/services/supabaseService');
 
 // Detect if app was launched via Windows startup / silent background flag
 const isStartupLaunch = process.argv.includes('--hidden') || process.argv.includes('--spotlight-only');
@@ -602,6 +603,12 @@ app.whenReady().then(() => {
 
   initStorage();
 
+  // Initialize Supabase Authentication & Realtime Cloud Engine
+  supabaseService.init(dataDir);
+  setTimeout(() => {
+    performSync().catch(err => console.warn('[Supabase] Initial sync note:', err?.message || err));
+  }, 2500);
+
   const settings = loadSettings();
   applyStartupSetting(settings.runAtStartup !== false);
 
@@ -694,6 +701,52 @@ app.on('window-all-closed', () => {
   }
 });
 
+// Cloud Sync Helpers & State Broadcasting
+function notifyAuthStateChanged(user) {
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    mainWindow.webContents.send('auth:state-changed', { user });
+  }
+  if (spotlightWindow && !spotlightWindow.isDestroyed()) {
+    spotlightWindow.webContents.send('auth:state-changed', { user });
+  }
+}
+
+function notifySyncStatus(status, details) {
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    mainWindow.webContents.send('sync:status', { status, details });
+  }
+}
+
+async function performSync() {
+  try {
+    const { user } = await supabaseService.getCurrentUser();
+    if (!user) return { success: false, reason: 'not_logged_in' };
+
+    notifySyncStatus('syncing', 'Syncing notes with cloud...');
+    const currentNotes = loadNotes();
+    const res = await supabaseService.syncNotes(currentNotes);
+    if (res.success && Array.isArray(res.notes)) {
+      saveNotes(res.notes);
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.send('notes:updated', res.notes);
+      }
+      notifySyncStatus('success', 'Synced with cloud');
+    } else {
+      notifySyncStatus('error', res.error || 'Sync failed');
+    }
+    return res;
+  } catch (err) {
+    notifySyncStatus('error', err.message || 'Sync failed');
+    return { success: false, error: err.message };
+  }
+}
+
+function syncWithCloudInBackground() {
+  setTimeout(() => {
+    performSync().catch(err => console.warn('[Supabase Sync Warn]', err));
+  }, 100);
+}
+
 // IPC Handlers for Data Persistence
 ipcMain.handle('notes:get', async () => {
   return loadNotes();
@@ -705,6 +758,12 @@ ipcMain.handle('notes:saveAll', async (event, notes) => {
   if (mainWindow && !mainWindow.isDestroyed()) {
     mainWindow.webContents.send('notes:updated', notes);
   }
+  // Sync changes to cloud in background if user is authenticated
+  supabaseService.getCurrentUser().then(({ user }) => {
+    if (user) {
+      supabaseService.syncNotes(notes).catch(() => {});
+    }
+  }).catch(() => {});
   return true;
 });
 
@@ -728,7 +787,47 @@ ipcMain.handle('notes:add', async (event, newNote) => {
   if (mainWindow && !mainWindow.isDestroyed()) {
     mainWindow.webContents.send('notes:updated', current);
   }
+  // Upsert to cloud in background
+  supabaseService.upsertNoteToCloud(newNote).catch(() => {});
   return current;
+});
+
+// Supabase Authentication & Sync IPC Handlers
+ipcMain.handle('auth:signUp', async (_event, email, password, displayName) => {
+  const res = await supabaseService.signUp(email, password, displayName);
+  if (res.success && res.session) {
+    syncWithCloudInBackground();
+    notifyAuthStateChanged(res.user);
+  }
+  return res;
+});
+
+ipcMain.handle('auth:signIn', async (_event, email, password) => {
+  const res = await supabaseService.signIn(email, password);
+  if (res.success) {
+    syncWithCloudInBackground();
+    notifyAuthStateChanged(res.user);
+  }
+  return res;
+});
+
+ipcMain.handle('auth:signOut', async () => {
+  const res = await supabaseService.signOut();
+  notifyAuthStateChanged(null);
+  notifySyncStatus('idle', 'Logged out');
+  return res;
+});
+
+ipcMain.handle('auth:getUser', async () => {
+  return await supabaseService.getCurrentUser();
+});
+
+ipcMain.handle('auth:resetPassword', async (_event, email) => {
+  return await supabaseService.resetPassword(email);
+});
+
+ipcMain.handle('notes:sync', async () => {
+  return await performSync();
 });
 
 // IPC Handlers for Window Controls (Minimize, Maximize, Close)
