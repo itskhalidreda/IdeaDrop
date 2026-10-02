@@ -361,14 +361,23 @@
     #appSidebar.sidebar-compact .sidebar-footer {
       width: 100% !important;
       display: flex !important;
-      justify-content: center !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      gap: 0.5rem !important;
     }
-    #appSidebar.sidebar-compact .sidebar-settings-btn {
-      width: 3rem !important;
-      height: 3rem !important;
+    #appSidebar.sidebar-compact #sidebarUserCard {
+      width: 2.75rem !important;
+      height: 2.75rem !important;
       padding: 0 !important;
       justify-content: center !important;
-      border-radius: 14px !important;
+      border-radius: 12px !important;
+    }
+    #appSidebar.sidebar-compact #sidebarSettingsBtn {
+      width: 2.75rem !important;
+      height: 2.75rem !important;
+      padding: 0 !important;
+      justify-content: center !important;
+      border-radius: 12px !important;
     }
 
     /* ========================================================
@@ -879,28 +888,34 @@
 
       </div>
 
-      <!-- Sidebar Bottom: Account & Settings -->
-      <div class="sidebar-footer pt-3 border-t border-[#000A3A]/10 w-full flex flex-col gap-1.5">
-        <!-- Account / Cloud Sync Button -->
-        <button id="sidebarAccountBtn" onclick="handleAccountButtonClick()" class="sidebar-settings-btn w-full flex items-center justify-between text-sm font-medium text-[#6B696F] hover:text-[#000A3A] transition py-1.5 px-2 rounded-xl group" title="Account & Cloud Sync">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span id="accountBtnIcon" class="w-5 h-5 flex items-center justify-center flex-shrink-0 text-current">
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
-                <circle cx="12" cy="7" r="4"></circle>
-              </svg>
-            </span>
-            <span id="accountBtnLabel" class="sidebar-label truncate text-xs font-semibold">Cloud Sync</span>
+      <!-- Sidebar Bottom: User Profile Frame & Settings Icon Button -->
+      <div class="sidebar-footer pt-3 border-t border-[#000A3A]/15 w-full flex items-center gap-2">
+        <!-- User Profile Frame -->
+        <div id="sidebarUserCard" onclick="handleAccountButtonClick()" class="flex-1 min-w-0 flex items-center gap-2.5 p-2 bg-white rounded-xl border border-[#000A3A] shadow-[2px_2px_0px_#000A3A] hover:translate-x-[-1px] hover:translate-y-[-1px] hover:shadow-[3px_3px_0px_#000A3A] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-all cursor-pointer group select-none" title="Account & Cloud Sync">
+          
+          <!-- Avatar Square Box (مربع فيه صورة أفاتار أو حرف المستخدم) -->
+          <div id="sidebarUserAvatarBox" class="w-8 h-8 rounded-lg border border-[#000A3A] bg-[#FAF7F5] flex items-center justify-center flex-shrink-0 font-bold text-xs text-[#000A3A] shadow-[1px_1px_0px_#000A3A] overflow-hidden select-none">
+            <svg class="w-4 h-4 text-[#6B696F]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
           </div>
-          <span id="accountSyncStatusDot" class="w-2 h-2 rounded-full bg-zinc-300 group-hover:bg-[#FE8A5F] transition-colors" title="Guest Mode (Local Only)"></span>
-        </button>
 
-        <!-- Settings Button -->
-        <button onclick="toggleSettingsModal()" class="sidebar-settings-btn w-full flex items-center gap-2.5 text-sm font-medium text-[#6B696F] hover:text-[#000A3A] transition py-1.5 px-2 rounded-xl" title="Settings">
-          <svg class="w-5 h-5 text-current flex-shrink-0" viewBox="32 715 18 18" fill="currentColor">
+          <!-- User Details (Username + Email under it) -->
+          <div class="sidebar-label flex-1 min-w-0 flex flex-col justify-center">
+            <div class="flex items-center gap-1.5">
+              <span id="sidebarUserName" class="text-xs font-bold text-[#000A3A] truncate leading-tight">Guest User</span>
+              <span id="sidebarSyncDot" class="w-1.5 h-1.5 rounded-full bg-zinc-300 flex-shrink-0" title="Guest Mode (Local Only)"></span>
+            </div>
+            <span id="sidebarUserEmail" class="text-[10px] text-[#6B696F] truncate leading-tight mt-0.5">Sign in to sync</span>
+          </div>
+        </div>
+
+        <!-- Settings Icon-Only Button -->
+        <button id="sidebarSettingsBtn" onclick="toggleSettingsModal()" class="w-10 h-10 rounded-xl bg-white border border-[#000A3A] shadow-[2px_2px_0px_#000A3A] hover:bg-[#FAF7F5] hover:translate-x-[-1px] hover:translate-y-[-1px] hover:shadow-[3px_3px_0px_#000A3A] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-all flex items-center justify-center flex-shrink-0 text-[#000A3A] group cursor-pointer" title="Settings">
+          <svg class="w-5 h-5 text-current group-hover:rotate-45 transition-transform duration-300" viewBox="32 715 18 18" fill="currentColor">
             <path d="M40.284 718.312H41.7159V717.188H40.284V718.312ZM41.7159 730.688H40.284V731.812H41.7159V730.688ZM40.284 730.688C39.7723 730.688 39.4148 730.304 39.4148 729.9H38.2898C38.2898 730.987 39.2143 731.812 40.284 731.812V730.688ZM42.5852 729.9C42.5852 730.304 42.2277 730.688 41.7159 730.688V731.812C42.7857 731.812 43.7102 730.987 43.7102 729.9H42.5852ZM41.7159 718.312C42.2277 718.312 42.5852 718.696 42.5852 719.1H43.7102C43.7102 718.013 42.7857 717.188 41.7159 717.188V718.312ZM40.284 717.188C39.2143 717.188 38.2898 718.013 38.2898 719.1H39.4148C39.4148 718.696 39.7723 718.312 40.284 718.312V717.188ZM47.0782 726.997L46.3623 728.166L47.3217 728.753L48.0376 727.584L47.0782 726.997ZM34.9218 722.003L35.6377 720.834L34.6783 720.247L33.9623 721.416L34.9218 722.003ZM35.6377 720.834C35.8692 720.456 36.4104 720.304 36.8449 720.54L37.3828 719.552C36.4477 719.043 35.2376 719.333 34.6783 720.247L35.6377 720.834ZM35.2351 723.06C34.8181 722.833 34.7032 722.36 34.9218 722.003L33.9623 721.416C33.3901 722.35 33.7445 723.529 34.6972 724.048L35.2351 723.06ZM46.3623 728.166C46.1308 728.544 45.5895 728.696 45.1551 728.46L44.6172 729.448C45.5523 729.957 46.7624 729.667 47.3217 728.753L46.3623 728.166ZM48.0376 727.584C48.6099 726.65 48.2554 725.471 47.3028 724.952L46.7649 725.94C47.1819 726.167 47.2968 726.64 47.0782 726.997L48.0376 727.584ZM35.6377 728.166L34.9218 726.997L33.9623 727.584L34.6783 728.753L35.6377 728.166ZM46.3623 720.834L47.0782 722.003L48.0376 721.416L47.3217 720.247L46.3623 720.834ZM47.0782 722.003C47.2968 722.36 47.1819 722.833 46.7649 723.06L47.3028 724.048C48.2554 723.529 48.6099 722.35 48.0376 721.416L47.0782 722.003ZM45.1551 720.54C45.5895 720.304 46.1308 720.456 46.3623 720.834L47.3217 720.247C46.7624 719.333 45.5523 719.043 44.6172 719.552L45.1551 720.54ZM34.9218 726.997C34.7032 726.64 34.8181 726.167 35.2351 725.94L34.6972 724.952C33.7445 725.471 33.3901 726.65 33.9623 727.584L34.9218 726.997ZM34.6783 728.753C35.2376 729.667 36.4477 729.957 37.3828 729.448L36.8449 728.46C36.4104 728.696 35.8692 728.544 35.6377 728.166L34.6783 728.753ZM45.0789 720.582L45.1551 720.54L44.6172 719.552L44.541 719.594L45.0789 720.582ZM36.8449 720.54L36.9211 720.582L37.4589 719.594L37.3828 719.552L36.8449 720.54ZM45.1551 728.46L45.0789 728.418L44.541 729.406L44.6172 729.448L45.1551 728.46ZM36.9211 728.418L36.8449 728.46L37.3828 729.448L37.4589 729.406L36.9211 728.418ZM34.6972 724.048C35.0555 724.243 35.0555 724.757 34.6972 724.952L35.2351 725.94C36.3762 725.319 36.3762 723.681 35.2351 723.06L34.6972 724.048ZM37.4589 729.406C37.8335 729.202 38.2898 729.474 38.2898 729.9H39.4148C39.4148 728.62 38.0453 727.806 36.9211 728.418L37.4589 729.406ZM43.7102 729.9C43.7102 729.474 44.1665 729.202 44.541 729.406L45.0789 728.418C43.9547 727.806 42.5852 728.62 42.5852 729.9H43.7102ZM47.3028 724.952C46.9445 724.757 46.9445 724.243 47.3028 724.048L46.7649 723.06C45.6237 723.681 45.6237 725.319 46.7649 725.94L47.3028 724.952ZM36.9211 720.582C38.0453 721.194 39.4148 720.38 39.4148 719.1H38.2898C38.2898 719.526 37.8335 719.798 37.4589 719.594L36.9211 720.582ZM44.541 719.594C44.1665 719.798 43.7102 719.526 43.7102 719.1H42.5852C42.5852 720.38 43.9547 721.194 45.0789 720.582L44.541 719.594ZM42.6875 724.5C42.6875 725.432 41.9319 726.188 41 726.188V727.312C42.5533 727.312 43.8125 726.053 43.8125 724.5H42.6875ZM41 726.188C40.068 726.188 39.3125 725.432 39.3125 724.5H38.1875C38.1875 726.053 39.4467 727.312 41 727.312V726.188ZM39.3125 724.5C39.3125 723.568 40.068 722.812 41 722.812V721.688C39.4467 721.688 38.1875 722.947 38.1875 724.5H39.3125ZM41 722.812C41.9319 722.812 42.6875 723.568 42.6875 724.5H43.8125C43.8125 722.947 42.5533 721.688 41 721.688V722.812Z"/>
           </svg>
-          <span class="sidebar-label truncate">Settings</span>
         </button>
       </div>
     </aside>
@@ -2812,9 +2827,11 @@
 
     function updateAuthUI(user) {
       currentUser = user;
-      const accountBtn = document.getElementById('sidebarAccountBtn');
-      const accountLabel = document.getElementById('accountBtnLabel');
-      const accountDot = document.getElementById('accountSyncStatusDot');
+      const userCard = document.getElementById('sidebarUserCard');
+      const userNameEl = document.getElementById('sidebarUserName');
+      const userEmailEl = document.getElementById('sidebarUserEmail');
+      const userAvatarBox = document.getElementById('sidebarUserAvatarBox');
+      const syncDot = document.getElementById('sidebarSyncDot');
 
       // Settings modal elements
       const statusBadge = document.getElementById('settingsAccountStatusBadge');
@@ -2827,13 +2844,25 @@
         const email = user.email || 'User';
         const displayName = user.user_metadata?.display_name || email.split('@')[0];
         const initial = displayName.charAt(0).toUpperCase();
+        const avatarUrl = user.user_metadata?.avatar_url || user.user_metadata?.picture;
 
-        if (accountLabel) accountLabel.innerText = displayName;
-        if (accountDot) {
-          accountDot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
-          accountDot.title = `Logged in as ${email} (Synced)`;
+        if (userNameEl) userNameEl.innerText = displayName;
+        if (userEmailEl) userEmailEl.innerText = email;
+        if (syncDot) {
+          syncDot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse flex-shrink-0';
+          syncDot.title = `Logged in as ${email} (Synced)`;
         }
-        if (accountBtn) accountBtn.title = `Account: ${email} (Cloud Synced)`;
+        if (userAvatarBox) {
+          userAvatarBox.className = 'w-8 h-8 rounded-lg border border-[#000A3A] bg-[#FE8A5F] flex items-center justify-center flex-shrink-0 font-bold text-xs text-[#000A3A] shadow-[1px_1px_0px_#000A3A] overflow-hidden select-none';
+          if (avatarUrl) {
+            userAvatarBox.innerHTML = `<img src="${avatarUrl}" alt="${displayName}" class="w-full h-full object-cover" />`;
+          } else {
+            userAvatarBox.innerHTML = `<span>${initial}</span>`;
+          }
+        }
+        if (userCard) {
+          userCard.title = `Account: ${displayName} (${email}) - Click to manage`;
+        }
 
         if (statusBadge) {
           statusBadge.innerText = 'Connected & Synced';
@@ -2841,15 +2870,28 @@
         }
         if (loggedInView) loggedInView.classList.remove('hidden');
         if (guestView) guestView.classList.add('hidden');
-        if (userAvatar) userAvatar.innerText = initial;
+        if (userAvatar) {
+          if (avatarUrl) {
+            userAvatar.innerHTML = `<img src="${avatarUrl}" alt="${displayName}" class="w-full h-full object-cover rounded-xl" />`;
+          } else {
+            userAvatar.innerText = initial;
+          }
+        }
         if (userEmail) userEmail.innerText = email;
       } else {
-        if (accountLabel) accountLabel.innerText = 'Cloud Sync';
-        if (accountDot) {
-          accountDot.className = 'w-2 h-2 rounded-full bg-zinc-300 group-hover:bg-[#FE8A5F] transition-colors';
-          accountDot.title = 'Guest Mode (Local Only)';
+        if (userNameEl) userNameEl.innerText = 'Guest User';
+        if (userEmailEl) userEmailEl.innerText = 'Sign in to sync';
+        if (syncDot) {
+          syncDot.className = 'w-1.5 h-1.5 rounded-full bg-zinc-300 flex-shrink-0';
+          syncDot.title = 'Guest Mode (Local Only)';
         }
-        if (accountBtn) accountBtn.title = 'Sign In to Sync Notes';
+        if (userAvatarBox) {
+          userAvatarBox.className = 'w-8 h-8 rounded-lg border border-[#000A3A] bg-[#FAF7F5] flex items-center justify-center flex-shrink-0 font-bold text-xs text-[#6B696F] shadow-[1px_1px_0px_#000A3A] overflow-hidden select-none';
+          userAvatarBox.innerHTML = `<svg class="w-4 h-4 text-[#6B696F]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>`;
+        }
+        if (userCard) {
+          userCard.title = 'Guest Mode - Click to Sign In & Sync';
+        }
 
         if (statusBadge) {
           statusBadge.innerText = 'Guest (Local Only)';
@@ -3038,10 +3080,13 @@
           if (res.success) {
             SoundEngine.playSuccess();
             updateAuthUI(res.user);
-            showAuthSuccess('Signed in successfully! Syncing your notes...');
+            showAuthSuccess('Signed in successfully! Restoring your notes...');
+            if (window.electronAPI.syncNotes) {
+              window.electronAPI.syncNotes();
+            }
             setTimeout(() => {
               closeAuthModal();
-            }, 1200);
+            }, 800);
           } else {
             showAuthError(res.error || 'Failed to sign in. Please verify your credentials.');
           }
@@ -3054,9 +3099,12 @@
             } else {
               updateAuthUI(res.user);
               showAuthSuccess('Account created! Syncing your notes...');
+              if (window.electronAPI.syncNotes) {
+                window.electronAPI.syncNotes();
+              }
               setTimeout(() => {
                 closeAuthModal();
-              }, 1200);
+              }, 800);
             }
           } else {
             showAuthError(res.error || 'Failed to create account.');
@@ -3086,8 +3134,13 @@
       if (!isElectron || !window.electronAPI.authSignOut) return;
       try {
         await window.electronAPI.authSignOut();
+        notes = [];
+        renderAllFilterChips();
+        renderNotes();
+        updateSidebarCounts();
         updateAuthUI(null);
         SoundEngine.playSuccess();
+        showToast('Signed out. Local notes cleared.', ICONS.check);
       } catch (err) {
         console.warn('Sign out error:', err);
       }
@@ -5502,7 +5555,11 @@
         iconType: "trash",
         onConfirm: () => {
           notes = notes.filter(n => n.id !== noteId);
-          persistNotes();
+          if (isElectron && window.electronAPI.deleteNote) {
+            window.electronAPI.deleteNote(noteId);
+          } else {
+            persistNotes();
+          }
           renderNotes();
           updateSidebarCounts();
           if (currentDetailNoteId === noteId) {

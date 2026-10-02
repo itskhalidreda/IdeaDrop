@@ -792,6 +792,20 @@ ipcMain.handle('notes:add', async (event, newNote) => {
   return current;
 });
 
+ipcMain.handle('notes:delete', async (_event, noteId) => {
+  const current = loadNotes();
+  const filtered = current.filter(n => Number(n.id) !== Number(noteId));
+  saveNotes(filtered);
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    mainWindow.webContents.send('notes:updated', filtered);
+  }
+  // Delete from Supabase cloud
+  supabaseService.deleteNoteFromCloud(noteId).catch(err => {
+    console.warn('[Supabase] Failed to delete note from cloud:', err);
+  });
+  return true;
+});
+
 // Supabase Authentication & Sync IPC Handlers
 ipcMain.handle('auth:signUp', async (_event, email, password, displayName) => {
   const res = await supabaseService.signUp(email, password, displayName);
@@ -813,6 +827,11 @@ ipcMain.handle('auth:signIn', async (_event, email, password) => {
 
 ipcMain.handle('auth:signOut', async () => {
   const res = await supabaseService.signOut();
+  // Clear local notes cache and file on logout so personal notes are removed from the device
+  saveNotes([]);
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    mainWindow.webContents.send('notes:updated', []);
+  }
   notifyAuthStateChanged(null);
   notifySyncStatus('idle', 'Logged out');
   return res;

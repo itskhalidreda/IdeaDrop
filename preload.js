@@ -5,6 +5,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   getNotes: () => ipcRenderer.invoke('notes:get'),
   saveAllNotes: (notes) => ipcRenderer.invoke('notes:saveAll', notes),
   addNote: (note) => ipcRenderer.invoke('notes:add', note),
+  deleteNote: (id) => ipcRenderer.invoke('notes:delete', id),
   onNotesUpdated: (callback) => ipcRenderer.on('notes:updated', (_event, value) => callback(value)),
 
   // Window Controls

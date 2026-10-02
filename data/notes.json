@@ -1,5 +1,26 @@
 [
   {
+    "id": 1790960038106,
+    "title": "سيشيسشي",
+    "excerpt": "سيشيسشي",
+    "tags": [
+      "tag"
+    ],
+    "tag": "tag",
+    "time": "منذ 5 ساعة",
+    "createdAt": 1790960038106,
+    "pinned": true,
+    "archived": false,
+    "reminder": null,
+    "reminderTimestamp": null,
+    "reminderTriggered": false,
+    "needsReview": true,
+    "autoReminderTimestamp": 1791219238106,
+    "autoReminderTriggered": false,
+    "order": 1,
+    "streamOrder": 2
+  },
+  {
     "id": 1727820005000,
     "title": "Rate limiting على الـ API",
     "excerpt": "القرار: sliding window بـ Redis sorted sets.\n\nالبدائل كانت token bucket و fixed window — الـ sliding أعدل للمستخدم.\n\nالتنفيذ: الجمعة.",
@@ -7,7 +28,7 @@
       "برمجة"
     ],
     "tag": "برمجة",
-    "time": "منذ 4 أيام",
+    "time": "٢٨‏/٩‏/٢٠٢٤",
     "createdAt": 1727474401000,
     "pinned": true,
     "archived": false,
@@ -26,7 +47,7 @@
     "excerpt": "المبدأ الأساسي: التسجيل لازم يكون لحظي وبدون أي احتكاك.\n\n• السرعة — الاختصار بيفتح في أقل من 5ms\n• الخصوصية — كل حاجة محلية\n• UX هادي — مفيش إشعارات مزعجة",
     "tags": [],
     "tag": "",
-    "time": "منذ ساعتين",
+    "time": "٢‏/١٠‏/٢٠٢٤",
     "createdAt": 1727820001000,
     "pinned": false,
     "archived": false,
@@ -40,32 +61,12 @@
     "streamOrder": 6
   },
   {
-    "id": 1790960038106,
-    "title": "سيشيسشي",
-    "excerpt": "سيشيسشي",
-    "tag": "tag",
-    "tags": [
-      "tag"
-    ],
-    "time": "Just now",
-    "createdAt": 1790960038106,
-    "pinned": true,
-    "archived": false,
-    "reminder": null,
-    "needsReview": true,
-    "autoReminderDays": 3,
-    "autoReminderTimestamp": 1791219238106,
-    "autoReminderTriggered": false,
-    "streamOrder": 2,
-    "order": 1
-  },
-  {
     "id": 1727820003000,
     "title": "إعادة تصميم شاشة الإعداد الأولي",
     "excerpt": "6 خطوات كتير — نختصرها لاتنين بس.\n\n1. اختار الاختصار\n2. اكتب أول نوتة (تجربة مباشرة)\n\nباقي الإعدادات تتكتشف طبيعياً.",
     "tags": [],
     "tag": "",
-    "time": "منذ 3 أيام",
+    "time": "٢٩‏/٩‏/٢٠٢٤",
     "createdAt": 1727560801000,
     "pinned": false,
     "archived": false,
@@ -84,7 +85,7 @@
     "excerpt": "الاثنين: دفع | الثلاثاء: سحب\nالأربعاء: راحة | الخميس: أرجل\nالجمعة: كامل الجسم\n\n⚡ أولوية: أصلح الكتف الأيمن أولاً.",
     "tags": [],
     "tag": "",
-    "time": "منذ 5 أيام",
+    "time": "٢٧‏/٩‏/٢٠٢٤",
     "createdAt": 1727388001000,
     "pinned": false,
     "archived": true,
@@ -98,23 +99,23 @@
     "streamOrder": 4
   },
   {
-    "id": 1727820010000,
-    "title": "قبل السفر ✈️",
-    "excerpt": "☑ أقفل باب البلكونة\n☑ أطفي السخان\n☐ أسيب المفتاح عند الجار\n☐ أفصل الأجهزة غير الضرورية\n\nالرحلة: 12 أكتوبر، 6:45 ص",
+    "id": 1727820007000,
+    "title": "اقتباس — ستيف جوبز",
+    "excerpt": "\"أقوى شخص في العالم هو الراوي — هو من يحدد رؤية وقيم الجيل القادم.\"\n\nما هي القصة التي يرويها IdeaDrop؟",
     "tags": [],
     "tag": "",
-    "time": "منذ أسبوعين",
-    "createdAt": 1727042401000,
+    "time": "٢٦‏/٩‏/٢٠٢٤",
+    "createdAt": 1727301601000,
     "pinned": false,
     "archived": true,
     "reminder": null,
     "reminderTimestamp": null,
     "reminderTriggered": true,
-    "needsReview": true,
+    "needsReview": false,
     "autoReminderTimestamp": null,
     "autoReminderTriggered": true,
-    "order": 1,
-    "streamOrder": 1
+    "order": 7,
+    "streamOrder": 3
   },
   {
     "id": 1727820008000,
@@ -122,7 +123,7 @@
     "excerpt": "بدون ربط بنكي أو OAuth.\nبس: دخل، مصروف، تصنيف، تاريخ.\n\nElectron + SQLite — ممكن يتبني في أوضة عطلة.",
     "tags": [],
     "tag": "",
-    "time": "منذ أسبوع",
+    "time": "٢٥‏/٩‏/٢٠٢٤",
     "createdAt": 1727215201000,
     "pinned": false,
     "archived": true,
@@ -132,6 +133,7 @@
     "needsReview": false,
     "autoReminderTimestamp": null,
     "autoReminderTriggered": true,
+    "order": 0,
     "streamOrder": 2
   },
   {
@@ -140,7 +142,7 @@
     "excerpt": "• كتير context switching — سرعة السبرينت انخفضت\n• عايز يتولى الـ auth module\n\n→ حجز 2 ساعة عمل عميق في الكالندر بتاعه.",
     "tags": [],
     "tag": "",
-    "time": "منذ أسبوعين",
+    "time": "٢٤‏/٩‏/٢٠٢٤",
     "createdAt": 1727128801000,
     "pinned": false,
     "archived": false,
@@ -154,22 +156,22 @@
     "streamOrder": 7
   },
   {
-    "id": 1727820007000,
-    "title": "اقتباس — ستيف جوبز",
-    "excerpt": "\"أقوى شخص في العالم هو الراوي — هو من يحدد رؤية وقيم الجيل القادم.\"\n\nما هي القصة التي يرويها IdeaDrop؟",
+    "id": 1727820010000,
+    "title": "قبل السفر ✈️",
+    "excerpt": "☑ أقفل باب البلكونة\n☑ أطفي السخان\n☐ أسيب المفتاح عند الجار\n☐ أفصل الأجهزة غير الضرورية\n\nالرحلة: 12 أكتوبر، 6:45 ص",
     "tags": [],
     "tag": "",
-    "time": "منذ أسبوع",
-    "createdAt": 1727301601000,
+    "time": "٢٣‏/٩‏/٢٠٢٤",
+    "createdAt": 1727042401000,
     "pinned": false,
     "archived": true,
     "reminder": null,
     "reminderTimestamp": null,
     "reminderTriggered": true,
-    "needsReview": false,
+    "needsReview": true,
     "autoReminderTimestamp": null,
     "autoReminderTriggered": true,
-    "order": 7,
-    "streamOrder": 3
+    "order": 1,
+    "streamOrder": 1
   }
 ]
