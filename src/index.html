@@ -248,6 +248,45 @@
     }
 
     /* ========================================================
+       QUICK CAPTURE TAG AUTOCOMPLETE & FRAMED PILLS
+       ======================================================== */
+    @keyframes quickTagPopupSpring {
+      0% {
+        opacity: 0;
+        transform: translateY(8px) scale(0.96);
+      }
+      60% {
+        opacity: 1;
+        transform: translateY(-2px) scale(1.01);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .animate-tag-popup {
+      animation: quickTagPopupSpring 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes tagPillPop {
+      0% {
+        opacity: 0;
+        transform: scale(0.8);
+      }
+      70% {
+        opacity: 1;
+        transform: scale(1.06);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+    .animate-tag-pill {
+      animation: tagPillPop 0.18s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    /* ========================================================
        SIDEBAR SIZING (Dynamic rem scaling for all font sizes)
        ======================================================== */
     #appSidebar:not(.sidebar-compact) {
@@ -1022,7 +1061,25 @@
           </div>
 
           <!-- Bottom Bar Input Container (2px Solid Border Matching Mascot Line) -->
-          <div id="bottomInputCard" class="bg-white neo-border-input-bar neo-shadow-bottom-bar rounded-2xl px-5 py-3 flex items-center justify-between gap-3 transition-all duration-200">
+          <div id="bottomInputCard" class="bg-white neo-border-input-bar neo-shadow-bottom-bar rounded-2xl px-5 py-3 flex items-center justify-between gap-2.5 transition-all duration-200 relative">
+            
+            <!-- Quick Tag Autocomplete Drum Reel Popup (Active word at bottom on typing line, candidate words above) -->
+            <div id="quickTagAutocompletePopup" class="hidden absolute z-50 flex flex-col items-center bg-white/95 backdrop-blur-md border-2 border-[#000A3A] shadow-[3px_3px_0px_#000A3A] rounded-2xl px-1.5 pt-1 pb-1.5 animate-tag-popup select-none w-max min-w-[50px] max-w-[260px]">
+              <!-- 3-Slot Drum Reel Viewport (2 words above, active word at bottom on line) -->
+              <div id="quickTagReelViewport" class="relative w-full flex flex-col justify-between items-center select-none pt-0.5 pb-0 px-0">
+                <!-- 3 Slots: -2 (top), -1 (upper), 0 (BOTTOM ACTIVE ON LINE) -->
+                <div id="mainReelSlot-0" onclick="onMainReelSlotClick(-2)" class="reel-slot relative z-10 w-full h-[24px] flex items-center justify-center px-0.5 cursor-pointer transition-all duration-150"></div>
+                <div id="mainReelSlot-1" onclick="onMainReelSlotClick(-1)" class="reel-slot relative z-10 w-full h-[26px] flex items-center justify-center px-0.5 cursor-pointer transition-all duration-150"></div>
+                <div id="mainReelSlot-2" onclick="onMainReelSlotClick(0)" class="reel-slot relative z-10 w-full h-[32px] flex items-center justify-center px-0 cursor-pointer transition-all duration-150"></div>
+
+                <!-- Top Gradient Fade Overlay -->
+                <div class="absolute top-0 inset-x-0 h-4 bg-gradient-to-b from-white via-white/80 to-transparent pointer-events-none z-20 rounded-t-xl"></div>
+              </div>
+            </div>
+
+            <!-- Framed Selected Tags Badges Container -->
+            <div id="quickTagsSelectedList" class="flex items-center gap-1.5 flex-wrap shrink-0 empty:hidden"></div>
+
             <input id="bottomQuickInput" 
                    onfocus="onBottomInputFocus()" 
                    onblur="onBottomInputBlur()" 
@@ -1030,7 +1087,7 @@
                    onkeydown="onBottomInputKey(event)" 
                    type="text" 
                    placeholder="What's on your mind?... (Enter)"
-                   class="flex-1 text-xs md:text-sm font-medium placeholder-[#6B696F] text-[#000A3A] bg-transparent focus:outline-none" />
+                   class="flex-1 text-xs md:text-sm font-medium placeholder-[#6B696F] text-[#000A3A] bg-transparent focus:outline-none min-w-[120px]" />
 
             <!-- Send Action Icon (User's Exact Figma SVG Arrow) -->
             <button onclick="submitBottomQuickNote()" title="Save Note (Enter)" class="p-1 rounded-lg hover:opacity-85 transition neo-btn flex items-center justify-center">
@@ -1807,7 +1864,7 @@
             <img src="../assets/logo.png" alt="IdeaDrop Logo" class="w-24 h-24 object-contain" />
             <div>
               <h3 class="font-display font-bold text-lg text-[#000A3A]">IdeaDrop Desktop</h3>
-              <p id="aboutAppVersion" class="text-xs text-[#FE8A5F] font-bold">v1.0.3</p>
+              <p id="aboutAppVersion" class="text-xs text-[#FE8A5F] font-bold">v1.1.0</p>
             </div>
             <p class="text-xs text-[#6B696F] max-w-md leading-relaxed">
               A lightning-fast thought capture & review notebook designed for focus, delightful tactile interactions, and offline privacy.
@@ -1818,7 +1875,7 @@
           <div class="p-4 bg-[#FAF7F5] neo-border-card rounded-2xl flex items-center justify-between gap-4">
             <div class="flex flex-col gap-0.5">
               <span class="text-xs font-bold text-[#000A3A]">Software Updates</span>
-              <span id="updateStatusText" class="text-xs text-[#6B696F]">Version 1.0.3 is installed</span>
+              <span id="updateStatusText" class="text-xs text-[#6B696F]">Version 1.1.0 is installed</span>
             </div>
             <div class="flex items-center gap-2">
               <button id="btnCheckUpdate" onclick="handleManualCheckUpdate()" class="px-4 py-1.5 text-xs font-bold bg-white hover:bg-zinc-50 neo-border-card neo-shadow-pill rounded-xl neo-btn text-[#000A3A] transition flex items-center gap-1.5 cursor-pointer">
@@ -1850,7 +1907,7 @@
       <div class="px-6 py-3 border-t border-[#000A3A] bg-[#FAF7F5] flex items-center justify-between shrink-0">
         <div class="flex items-center gap-2">
           <span class="text-[11px] font-bold text-[#000A3A] uppercase tracking-wider">IdeaDrop Desktop</span>
-          <span id="settingsFooterVersion" class="text-[11px] font-semibold text-[#6B696F]">v1.0.3</span>
+          <span id="settingsFooterVersion" class="text-[11px] font-semibold text-[#6B696F]">v1.1.0</span>
         </div>
         <div class="flex items-center gap-3">
           <span class="text-[11px] font-medium text-[#6B696F]">All settings save automatically</span>
@@ -2019,7 +2076,7 @@
         </button>
         <button type="button" id="btnUpdateModalPrimary" onclick="handleUpdateModalPrimaryAction()" class="px-5 py-2 text-xs font-bold bg-[#FE8A5F] hover:bg-[#ff7a47] text-[#000A3A] neo-border-card neo-shadow-pill rounded-xl neo-btn flex items-center gap-1.5 cursor-pointer">
           <svg id="btnUpdateModalSpinner" class="w-3.5 h-3.5 hidden animate-spin text-[#000A3A]" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>
-          <span id="btnUpdateModalPrimaryText">Update & Restart</span>
+          <span id="btnUpdateModalPrimaryText">Download Update</span>
         </button>
       </div>
     </div>
@@ -2509,7 +2566,7 @@
           bodyEl.classList.remove('bg-transparent');
           bodyEl.classList.add('bg-[#EFECE6]');
         }
-        initAppUpdateWorkflow('1.0.3');
+        initAppUpdateWorkflow('1.1.0');
       }
 
 
@@ -3228,16 +3285,31 @@
         const targetIdx = visiblePinned.findIndex(n => n.id === targetId);
 
         if (draggedIdx !== -1 && targetIdx !== -1) {
-          const [moved] = visiblePinned.splice(draggedIdx, 1);
-          visiblePinned.splice(targetIdx, 0, moved);
-
+          // Normalize existing order values to match current visual sorted positions
           visiblePinned.forEach((p, idx) => {
             p.order = idx + 1;
           });
 
+          // Pure Swap: only the dragged note and target note exchange orders
+          const draggedNote = visiblePinned[draggedIdx];
+          const targetNote = visiblePinned[targetIdx];
+
+          const tempOrder = draggedNote.order;
+          draggedNote.order = targetNote.order;
+          targetNote.order = tempOrder;
+
+          // Also swap their positions in the main notes array
+          const mainIdxA = notes.findIndex(n => n.id === draggedNoteId);
+          const mainIdxB = notes.findIndex(n => n.id === targetId);
+          if (mainIdxA !== -1 && mainIdxB !== -1) {
+            const temp = notes[mainIdxA];
+            notes[mainIdxA] = notes[mainIdxB];
+            notes[mainIdxB] = temp;
+          }
+
           persistNotes();
           SoundEngine.playCapture?.();
-          showToast("Pinned notes reordered!", ICONS.pinSolid);
+          showToast("Pinned notes swapped!", ICONS.pinSolid);
           renderNotes();
         }
       } else {
@@ -3254,16 +3326,31 @@
         const targetIdx = visibleStream.findIndex(n => n.id === targetId);
 
         if (draggedIdx !== -1 && targetIdx !== -1) {
-          const [moved] = visibleStream.splice(draggedIdx, 1);
-          visibleStream.splice(targetIdx, 0, moved);
-
+          // Normalize existing stream orders to match current visual sorted positions
           visibleStream.forEach((s, idx) => {
             s.streamOrder = idx + 1;
           });
 
+          // Pure Swap: only the dragged note and target note exchange orders
+          const draggedNote = visibleStream[draggedIdx];
+          const targetNote = visibleStream[targetIdx];
+
+          const tempOrder = draggedNote.streamOrder;
+          draggedNote.streamOrder = targetNote.streamOrder;
+          targetNote.streamOrder = tempOrder;
+
+          // Also swap their positions in the main notes array
+          const mainIdxA = notes.findIndex(n => n.id === draggedNoteId);
+          const mainIdxB = notes.findIndex(n => n.id === targetId);
+          if (mainIdxA !== -1 && mainIdxB !== -1) {
+            const temp = notes[mainIdxA];
+            notes[mainIdxA] = notes[mainIdxB];
+            notes[mainIdxB] = temp;
+          }
+
           persistNotes();
           SoundEngine.playCapture?.();
-          showToast("Notes reordered!", ICONS.check);
+          showToast("Notes swapped!", ICONS.check);
           renderNotes();
         }
       }
@@ -3780,20 +3867,21 @@
 
     function onBottomInputBlur() {
       const val = document.getElementById('bottomQuickInput').value.trim();
-      if (!val) {
+      if (!val && selectedQuickTags.length === 0) {
         isTyping = false;
         putMascotToSleep();
       }
     }
 
     function onBottomInputChange(val) {
-      if (val.trim()) {
+      if (val.trim() || selectedQuickTags.length > 0) {
         isTyping = true;
         wakeMascotUp();
       } else {
         isTyping = false;
         putMascotToSleep();
       }
+      checkQuickTagTrigger();
     }
 
     function wakeMascotUp() {
@@ -3833,7 +3921,7 @@
     function putMascotToSleep() {
       clearTimeout(sleepTimeout);
       sleepTimeout = setTimeout(() => {
-        if (!isTyping && isMascotAwake) {
+        if (!isTyping && isMascotAwake && selectedQuickTags.length === 0) {
           isMascotAwake = false;
           if (sparklesBox) sparklesBox.classList.add('hidden');
 
@@ -3904,7 +3992,376 @@
       input.placeholder = `${MASCOT_PLACEHOLDERS[newIndex]} (Enter)`;
     }
 
+    // ========================================================
+    // QUICK CAPTURE HASHTAG AUTOCOMPLETE & FRAMED PILLS
+    // ========================================================
+    let selectedQuickTags = [];
+    let isQuickTagPopupOpen = false;
+    let quickTagSelectedIndex = 0;
+    let quickTagFilteredList = [];
+
+    function checkQuickTagTrigger() {
+      const input = document.getElementById('bottomQuickInput');
+      if (!input) return;
+      const cursor = input.selectionStart != null ? input.selectionStart : input.value.length;
+      const textBefore = input.value.slice(0, cursor);
+
+      // Match #tag query right before cursor
+      const match = textBefore.match(/(?:^|\s)#([^\s#]*)$/);
+      if (match) {
+        const query = match[1];
+        openQuickTagPopup(query);
+      } else {
+        closeQuickTagPopup();
+      }
+    }
+
+    function openQuickTagPopup(query = '') {
+      const popup = document.getElementById('quickTagAutocompletePopup');
+      const countEl = document.getElementById('quickTagCount');
+      if (!popup) return;
+
+      const q = (query || '').trim().toLowerCase();
+      const allKnown = getAllKnownTags();
+
+      // Filter out tags that are already selected in the quick capture bar
+      const available = allKnown.filter(t => !selectedQuickTags.some(sq => sq.toLowerCase() === t.toLowerCase()));
+
+      let matched = [];
+      if (!q) {
+        matched = available;
+      } else {
+        const starts = [];
+        const contains = [];
+        available.forEach(t => {
+          const lower = t.toLowerCase();
+          if (lower.startsWith(q)) {
+            starts.push(t);
+          } else if (lower.includes(q)) {
+            contains.push(t);
+          }
+        });
+        matched = [...starts, ...contains];
+      }
+
+      const exactExists = allKnown.some(t => t.toLowerCase() === q) || selectedQuickTags.some(sq => sq.toLowerCase() === q);
+      const items = matched.map(tag => ({ tag, isNew: false }));
+
+      if (query.trim() && !exactExists) {
+        items.push({ tag: query.trim().replace(/^#+/, ''), isNew: true });
+      }
+
+      quickTagFilteredList = items;
+
+      if (quickTagFilteredList.length === 0) {
+        quickTagFilteredList = [{ tag: query.trim() || 'tag', isNew: true }];
+      }
+
+      if (quickTagSelectedIndex >= quickTagFilteredList.length) {
+        quickTagSelectedIndex = 0;
+      }
+
+      if (countEl) {
+        countEl.textContent = `${quickTagFilteredList.length} tag${quickTagFilteredList.length === 1 ? '' : 's'} • ↑↓ / Scroll`;
+      }
+
+      renderMainDrumSlots();
+      popup.classList.remove('hidden');
+      popup.classList.add('flex');
+      isQuickTagPopupOpen = true;
+
+      updateMainPickerPosition();
+    }
+
+    function updateMainPickerPosition() {
+      const popup = document.getElementById('quickTagAutocompletePopup');
+      const card = document.getElementById('bottomInputCard');
+      const input = document.getElementById('bottomQuickInput');
+      if (!popup || !card || !input) return;
+
+      const cursor = input.selectionStart != null ? input.selectionStart : input.value.length;
+      const textBefore = input.value.slice(0, cursor);
+      const lastHash = textBefore.lastIndexOf('#');
+      const textBeforeHash = lastHash !== -1 ? textBefore.slice(0, lastHash) : textBefore;
+
+      const canvas = updateMainPickerPosition.canvas || (updateMainPickerPosition.canvas = document.createElement("canvas"));
+      const ctx = canvas.getContext("2d");
+      const computed = window.getComputedStyle(input);
+      ctx.font = `${computed.fontWeight} ${computed.fontSize} ${computed.fontFamily}`;
+
+      const textWidth = ctx.measureText(textBeforeHash).width;
+      const inputRect = input.getBoundingClientRect();
+      const cardRect = card.getBoundingClientRect();
+
+      let leftPos = (inputRect.left - cardRect.left) + textWidth - 2;
+      const popupWidth = popup.offsetWidth || 80;
+      const minLeft = Math.max(12, (inputRect.left - cardRect.left) - 2);
+      const maxLeft = Math.max(minLeft, card.clientWidth - popupWidth - 12);
+      leftPos = Math.max(minLeft, Math.min(leftPos, maxLeft));
+
+      popup.style.left = `${leftPos}px`;
+
+      // Vertically align Slot 2 (the bottom active slot) on the typing line
+      const lineCenterY = (inputRect.top - cardRect.top) + (inputRect.height / 2);
+      popup.style.top = `${lineCenterY - 74}px`;
+    }
+
+    function renderMainDrumSlots() {
+      const total = quickTagFilteredList.length;
+      if (total === 0) return;
+
+      const offsets = [-2, -1, 0];
+
+      offsets.forEach((offset, slotIdx) => {
+        const slotEl = document.getElementById(`mainReelSlot-${slotIdx}`);
+        if (!slotEl) return;
+
+        if (total === 1 && offset !== 0) {
+          slotEl.innerHTML = '';
+          return;
+        }
+
+        const itemIdx = ((quickTagSelectedIndex + offset) % total + total) % total;
+        const item = quickTagFilteredList[itemIdx];
+
+        if (!item) {
+          slotEl.innerHTML = '';
+          return;
+        }
+
+        if (offset === 0) {
+          // BOTTOM ACTIVE SLOT ON THE TYPING LINE
+          if (item.isNew) {
+            slotEl.innerHTML = `
+              <div class="flex flex-row items-center justify-center gap-1 w-full h-full px-2 bg-[#EEEDFE] border-2 border-[#000A3A] shadow-[2px_2px_0px_#000A3A] rounded-xl" dir="ltr">
+                <span class="text-[#FE8A5F] font-bold text-xs shrink-0 select-none">+</span>
+                <span class="text-[#FE8A5F] font-bold text-xs shrink-0 select-none">#</span>
+                <bdi class="truncate font-medium text-[#000A3A] text-[13px] leading-tight">${escapeHtml(item.tag)}</bdi>
+              </div>
+            `;
+          } else {
+            slotEl.innerHTML = `
+              <div class="flex flex-row items-center justify-center gap-1 w-full h-full px-2 bg-[#EEEDFE] border-2 border-[#000A3A] shadow-[2px_2px_0px_#000A3A] rounded-xl" dir="ltr">
+                <span class="text-[#FE8A5F] font-bold text-xs shrink-0 select-none">#</span>
+                <bdi class="truncate font-medium text-[#000A3A] text-[13px] leading-tight">${escapeHtml(item.tag)}</bdi>
+              </div>
+            `;
+          }
+          slotEl.style.opacity = '1';
+          slotEl.style.transform = 'scale(1)';
+        } else if (offset === -1) {
+          // UPPER SLOT (immediately above active, slightly smaller)
+          if (item.isNew) {
+            slotEl.innerHTML = `
+              <div class="flex flex-row items-center justify-center gap-1 w-full min-w-0 px-0.5" dir="ltr">
+                <span class="text-[#FE8A5F]/80 font-normal text-[11px] shrink-0 select-none">+</span>
+                <span class="text-[#FE8A5F]/80 font-normal text-[11px] shrink-0 select-none">#</span>
+                <bdi class="truncate font-normal text-[#000A3A]/70 text-[12px] leading-tight">${escapeHtml(item.tag)}</bdi>
+              </div>
+            `;
+          } else {
+            slotEl.innerHTML = `
+              <div class="flex flex-row items-center justify-center gap-1 w-full min-w-0 px-0.5" dir="ltr">
+                <span class="text-[#6B696F]/70 font-normal text-[11px] shrink-0 select-none">#</span>
+                <bdi class="truncate font-normal text-[#000A3A]/70 text-[12px] leading-tight">${escapeHtml(item.tag)}</bdi>
+              </div>
+            `;
+          }
+          slotEl.style.opacity = '0.70';
+          slotEl.style.transform = 'scale(0.96)';
+        } else {
+          // TOP-MOST SLOT (-2, slightly smaller)
+          if (item.isNew) {
+            slotEl.innerHTML = `
+              <div class="flex flex-row items-center justify-center gap-1 w-full min-w-0 px-0.5" dir="ltr">
+                <span class="text-[#FE8A5F]/60 text-[10px] shrink-0 select-none">+</span>
+                <span class="text-[#FE8A5F]/60 text-[10px] shrink-0 select-none">#</span>
+                <bdi class="truncate font-normal text-[#000A3A]/40 text-[11px] leading-tight">${escapeHtml(item.tag)}</bdi>
+              </div>
+            `;
+          } else {
+            slotEl.innerHTML = `
+              <div class="flex flex-row items-center justify-center gap-1 w-full min-w-0 px-0.5" dir="ltr">
+                <span class="text-[#6B696F]/50 text-[10px] shrink-0 select-none">#</span>
+                <bdi class="truncate font-normal text-[#000A3A]/40 text-[11px] leading-tight">${escapeHtml(item.tag)}</bdi>
+              </div>
+            `;
+          }
+          slotEl.style.opacity = '0.35';
+          slotEl.style.transform = 'scale(0.92)';
+        }
+      });
+    }
+
+    function rollMainDrum(direction) {
+      if (!quickTagFilteredList || quickTagFilteredList.length === 0) return;
+      const total = quickTagFilteredList.length;
+      quickTagSelectedIndex = ((quickTagSelectedIndex + direction) % total + total) % total;
+      renderMainDrumSlots();
+      updateMainPickerPosition();
+      SoundEngine.playClick?.();
+    }
+
+    function onMainReelSlotClick(offset) {
+      if (offset === 0) {
+        const target = quickTagFilteredList[quickTagSelectedIndex];
+        if (target) selectQuickTag(target.tag);
+      } else {
+        rollMainDrum(offset);
+      }
+    }
+
+    function closeQuickTagPopup() {
+      const popup = document.getElementById('quickTagAutocompletePopup');
+      if (popup) {
+        popup.classList.add('hidden');
+        popup.classList.remove('flex');
+      }
+      isQuickTagPopupOpen = false;
+      quickTagSelectedIndex = 0;
+      quickTagFilteredList = [];
+    }
+
+    function selectQuickTag(tagName, e) {
+      if (e) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+      const clean = (tagName || '').trim().replace(/^#+/, '');
+      if (!clean) return;
+
+      if (!selectedQuickTags.some(t => t.toLowerCase() === clean.toLowerCase())) {
+        selectedQuickTags.push(clean);
+      }
+
+      saveCustomTag(clean);
+      renderAllFilterChips();
+
+      const input = document.getElementById('bottomQuickInput');
+      if (input) {
+        const cursor = input.selectionStart != null ? input.selectionStart : input.value.length;
+        const textBefore = input.value.slice(0, cursor);
+        const textAfter = input.value.slice(cursor);
+
+        const cleanedBefore = textBefore.replace(/#([^\s#]*)$/, '').trimEnd();
+        const nextBefore = cleanedBefore.length > 0 ? (cleanedBefore + ' ') : '';
+        input.value = nextBefore + textAfter.trimStart();
+        const newPos = nextBefore.length;
+        input.setSelectionRange(newPos, newPos);
+        input.focus();
+      }
+
+      closeQuickTagPopup();
+      renderQuickSelectedTags();
+      SoundEngine.playClick?.();
+    }
+
+    function renderQuickSelectedTags() {
+      const container = document.getElementById('quickTagsSelectedList');
+      if (!container) return;
+
+      if (selectedQuickTags.length === 0) {
+        container.innerHTML = '';
+        return;
+      }
+
+      container.innerHTML = selectedQuickTags.map(tag => `
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#000A3A] text-white border border-[#000A3A] text-xs font-bold shadow-[2px_2px_0px_#000A3A] animate-tag-pill shrink-0 select-none">
+          <span class="text-[#FE8A5F] font-black">#</span>
+          <span>${escapeHtml(tag)}</span>
+          <button type="button" 
+                  onclick="removeQuickSelectedTag('${escapeHtml(tag)}', event)" 
+                  class="hover:text-[#FE8A5F] text-[11px] font-black ml-0.5 transition cursor-pointer leading-none" 
+                  title="Remove tag">✕</button>
+        </span>
+      `).join('');
+    }
+
+    function removeQuickSelectedTag(tag, e) {
+      if (e) {
+        e.stopPropagation();
+        e.preventDefault();
+      }
+      const clean = (tag || '').trim().replace(/^#+/, '');
+      const idx = selectedQuickTags.findIndex(t => t.toLowerCase() === clean.toLowerCase());
+      if (idx !== -1) {
+        selectedQuickTags.splice(idx, 1);
+        renderQuickSelectedTags();
+        SoundEngine.playClick?.();
+      }
+      const input = document.getElementById('bottomQuickInput');
+      if (input) input.focus();
+    }
+
+    let lastMainWheelTime = 0;
+    function handleMainDrumWheel(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      const now = Date.now();
+      if (now - lastMainWheelTime < 60) return;
+      lastMainWheelTime = now;
+
+      if (e.deltaY > 0) {
+        rollMainDrum(1);
+      } else if (e.deltaY < 0) {
+        rollMainDrum(-1);
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const mainPickerEl = document.getElementById('quickTagAutocompletePopup');
+      if (mainPickerEl) mainPickerEl.addEventListener('wheel', handleMainDrumWheel, { passive: false });
+
+      const bottomQuickInputEl = document.getElementById('bottomQuickInput');
+      if (bottomQuickInputEl) {
+        bottomQuickInputEl.addEventListener('wheel', (e) => {
+          if (isQuickTagPopupOpen) {
+            handleMainDrumWheel(e);
+          }
+        }, { passive: false });
+      }
+    });
+
     function onBottomInputKey(e) {
+      // 5-Slot Drum Reel keyboard navigation when tag autocomplete popup is open
+      if (isQuickTagPopupOpen && quickTagFilteredList.length > 0) {
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          rollMainDrum(1);
+          return;
+        }
+        if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          rollMainDrum(-1);
+          return;
+        }
+        if (e.key === 'Enter' || e.key === 'Tab') {
+          e.preventDefault();
+          const targetItem = quickTagFilteredList[quickTagSelectedIndex];
+          if (targetItem) {
+            selectQuickTag(targetItem.tag);
+          } else {
+            closeQuickTagPopup();
+          }
+          return;
+        }
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          closeQuickTagPopup();
+          return;
+        }
+      }
+
+      // Backspace on empty input removes the most recent framed tag
+      if (e.key === 'Backspace') {
+        const input = e.target;
+        if (input.selectionStart === 0 && input.selectionEnd === 0 && selectedQuickTags.length > 0) {
+          e.preventDefault();
+          removeQuickSelectedTag(selectedQuickTags[selectedQuickTags.length - 1]);
+          return;
+        }
+      }
+
       if (e.key === ' ' && e.target.selectionStart === 1 && (e.target.value === '-' || e.target.value === '*')) {
         e.preventDefault();
         e.target.value = '• ';
@@ -3918,8 +4375,9 @@
     function submitBottomQuickNote() {
       const input = document.getElementById('bottomQuickInput');
       const val = input.value.trim();
-      if (!val) return;
+      if (!val && selectedQuickTags.length === 0) return;
 
+      closeQuickTagPopup();
       triggerSaveCelebration(val);
       input.value = '';
     }
@@ -3958,7 +4416,8 @@
 
       // 3. Add note to state & local file
       const newId = Date.now();
-      const { title, excerpt } = splitNoteTitleAndContent(text);
+      const noteText = text || (selectedQuickTags.length > 0 ? `#${selectedQuickTags.join(' #')}` : 'New note');
+      const { title, excerpt } = splitNoteTitleAndContent(noteText);
       const autoDays = (appSettings && appSettings.autoReviewReminderDays) ? Number(appSettings.autoReviewReminderDays) : 3;
 
       // Ensure newly captured note sits at the very top of stream
@@ -3966,13 +4425,18 @@
         if (n.streamOrder != null) n.streamOrder += 1;
       });
 
-      const newTag = currentFilterTag === 'All' ? '' : currentFilterTag;
+      let assignedTags = [...selectedQuickTags];
+      if (assignedTags.length === 0 && currentFilterTag !== 'All') {
+        assignedTags.push(currentFilterTag);
+      }
+      const primaryTag = assignedTags[0] || (currentFilterTag === 'All' ? '' : currentFilterTag);
+
       const newNote = {
         id: newId,
         title: title,
         excerpt: excerpt,
-        tag: newTag,
-        tags: newTag ? [newTag] : [],
+        tag: primaryTag,
+        tags: assignedTags,
         time: "Just now",
         createdAt: newId,
         pinned: false,
@@ -3984,9 +4448,18 @@
         autoReminderTriggered: false,
         streamOrder: 1
       };
+      setNoteTags(newNote, assignedTags);
       notes.unshift(newNote);
       persistNotes();
       renderNotes();
+
+      // Persist any new tags and refresh sidebar
+      assignedTags.forEach(t => saveCustomTag(t));
+      renderAllFilterChips();
+
+      // Clear quick capture tags state
+      selectedQuickTags = [];
+      renderQuickSelectedTags();
 
       const card = document.getElementById(`note-card-${newId}`);
       if (card) {
@@ -5231,7 +5704,7 @@
     // ==========================================
     let currentUpdateState = 'idle'; // 'idle' | 'checking' | 'available' | 'downloading' | 'downloaded' | 'error'
     let availableUpdateInfo = null;
-    let appCurrentVersion = '1.0.3';
+    let appCurrentVersion = '1.1.0';
 
     // Clean SVG icons for changelog features
     const CHANGELOG_ICONS = {
@@ -5246,6 +5719,40 @@
 
     // Built-in rich highlights for versions (fallback & offline & instant display)
     const CHANGELOG_DATA = {
+      '1.1.0': {
+        title: "Interactive Hashtag Drum Picker, 1-to-1 Note Swap & Consent Updates",
+        date: "October 2026",
+        features: [
+          {
+            icon: CHANGELOG_ICONS.tag,
+            badge: "New Feature",
+            badgeColor: "bg-[#FFE600]",
+            title: "Vertical Hashtag Drum Picker",
+            description: "Type `#` inline in Spotlight or Quick Capture to spin a tactile vertical drum wheel with candidate tags, arrow navigation, and clean Arabic support."
+          },
+          {
+            icon: CHANGELOG_ICONS.layers,
+            badge: "Workflow",
+            badgeColor: "bg-[#C9C9FD]",
+            title: "1-to-1 Direct Note Swap",
+            description: "Dragging a note onto another now performs a direct position swap between only those two notes, keeping all other notes perfectly in place."
+          },
+          {
+            icon: CHANGELOG_ICONS.zap,
+            badge: "Updates",
+            badgeColor: "bg-[#FE8A5F]",
+            title: "Consent-Based Update Downloads",
+            description: "Automatic background downloads are disabled. A clear 'Download Update' button lets you review release notes and choose when to download."
+          },
+          {
+            icon: CHANGELOG_ICONS.target,
+            badge: "Audio",
+            badgeColor: "bg-emerald-100",
+            title: "Synchronized Tactile Click Sound",
+            description: "Unified realistic mechanical switch click audio across all tag interactions in both the Spotlight and the main app window."
+          }
+        ]
+      },
       '1.0.3': {
         title: "Smart Auto Bullets, Archive State & Editor Polish",
         date: "October 2026",
@@ -5577,7 +6084,7 @@
         if (spinner) spinner.classList.remove('hidden');
       } else {
         if (progressContainer) progressContainer.classList.add('hidden');
-        if (primaryBtnText) primaryBtnText.textContent = 'Update & Restart';
+        if (primaryBtnText) primaryBtnText.textContent = 'Download Update';
         if (primaryBtn) {
           primaryBtn.disabled = false;
           primaryBtn.classList.remove('bg-[#FFE600]');
@@ -5609,28 +6116,53 @@
         return;
       }
 
-      // Case 2: Trigger download / check
+      // Case 2: User explicitly confirmed -> trigger download now
+      currentUpdateState = 'downloading';
       const progressContainer = document.getElementById('updateModalProgressContainer');
+      const progressBar = document.getElementById('updateModalProgressBar');
+      const progressPercent = document.getElementById('updateModalProgressPercent');
+      const progressLabel = document.getElementById('updateModalProgressLabel');
       const primaryBtn = document.getElementById('btnUpdateModalPrimary');
       const primaryBtnText = document.getElementById('btnUpdateModalPrimaryText');
       const spinner = document.getElementById('btnUpdateModalSpinner');
+      const statusText = document.getElementById('updateStatusText');
+      const btnLabel = document.getElementById('btnCheckUpdateLabel');
 
       if (progressContainer) progressContainer.classList.remove('hidden');
+      if (progressBar) progressBar.style.width = '0%';
+      if (progressPercent) progressPercent.textContent = '0%';
+      if (progressLabel) progressLabel.textContent = 'Downloading update...';
       if (primaryBtnText) primaryBtnText.textContent = 'Downloading...';
       if (primaryBtn) primaryBtn.disabled = true;
       if (spinner) spinner.classList.remove('hidden');
+      if (statusText) statusText.textContent = 'Downloading update: 0%';
+      if (btnLabel) btnLabel.textContent = 'Downloading...';
 
-      if (isElectron && window.electronAPI.checkForUpdates) {
+      if (isElectron && window.electronAPI.downloadUpdate) {
         try {
-          const res = await window.electronAPI.checkForUpdates();
-          // If in dev / unpackaged mode and downloadUrl exists, open external browser fallback
-          if (res && res.downloadUrl && !window.electronAPI.isPackaged) {
+          const res = await window.electronAPI.downloadUpdate();
+          // If in unpackaged / dev mode and downloadUrl exists, open external browser fallback
+          if (res && res.downloadUrl && (!res.success || res.isDev)) {
             window.electronAPI.openExternal(res.downloadUrl);
             showToast("Opening installer download in your browser...", ICONS.check);
             closeUpdateAvailableModal();
             return;
           }
-        } catch (_) {}
+          if (res && !res.success) {
+            showToast(res.error || "Failed to start download", ICONS.trash);
+            currentUpdateState = 'available';
+            if (primaryBtn) primaryBtn.disabled = false;
+            if (primaryBtnText) primaryBtnText.textContent = 'Download Update';
+            if (spinner) spinner.classList.add('hidden');
+            if (progressContainer) progressContainer.classList.add('hidden');
+          }
+        } catch (err) {
+          currentUpdateState = 'available';
+          if (primaryBtn) primaryBtn.disabled = false;
+          if (primaryBtnText) primaryBtnText.textContent = 'Download Update';
+          if (spinner) spinner.classList.add('hidden');
+          if (progressContainer) progressContainer.classList.add('hidden');
+        }
       } else {
         // Fallback for browser testing
         setTimeout(() => {
@@ -5806,14 +6338,14 @@
         if (btn) btn.disabled = true;
       } else if (st === 'available') {
         const ver = data.version ? `v${data.version}` : '';
-        if (statusText) statusText.textContent = `New update ${ver} found! Downloading...`;
-        if (btnLabel) btnLabel.textContent = 'Downloading...';
-        if (spinner) spinner.classList.remove('hidden');
-        if (btn) btn.disabled = true;
+        if (statusText) statusText.innerHTML = `New update <strong class="text-[#000A3A]">${ver}</strong> is available!`;
+        if (btnLabel) btnLabel.textContent = 'Download Update';
+        if (spinner) spinner.classList.add('hidden');
+        if (btn) btn.disabled = false;
 
         availableUpdateInfo = { ...availableUpdateInfo, latestVersion: data.version, hasUpdate: true, ...data };
         showSearchBarUpdateButton(data.version);
-        showToast(`New update ${ver} found! Downloading in background...`, ICONS.check);
+        showToast(`New update ${ver} available!`, ICONS.check);
       } else if (st === 'not-available') {
         if (statusText) statusText.textContent = "You're on the latest version!";
         if (btnLabel) btnLabel.textContent = 'Check for Updates';
@@ -5885,6 +6417,11 @@
         return;
       }
 
+      if (currentUpdateState === 'available' && availableUpdateInfo && availableUpdateInfo.hasUpdate) {
+        openUpdateAvailableModal(availableUpdateInfo);
+        return;
+      }
+
       const statusText = document.getElementById('updateStatusText');
       const btn = document.getElementById('btnCheckUpdate');
       const btnLabel = document.getElementById('btnCheckUpdateLabel');
@@ -5916,9 +6453,10 @@
           const latestV = res.latestVersion || currentV;
 
           if (res.hasUpdate) {
+            currentUpdateState = 'available';
             availableUpdateInfo = res;
             statusText.innerHTML = `New update <strong class="text-[#000A3A]">v${latestV}</strong> is available! (Current: v${currentV})`;
-            btnLabel.textContent = 'Update Available';
+            btnLabel.textContent = 'Download Update';
             showSearchBarUpdateButton(latestV);
             openUpdateAvailableModal(res);
             showToast(`New update v${latestV} available!`, ICONS.check);
@@ -6904,6 +7442,10 @@
       if (isTagPickerOpen && !e.target.closest('#tagPickerDropdown') && !e.target.closest('#btnOpenTagPicker')) {
         closeTagPickerDropdown();
       }
+
+      if (isQuickTagPopupOpen && !e.target.closest('#bottomInputCard')) {
+        closeQuickTagPopup();
+      }
     });
 
     window.addEventListener('keydown', (e) => {
@@ -6914,6 +7456,11 @@
       }
 
       if (e.key === 'Escape') {
+        if (isQuickTagPopupOpen) {
+          closeQuickTagPopup();
+          return;
+        }
+
         const customConfirmModal = document.getElementById('customConfirmModal');
         if (customConfirmModal && !customConfirmModal.classList.contains('hidden')) {
           closeCustomConfirm();

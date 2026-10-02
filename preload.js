@@ -39,6 +39,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   // Auto-Updater
   getAppVersion: () => ipcRenderer.invoke('app:getVersion'),
   checkForUpdates: () => ipcRenderer.invoke('updater:check'),
+  downloadUpdate: () => ipcRenderer.invoke('updater:download'),
   restartAndInstallUpdate: () => ipcRenderer.invoke('updater:restartAndInstall'),
   onUpdateStatus: (callback) => ipcRenderer.on('updater:status', (_event, data) => callback(data)),
   getReleaseNotes: (tag) => ipcRenderer.invoke('updater:getReleaseNotes', tag),

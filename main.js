@@ -628,11 +628,11 @@ app.whenReady().then(() => {
   checkDueReminders();
   reminderCheckInterval = setInterval(checkDueReminders, 10000);
 
-  // Auto-updater: check silently on startup in production
+  // Auto-updater: check silently on startup in production (checks only, does not auto-download)
   if (app.isPackaged) {
     setTimeout(() => {
       try {
-        autoUpdater.checkForUpdatesAndNotify().catch(err => {
+        autoUpdater.checkForUpdates().catch(err => {
           console.log('Background update check:', err ? err.message : '');
         });
       } catch (_) {}
@@ -893,8 +893,8 @@ ipcMain.handle('system:getMetrics', async () => {
 // ==========================================
 // Auto-Updater Integration (electron-updater)
 // ==========================================
-autoUpdater.autoDownload = true;
-autoUpdater.autoInstallOnAppQuit = true;
+autoUpdater.autoDownload = false;
+autoUpdater.autoInstallOnAppQuit = false;
 
 function sendUpdateStatus(status, data = {}) {
   try {
@@ -1075,18 +1075,35 @@ function fetchGitHubReleaseByTag(tag) {
   });
 }
 
-// IPC Handler: Trigger Manual Update Check
+// IPC Handler: Trigger Manual Update Check (checks only, does not auto-download)
 ipcMain.handle('updater:check', async () => {
   const versionInfo = await fetchLatestGitHubRelease();
 
-  // If running in packaged app and a new update is found on GitHub, trigger electron-updater to download assets
+  // If running in packaged app and a new update is found on GitHub, check electron-updater
   if (app.isPackaged && versionInfo.hasUpdate) {
     try {
-      autoUpdater.checkForUpdates().catch(e => console.log('electron-updater background:', e.message));
+      autoUpdater.checkForUpdates().catch(e => console.log('electron-updater check:', e.message));
     } catch (_) {}
   }
 
   return versionInfo;
+});
+
+// IPC Handler: Trigger Explicit Download of Available Update
+ipcMain.handle('updater:download', async () => {
+  if (app.isPackaged) {
+    try {
+      await autoUpdater.downloadUpdate();
+      return { success: true };
+    } catch (err) {
+      console.error('Error starting update download:', err);
+      return { success: false, error: err.message };
+    }
+  } else {
+    // In unpackaged / dev mode, return downloadUrl for browser fallback
+    const releaseInfo = await fetchLatestGitHubRelease();
+    return { success: true, isDev: true, downloadUrl: releaseInfo ? releaseInfo.downloadUrl : null };
+  }
 });
 
 // IPC Handler: Get Release Notes for a specific version tag

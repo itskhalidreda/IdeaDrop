@@ -19,7 +19,7 @@
       font-weight: 700;
       font-style: normal;
     }
-    *, body, input {
+    *, body, input, textarea {
       font-family: 'Graphik Arabic', 'Graphic arabic', 'Graphik', system-ui, sans-serif;
     }
     html, body {
@@ -51,6 +51,40 @@
     .animate-jump {
       animation: jumpMascot 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
+    @keyframes drumPopupSpring {
+      0% {
+        opacity: 0;
+        transform: translateY(8px) scale(0.96);
+      }
+      60% {
+        opacity: 1;
+        transform: translateY(-2px) scale(1.01);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .animate-drum-popup {
+      animation: drumPopupSpring 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes tagPillPop {
+      0% {
+        opacity: 0;
+        transform: scale(0.8);
+      }
+      70% {
+        opacity: 1;
+        transform: scale(1.06);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+    .animate-tag-pill {
+      animation: tagPillPop 0.18s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
     .custom-scrollbar::-webkit-scrollbar {
       width: 4px;
     }
@@ -79,18 +113,41 @@
       transform: translateY(-6px) scale(0.98) !important;
       transition: opacity 0.13s ease-in, transform 0.13s ease-in !important;
     }
+    .reel-slot {
+      user-select: none;
+      -webkit-user-select: none;
+    }
   </style>
 </head>
 <body class="w-full h-full p-5 flex flex-col justify-center items-center">
 
   <div id="spotlightContentWrapper" class="relative w-full">
+
+    <!-- VERTICAL DRUM WHEEL TAG PICKER (Active word at bottom on typing line, candidate words above) -->
+    <div id="spotlightDrumPicker" class="hidden absolute z-50 flex flex-col items-center bg-white/95 backdrop-blur-md border-2 border-[#000A3A] shadow-[3px_3px_0px_#000A3A] rounded-2xl px-1.5 pt-1 pb-1.5 animate-drum-popup select-none w-max min-w-[50px] max-w-[260px]">
+      <!-- 3-Slot Drum Reel Viewport (2 words above, active word at bottom on line) -->
+      <div id="spotlightReelViewport" class="relative w-full flex flex-col justify-between items-center select-none pt-0.5 pb-0 px-0">
+        <!-- 3 Slots: -2 (top), -1 (upper), 0 (BOTTOM ACTIVE ON LINE) -->
+        <div id="reelSlot-0" onclick="onReelSlotClick(-2)" class="reel-slot relative z-10 w-full h-[24px] flex items-center justify-center px-0.5 cursor-pointer transition-all duration-150"></div>
+        <div id="reelSlot-1" onclick="onReelSlotClick(-1)" class="reel-slot relative z-10 w-full h-[26px] flex items-center justify-center px-0.5 cursor-pointer transition-all duration-150"></div>
+        <div id="reelSlot-2" onclick="onReelSlotClick(0)" class="reel-slot relative z-10 w-full h-[32px] flex items-center justify-center px-0 cursor-pointer transition-all duration-150"></div>
+
+        <!-- Top Gradient Fade Overlay -->
+        <div class="absolute top-0 inset-x-0 h-4 bg-gradient-to-b from-white via-white/80 to-transparent pointer-events-none z-20 rounded-t-xl"></div>
+      </div>
+    </div>
+
     <!-- PEEKING / SUCCESS MASCOT ON TOP RIGHT OF THE BAR (Paws/shadow resting exactly on top edge) -->
     <div id="spotlightMascotContainer" class="absolute right-8 z-20 pointer-events-none transition-transform duration-200 flex flex-col justify-end items-center" style="bottom: calc(100% - 7px);">
       <img id="spotlightMascotImg" src="../assets/mascot/peeking.svg" alt="Wisp mascot" class="w-[79px] h-[62px] object-contain block drop-shadow-none" />
     </div>
 
     <!-- SPOTLIGHT CARD -->
-    <div id="spotlightCard" class="bg-white neo-border-spotlight neo-shadow-spotlight rounded-2xl px-6 py-4 flex flex-col justify-between">
+    <div id="spotlightCard" class="bg-white neo-border-spotlight neo-shadow-spotlight rounded-2xl px-6 py-4 flex flex-col justify-between relative">
+      
+      <!-- Framed Selected Tags Badges Container -->
+      <div id="spotlightSelectedTagsList" class="flex items-center gap-1.5 flex-wrap mb-2.5 empty:hidden"></div>
+
       <div class="flex items-start gap-3 w-full">
         <textarea id="spotlightInput" 
                   rows="1" 
@@ -147,8 +204,364 @@
     }
 
     const minInputHeight = 32;
-    const maxInputHeight = 110; // ~4 lines limit before scrolling
+    const maxInputHeight = 110;
     let isDismissing = false;
+
+    // ========================================================
+    // SPOTLIGHT 5-SLOT DRUM WHEEL TAG PICKER & FRAMED PILLS
+    // ========================================================
+    let selectedSpotlightTags = [];
+    let isDrumPickerOpen = false;
+    let drumCenterIndex = 0;
+    let drumFilteredList = [];
+    let lastWheelTime = 0;
+
+    async function getAllKnownTags() {
+      let custom = [];
+      try {
+        custom = JSON.parse(localStorage.getItem('ideadrop_custom_tags') || '[]');
+      } catch (_) {}
+      if (!Array.isArray(custom)) custom = [];
+      const tagList = [...custom];
+      const tagLowerSet = new Set(tagList.map(t => t.toLowerCase()));
+
+      let allNotes = [];
+      if (isElectron && window.electronAPI && window.electronAPI.getNotes) {
+        try {
+          allNotes = await window.electronAPI.getNotes();
+        } catch (_) {}
+      }
+      if (!allNotes || allNotes.length === 0) {
+        try {
+          allNotes = JSON.parse(localStorage.getItem('ideadrop_notes') || '[]');
+        } catch (_) {}
+      }
+
+      if (Array.isArray(allNotes)) {
+        allNotes.forEach(n => {
+          const tags = (Array.isArray(n.tags) && n.tags.length > 0) ? n.tags : (n.tag ? [n.tag] : []);
+          tags.forEach(t => {
+            if (t && typeof t === 'string' && t.trim()) {
+              const clean = t.trim().replace(/^#+/, '');
+              if (clean && !tagLowerSet.has(clean.toLowerCase())) {
+                tagList.push(clean);
+                tagLowerSet.add(clean.toLowerCase());
+              }
+            }
+          });
+        });
+      }
+      return tagList;
+    }
+
+    function saveSpotlightCustomTag(tagName) {
+      const clean = (tagName || '').trim().replace(/^#+/, '');
+      if (!clean) return;
+      try {
+        const list = JSON.parse(localStorage.getItem('ideadrop_custom_tags') || '[]');
+        if (!list.includes(clean)) {
+          list.push(clean);
+          localStorage.setItem('ideadrop_custom_tags', JSON.stringify(list));
+        }
+      } catch (_) {}
+    }
+
+    async function checkSpotlightTagTrigger() {
+      const cursor = input.selectionStart != null ? input.selectionStart : input.value.length;
+      const textBefore = input.value.slice(0, cursor);
+
+      const match = textBefore.match(/(?:^|\s)#([^\s#]*)$/);
+      if (match) {
+        const query = match[1];
+        await openSpotlightDrumPicker(query);
+      } else {
+        closeSpotlightDrumPicker();
+      }
+    }
+
+    async function openSpotlightDrumPicker(query = '') {
+      const picker = document.getElementById('spotlightDrumPicker');
+      const countEl = document.getElementById('spotlightTagCount');
+      if (!picker) return;
+
+      const q = (query || '').trim().toLowerCase();
+      const allKnown = await getAllKnownTags();
+
+      const available = allKnown.filter(t => !selectedSpotlightTags.some(sq => sq.toLowerCase() === t.toLowerCase()));
+
+      let matched = [];
+      if (!q) {
+        matched = available;
+      } else {
+        const starts = [];
+        const contains = [];
+        available.forEach(t => {
+          const lower = t.toLowerCase();
+          if (lower.startsWith(q)) {
+            starts.push(t);
+          } else if (lower.includes(q)) {
+            contains.push(t);
+          }
+        });
+        matched = [...starts, ...contains];
+      }
+
+      const exactExists = allKnown.some(t => t.toLowerCase() === q) || selectedSpotlightTags.some(sq => sq.toLowerCase() === q);
+      const items = matched.map(tag => ({ tag, isNew: false }));
+
+      if (query.trim() && !exactExists) {
+        items.push({ tag: query.trim().replace(/^#+/, ''), isNew: true });
+      }
+
+      drumFilteredList = items;
+
+      if (drumFilteredList.length === 0) {
+        drumFilteredList = [{ tag: query.trim() || 'tag', isNew: true }];
+      }
+
+      if (drumCenterIndex >= drumFilteredList.length) {
+        drumCenterIndex = 0;
+      }
+
+      if (countEl) {
+        countEl.textContent = `${drumFilteredList.length} tag${drumFilteredList.length === 1 ? '' : 's'} • ↑↓ / Scroll`;
+      }
+
+      renderDrumSlots();
+      picker.classList.remove('hidden');
+      picker.classList.add('flex');
+      isDrumPickerOpen = true;
+      updateSpotlightPickerPosition();
+    }
+
+    function updateSpotlightPickerPosition() {
+      const picker = document.getElementById('spotlightDrumPicker');
+      const wrapper = document.getElementById('spotlightContentWrapper');
+      if (!picker || !wrapper || !input) return;
+
+      const cursor = input.selectionStart != null ? input.selectionStart : input.value.length;
+      const textBefore = input.value.slice(0, cursor);
+      const lastHash = textBefore.lastIndexOf('#');
+      const textBeforeHash = lastHash !== -1 ? textBefore.slice(0, lastHash) : textBefore;
+
+      const canvas = updateSpotlightPickerPosition.canvas || (updateSpotlightPickerPosition.canvas = document.createElement("canvas"));
+      const ctx = canvas.getContext("2d");
+      const computed = window.getComputedStyle(input);
+      ctx.font = `${computed.fontWeight} ${computed.fontSize} ${computed.fontFamily}`;
+
+      const textWidth = ctx.measureText(textBeforeHash).width;
+      const inputRect = input.getBoundingClientRect();
+      const wrapperRect = wrapper.getBoundingClientRect();
+
+      let leftPos = (inputRect.left - wrapperRect.left) + textWidth - 2;
+      const pickerWidth = picker.offsetWidth || 80;
+      const minLeft = Math.max(12, (inputRect.left - wrapperRect.left) - 2);
+      const maxLeft = Math.max(minLeft, wrapper.clientWidth - pickerWidth - 12);
+      leftPos = Math.max(minLeft, Math.min(leftPos, maxLeft));
+
+      picker.style.left = `${leftPos}px`;
+
+      // Vertically center Slot 2 (height 32px) on the text line
+      const lineCenterY = (inputRect.top - wrapperRect.top) + (inputRect.height / 2);
+      picker.style.top = `${lineCenterY - 74}px`;
+    }
+
+    function renderDrumSlots() {
+      const total = drumFilteredList.length;
+      if (total === 0) return;
+
+      const offsets = [-2, -1, 0];
+
+      offsets.forEach((offset, slotIdx) => {
+        const slotEl = document.getElementById(`reelSlot-${slotIdx}`);
+        if (!slotEl) return;
+
+        if (total === 1 && offset !== 0) {
+          slotEl.innerHTML = '';
+          return;
+        }
+
+        const itemIdx = ((drumCenterIndex + offset) % total + total) % total;
+        const item = drumFilteredList[itemIdx];
+
+        if (!item) {
+          slotEl.innerHTML = '';
+          return;
+        }
+
+        if (offset === 0) {
+          // BOTTOM ACTIVE SLOT ON THE LINE
+          if (item.isNew) {
+            slotEl.innerHTML = `
+              <div class="flex flex-row items-center justify-center gap-1 w-full h-full px-2 bg-[#EEEDFE] border-2 border-[#000A3A] shadow-[2px_2px_0px_#000A3A] rounded-xl" dir="ltr">
+                <span class="text-[#FE8A5F] font-bold text-xs shrink-0 select-none">+</span>
+                <span class="text-[#FE8A5F] font-bold text-xs shrink-0 select-none">#</span>
+                <bdi class="truncate font-medium text-[#000A3A] text-[13px] leading-tight">${escapeHtml(item.tag)}</bdi>
+              </div>
+            `;
+          } else {
+            slotEl.innerHTML = `
+              <div class="flex flex-row items-center justify-center gap-1 w-full h-full px-2 bg-[#EEEDFE] border-2 border-[#000A3A] shadow-[2px_2px_0px_#000A3A] rounded-xl" dir="ltr">
+                <span class="text-[#FE8A5F] font-bold text-xs shrink-0 select-none">#</span>
+                <bdi class="truncate font-medium text-[#000A3A] text-[13px] leading-tight">${escapeHtml(item.tag)}</bdi>
+              </div>
+            `;
+          }
+          slotEl.style.opacity = '1';
+          slotEl.style.transform = 'scale(1)';
+        } else if (offset === -1) {
+          // UPPER SLOT (immediately above active, slightly smaller)
+          if (item.isNew) {
+            slotEl.innerHTML = `
+              <div class="flex flex-row items-center justify-center gap-1 w-full min-w-0 px-0.5" dir="ltr">
+                <span class="text-[#FE8A5F]/80 font-normal text-[11px] shrink-0 select-none">+</span>
+                <span class="text-[#FE8A5F]/80 font-normal text-[11px] shrink-0 select-none">#</span>
+                <bdi class="truncate font-normal text-[#000A3A]/70 text-[12px] leading-tight">${escapeHtml(item.tag)}</bdi>
+              </div>
+            `;
+          } else {
+            slotEl.innerHTML = `
+              <div class="flex flex-row items-center justify-center gap-1 w-full min-w-0 px-0.5" dir="ltr">
+                <span class="text-[#6B696F]/70 font-normal text-[11px] shrink-0 select-none">#</span>
+                <bdi class="truncate font-normal text-[#000A3A]/70 text-[12px] leading-tight">${escapeHtml(item.tag)}</bdi>
+              </div>
+            `;
+          }
+          slotEl.style.opacity = '0.70';
+          slotEl.style.transform = 'scale(0.96)';
+        } else {
+          // TOP-MOST SLOT (-2, slightly smaller)
+          if (item.isNew) {
+            slotEl.innerHTML = `
+              <div class="flex flex-row items-center justify-center gap-1 w-full min-w-0 px-0.5" dir="ltr">
+                <span class="text-[#FE8A5F]/60 text-[10px] shrink-0 select-none">+</span>
+                <span class="text-[#FE8A5F]/60 text-[10px] shrink-0 select-none">#</span>
+                <bdi class="truncate font-normal text-[#000A3A]/40 text-[11px] leading-tight">${escapeHtml(item.tag)}</bdi>
+              </div>
+            `;
+          } else {
+            slotEl.innerHTML = `
+              <div class="flex flex-row items-center justify-center gap-1 w-full min-w-0 px-0.5" dir="ltr">
+                <span class="text-[#6B696F]/50 text-[10px] shrink-0 select-none">#</span>
+                <bdi class="truncate font-normal text-[#000A3A]/40 text-[11px] leading-tight">${escapeHtml(item.tag)}</bdi>
+              </div>
+            `;
+          }
+          slotEl.style.opacity = '0.35';
+          slotEl.style.transform = 'scale(0.92)';
+        }
+      });
+    }
+
+    function rollDrum(direction) {
+      if (!drumFilteredList || drumFilteredList.length === 0) return;
+      const total = drumFilteredList.length;
+      drumCenterIndex = ((drumCenterIndex + direction) % total + total) % total;
+      renderDrumSlots();
+      updateSpotlightPickerPosition();
+      playClickSound();
+    }
+
+    function onReelSlotClick(offset) {
+      if (offset === 0) {
+        selectSpotlightTag();
+      } else {
+        rollDrum(offset);
+      }
+    }
+
+    function selectSpotlightTag() {
+      if (!drumFilteredList || drumFilteredList.length === 0) return;
+      const currentItem = drumFilteredList[drumCenterIndex];
+      if (!currentItem) return;
+
+      const clean = (currentItem.tag || '').trim().replace(/^#+/, '');
+      if (!clean) return;
+
+      if (!selectedSpotlightTags.some(t => t.toLowerCase() === clean.toLowerCase())) {
+        selectedSpotlightTags.push(clean);
+      }
+
+      saveSpotlightCustomTag(clean);
+
+      // Strip trailing #query before cursor
+      const cursor = input.selectionStart != null ? input.selectionStart : input.value.length;
+      const textBefore = input.value.slice(0, cursor);
+      const textAfter = input.value.slice(cursor);
+
+      const cleanedBefore = textBefore.replace(/#([^\s#]*)$/, '').trimEnd();
+      const nextBefore = cleanedBefore.length > 0 ? (cleanedBefore + ' ') : '';
+      input.value = nextBefore + textAfter.trimStart();
+      const newPos = nextBefore.length;
+      input.setSelectionRange(newPos, newPos);
+      autoResizeInput();
+
+      closeSpotlightDrumPicker();
+      renderSpotlightSelectedTags();
+      playClickSound();
+      input.focus();
+    }
+
+    function closeSpotlightDrumPicker() {
+      const picker = document.getElementById('spotlightDrumPicker');
+      if (picker) {
+        picker.classList.add('hidden');
+        picker.classList.remove('flex');
+      }
+      isDrumPickerOpen = false;
+      drumCenterIndex = 0;
+      drumFilteredList = [];
+    }
+
+    function renderSpotlightSelectedTags() {
+      const container = document.getElementById('spotlightSelectedTagsList');
+      if (!container) return;
+
+      if (selectedSpotlightTags.length === 0) {
+        container.innerHTML = '';
+        return;
+      }
+
+      container.innerHTML = selectedSpotlightTags.map(tag => `
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#000A3A] text-white border border-[#000A3A] text-xs font-bold shadow-[2px_2px_0px_#000A3A] animate-tag-pill shrink-0 select-none">
+          <span class="text-[#FE8A5F] font-black">#</span>
+          <span>${escapeHtml(tag)}</span>
+          <button type="button" 
+                  onclick="removeSpotlightTag('${escapeHtml(tag)}', event)" 
+                  class="hover:text-[#FE8A5F] text-[11px] font-black ml-0.5 transition cursor-pointer leading-none" 
+                  title="Remove tag">✕</button>
+        </span>
+      `).join('');
+    }
+
+    function removeSpotlightTag(tag, e) {
+      if (e) {
+        e.stopPropagation();
+        e.preventDefault();
+      }
+      const clean = (tag || '').trim().replace(/^#+/, '');
+      const idx = selectedSpotlightTags.findIndex(t => t.toLowerCase() === clean.toLowerCase());
+      if (idx !== -1) {
+        selectedSpotlightTags.splice(idx, 1);
+        renderSpotlightSelectedTags();
+        playClickSound();
+      }
+      input.focus();
+    }
+
+    function handleDrumWheel(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      const now = Date.now();
+      if (now - lastWheelTime < 60) return;
+      lastWheelTime = now;
+
+      if (e.deltaY > 0) {
+        rollDrum(1);
+      } else if (e.deltaY < 0) {
+        rollDrum(-1);
+      }
+    }
 
     function autoResizeInput() {
       input.style.height = 'auto';
@@ -168,6 +581,9 @@
       input.style.height = minInputHeight + 'px';
       input.style.overflowY = 'hidden';
       input.placeholder = getRandomPlaceholder();
+      selectedSpotlightTags = [];
+      renderSpotlightSelectedTags();
+      closeSpotlightDrumPicker();
       if (mascotImg) {
         mascotImg.src = "../assets/mascot/peeking.svg";
         mascotImg.className = "w-[79px] h-[62px] object-contain block drop-shadow-none";
@@ -195,6 +611,7 @@
     function dismissWithFade() {
       if (isDismissing) return;
       isDismissing = true;
+      closeSpotlightDrumPicker();
 
       if (wrapper) {
         wrapper.classList.remove('spotlight-visible');
@@ -210,7 +627,25 @@
       }, 130);
     }
 
-    input.addEventListener('input', autoResizeInput);
+    input.addEventListener('input', () => {
+      autoResizeInput();
+      checkSpotlightTagTrigger();
+    });
+
+    const pickerEl = document.getElementById('spotlightDrumPicker');
+    if (pickerEl) pickerEl.addEventListener('wheel', handleDrumWheel, { passive: false });
+
+    input.addEventListener('wheel', (e) => {
+      if (isDrumPickerOpen) {
+        handleDrumWheel(e);
+      }
+    }, { passive: false });
+
+    window.addEventListener('click', (e) => {
+      if (isDrumPickerOpen && !e.target.closest('#spotlightDrumPicker') && !e.target.closest('#spotlightCard')) {
+        closeSpotlightDrumPicker();
+      }
+    });
 
     // On load, auto focus & initial sizing
     window.addEventListener('DOMContentLoaded', () => {
@@ -230,6 +665,68 @@
           dismissWithFade();
         });
       }
+    }
+
+    function playClickSound() {
+      try {
+        const saved = JSON.parse(localStorage.getItem('ideadrop_settings') || '{}');
+        if (saved.soundEffectsEnabled === false) return;
+        const vols = JSON.parse(localStorage.getItem('ideadrop_sound_volumes') || '{}');
+        const masterMult = ((vols.master !== undefined ? vols.master : 100) / 100);
+        const clickMult = ((vols.click !== undefined ? vols.click : 80) / 100);
+        const v = masterMult * clickMult;
+        if (v <= 0) return;
+
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+
+        // Crisp mechanical transient snap
+        const osc1 = ctx.createOscillator();
+        const gain1 = ctx.createGain();
+        osc1.type = 'triangle';
+        osc1.frequency.setValueAtTime(1400, now);
+        osc1.frequency.exponentialRampToValueAtTime(500, now + 0.008);
+        gain1.gain.setValueAtTime(0.09 * v, now);
+        gain1.gain.exponentialRampToValueAtTime(0.0001, now + 0.01);
+        osc1.connect(gain1);
+        gain1.connect(ctx.destination);
+        osc1.start(now);
+        osc1.stop(now + 0.012);
+
+        // Solid mechanical bottom-out body
+        const osc2 = ctx.createOscillator();
+        const gain2 = ctx.createGain();
+        osc2.type = 'sine';
+        osc2.frequency.setValueAtTime(480, now);
+        osc2.frequency.exponentialRampToValueAtTime(240, now + 0.016);
+        gain2.gain.setValueAtTime(0.07 * v, now);
+        gain2.gain.exponentialRampToValueAtTime(0.0001, now + 0.018);
+        osc2.connect(gain2);
+        gain2.connect(ctx.destination);
+        osc2.start(now);
+        osc2.stop(now + 0.02);
+      } catch (_) {}
+    }
+
+    function playDrumTick() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(520, now);
+        gain.gain.setValueAtTime(0.02, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.04);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.045);
+      } catch (_) {}
     }
 
     function playDropSound() {
@@ -272,26 +769,59 @@
     }
 
     input.addEventListener('keydown', (e) => {
+      // Drum picker keyboard navigation
+      if (isDrumPickerOpen) {
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          rollDrum(1);
+          return;
+        }
+        if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          rollDrum(-1);
+          return;
+        }
+        if (e.key === 'Enter' || e.key === 'Tab') {
+          e.preventDefault();
+          selectSpotlightTag();
+          return;
+        }
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          closeSpotlightDrumPicker();
+          return;
+        }
+      }
+
+      // Backspace on empty input removes last tag badge
+      if (e.key === 'Backspace' && !isDrumPickerOpen) {
+        if (input.selectionStart === 0 && input.selectionEnd === 0 && selectedSpotlightTags.length > 0) {
+          e.preventDefault();
+          removeSpotlightTag(selectedSpotlightTags[selectedSpotlightTags.length - 1]);
+          return;
+        }
+      }
+
       if (e.key === 'Enter') {
         if (e.shiftKey) {
-          // Allow Shift+Enter for new line; autoResizeInput handles growth
           return;
         }
 
         e.preventDefault();
         const val = input.value.trim();
-        if (!val) return;
+        if (!val && selectedSpotlightTags.length === 0) return;
 
+        closeSpotlightDrumPicker();
         playDropSound();
 
-        // Mascot celebrate bounce in success state with scaled and grounded saved.svg!
+        // Mascot celebrate bounce
         if (mascotImg) {
           mascotImg.src = "../assets/mascot/saved.svg";
           mascotImg.className = "w-[64px] h-[86px] object-contain block drop-shadow-none translate-y-[8px]";
         }
         if (mascotContainer) {
           mascotContainer.classList.remove('animate-jump');
-          void mascotContainer.offsetWidth; // Trigger reflow for re-animation
+          void mascotContainer.offsetWidth;
           mascotContainer.classList.add('animate-jump');
         }
 
@@ -305,7 +835,6 @@
           const clean = (rawText || '').trim();
           if (!clean) return { title: 'Untitled Note', excerpt: '' };
 
-          // 1. Manual separator support: " // " or "::"
           if (clean.includes(' // ')) {
             const parts = clean.split(' // ');
             const title = parts[0].trim();
@@ -319,7 +848,6 @@
             return { title: title || 'Note', excerpt: rest || title };
           }
 
-          // 2. Multiline support (Shift+Enter or pasted multi-line thoughts)
           if (clean.includes('\n')) {
             const lines = clean.split('\n').map(l => l.trim()).filter(Boolean);
             const title = lines[0];
@@ -327,19 +855,16 @@
             return { title, excerpt: rest };
           }
 
-          // 3. Short single-line note (up to 40 characters)
           if (clean.length <= 40) {
             return { title: clean, excerpt: clean };
           }
 
-          // 4. First sentence punctuation terminator within first 55 characters
           const sentenceMatch = clean.match(/^([^\.\!\؟\n]{10,55})[\.\!\؟\n]/);
           if (sentenceMatch) {
             const title = sentenceMatch[1].trim();
             return { title, excerpt: clean };
           }
 
-          // 5. Long thought: First 5-6 words as title, full text as excerpt
           const words = clean.split(/\s+/);
           if (words.length > 5) {
             let titleWords = [];
@@ -357,14 +882,19 @@
         }
 
         const now = Date.now();
-        const { title, excerpt } = splitNoteTitleAndContent(val);
+        const noteContent = val || (selectedSpotlightTags.length > 0 ? `#${selectedSpotlightTags.join(' #')}` : 'New note');
+        const { title, excerpt } = splitNoteTitleAndContent(noteContent);
+
+        let assignedTags = [...selectedSpotlightTags];
+        const primaryTag = assignedTags[0] || '';
 
         // Save note
         const newNote = {
           id: now,
           title: title,
           excerpt: excerpt,
-          tag: '',
+          tag: primaryTag,
+          tags: assignedTags,
           time: 'Just now',
           createdAt: now,
           pinned: false,
@@ -374,6 +904,9 @@
           order: 999
         };
 
+        // Persist any new custom tags
+        assignedTags.forEach(t => saveSpotlightCustomTag(t));
+
         if (isElectron) {
           window.electronAPI.addNote(newNote);
         } else {
@@ -381,6 +914,10 @@
           stored.unshift(newNote);
           localStorage.setItem('ideadrop_notes', JSON.stringify(stored));
         }
+
+        // Clear tags selection
+        selectedSpotlightTags = [];
+        renderSpotlightSelectedTags();
 
         setTimeout(() => {
           dismissWithFade();
@@ -391,6 +928,16 @@
         dismissWithFade();
       }
     });
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
   </script>
 </body>
 </html>
