@@ -4,6 +4,9 @@
   "mascotEnabled": true,
   "zzzEnabled": true,
   "autoReviewOnOpen": false,
+  "autoReviewReminderDays": 3,
   "runAtStartup": true,
-  "currentShortcut": "CommandOrControl+Shift+Space"
+  "currentShortcut": "CommandOrControl+Shift+Space",
+  "fontScale": "normal",
+  "lastSeenVersion": "1.0.3"
 }

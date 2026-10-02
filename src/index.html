@@ -1202,18 +1202,19 @@
   <!-- MODAL: NOTE DETAIL & EDIT MODAL (View, Edit, Triage)    -->
   <!-- ======================================================== -->
   <div id="noteDetailModal" class="absolute inset-0 bg-[#000A3A]/40 flex items-center justify-center p-4 z-50 hidden transition-opacity duration-150">
-    <div class="w-full max-w-lg bg-white neo-border-main neo-shadow-modal rounded-2xl p-6 relative select-none max-h-[90vh] flex flex-col">
+    <div class="w-full max-w-xl bg-white neo-border-main neo-shadow-modal rounded-2xl p-5 sm:p-6 relative select-none max-h-[88vh] flex flex-col">
       <!-- Header -->
       <div class="flex items-center justify-between pb-3 border-b border-[#000A3A]">
-        <div class="flex items-center gap-2 flex-wrap max-w-[70%]">
-          <div id="noteDetailTagBadgesContainer" class="flex items-center gap-1.5 flex-wrap">
-            <span id="noteDetailTagBadge" class="px-2.5 py-1 bg-[#C9C9FD] border border-[#000A3A] rounded-lg text-xs font-semibold text-[#000A3A] hidden">
-            </span>
-          </div>
-          <span id="noteDetailTime" class="text-xs text-[#6B696F]">Timestamp</span>
+        <div class="flex items-center gap-2">
+          <span id="noteDetailTime" class="text-xs font-semibold text-[#6B696F]">Timestamp</span>
         </div>
-        <div class="flex items-center gap-1.5">
-          <!-- Quick Actions: Pin, Reminder, Archive -->
+
+        <!-- Quick Actions: Review, Pin, Reminder, Archive, Close -->
+        <div class="flex items-center gap-1.5 flex-shrink-0">
+          <button id="btnModalReview" onclick="toggleReviewFromModal()" title="Review status" class="px-2.5 h-8 rounded-lg neo-border-card bg-[#FAF7F5] hover:bg-[#FE8A5F] flex items-center gap-1.5 neo-btn text-xs font-bold text-[#000A3A] transition">
+            <svg class="w-4 h-4 text-current" viewBox="64 20 24 24" fill="currentColor"><path d="M84.2502 39.5002C84.6644 39.5002 85.0002 39.836 85.0002 40.2502C85.0002 40.6644 84.6644 41.0002 84.2502 41.0002H75.5002C75.0859 41.0002 74.7502 40.6644 74.7502 40.2502C74.7502 39.836 75.0859 39.5002 75.5002 39.5002H84.2502ZM76.8556 26.2405C77.3241 27.1223 78.0133 28.236 78.8888 29.1116C79.7643 29.9871 80.8781 30.6763 81.7599 31.1448L76.0597 36.844C75.7061 37.1976 75.2472 37.4276 74.7521 37.4983L71.3195 37.9885C70.5569 38.0973 69.9031 37.4435 70.0119 36.6809L70.5021 33.2483C70.5728 32.7532 70.8028 32.2943 71.1564 31.9407L76.8556 26.2405ZM79.4191 23.677C80.3219 22.7744 81.7859 22.7743 82.6886 23.677L84.3234 25.3118C85.2261 26.2145 85.226 27.6785 84.3234 28.5813L82.8742 30.0305C82.7604 29.9742 82.6399 29.9132 82.5158 29.8479C81.6804 29.4081 80.6892 28.7908 79.9494 28.051C79.2096 27.3112 78.5923 26.32 78.1525 25.4846C78.0872 25.3605 78.0262 25.24 77.9699 25.1262L79.4191 23.677Z"/></svg>
+            <span id="btnModalReviewLabel">Review</span>
+          </button>
           <button id="btnModalPin" onclick="togglePinFromModal()" title="Toggle Pin" class="w-8 h-8 rounded-lg neo-border-card bg-[#FAF7F5] hover:bg-[#C9C9FD] flex items-center justify-center neo-btn text-xs text-[#000A3A]">
             <svg class="w-4 h-4" viewBox="20 20 24 24" fill="none" stroke="currentColor"><path d="M28.4852 35.5148L23 41M35.8288 35.3761L37.517 33.6879C37.8992 33.3057 38.4176 33.091 38.958 33.091C40.7736 33.091 41.6828 30.896 40.399 29.6122L34.3878 23.601C33.104 22.3172 30.9089 23.2264 30.9089 25.042C30.9089 25.5824 30.6942 26.1008 30.3121 26.483L28.6238 28.1712C28.2416 28.5534 27.7233 28.7681 27.1828 28.7681C25.3673 28.7681 24.458 30.9631 25.7418 32.2469L31.7531 38.2581C33.0368 39.5419 35.2319 38.6327 35.2319 36.8171C35.2319 36.2767 35.4466 35.7583 35.8288 35.3761Z" stroke-width="1.5" stroke-linecap="round"/></svg>
           </button>
@@ -1229,31 +1230,23 @@
         </div>
       </div>
 
-      <!-- Review status banner if note needs review -->
-      <div id="modalReviewBanner" class="mt-3 p-2.5 bg-[#FFF4ED] border border-[#FE8A5F] rounded-xl flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2 text-xs font-medium text-[#000A3A]">
+      <!-- Active reminder banner with "Done, clear reminder" action button -->
+      <div id="modalReminderBanner" class="mt-3 p-2.5 bg-[#FFF4ED] border border-[#FE8A5F] rounded-xl flex items-center justify-between gap-2 hidden">
+        <div class="flex items-center gap-2 text-xs font-medium text-[#000A3A] min-w-0 flex-1">
           <span class="w-4 h-4 flex items-center justify-center text-[#FE8A5F] flex-shrink-0">
-            <svg class="w-4 h-4 text-current" viewBox="64 20 24 24" fill="currentColor"><path d="M84.2502 39.5002C84.6644 39.5002 85.0002 39.836 85.0002 40.2502C85.0002 40.6644 84.6644 41.0002 84.2502 41.0002H75.5002C75.0859 41.0002 74.7502 40.6644 74.7502 40.2502C74.7502 39.836 75.0859 39.5002 75.5002 39.5002H84.2502ZM76.8556 26.2405C77.3241 27.1223 78.0133 28.236 78.8888 29.1116C79.7643 29.9871 80.8781 30.6763 81.7599 31.1448L76.0597 36.844C75.7061 37.1976 75.2472 37.4276 74.7521 37.4983L71.3195 37.9885C70.5569 38.0973 69.9031 37.4435 70.0119 36.6809L70.5021 33.2483C70.5728 32.7532 70.8028 32.2943 71.1564 31.9407L76.8556 26.2405ZM79.4191 23.677C80.3219 22.7744 81.7859 22.7743 82.6886 23.677L84.3234 25.3118C85.2261 26.2145 85.226 27.6785 84.3234 28.5813L82.8742 30.0305C82.7604 29.9742 82.6399 29.9132 82.5158 29.8479C81.6804 29.4081 80.6892 28.7908 79.9494 28.051C79.2096 27.3112 78.5923 26.32 78.1525 25.4846C78.0872 25.3605 78.0262 25.24 77.9699 25.1262L79.4191 23.677Z"/></svg>
-          </span>
-          <span>This note is in your <strong>Reminders</strong> queue.</span>
-        </div>
-        <button id="btnModalMarkReviewed" onclick="markReviewedFromModal()" class="px-3 py-1 bg-[#FE8A5F] text-[#000A3A] font-bold text-xs rounded-lg border border-[#000A3A] neo-shadow-pill neo-btn hover:brightness-105 flex items-center gap-1.5">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-          <span>Mark Done</span>
-        </button>
-      </div>
-
-      <!-- Active reminder banner if exists -->
-      <div id="modalReminderBanner" class="mt-3 p-2.5 bg-[#F0EFFF] border border-[#C9C9FD] rounded-xl flex items-center justify-between gap-2 hidden">
-        <div class="flex items-center gap-2 text-xs font-medium text-[#000A3A]">
-          <span class="w-4 h-4 flex items-center justify-center text-[#000A3A] flex-shrink-0">
             <svg class="w-4 h-4 text-current" viewBox="64 20 24 24" fill="currentColor"><path d="M78.5768 39.5002C78.8103 39.5003 78.9994 39.6895 78.9997 39.923C78.9997 39.9736 78.9913 40.0245 78.9723 40.0715C78.515 41.1992 77.3562 42.0002 75.9997 42.0002C74.6432 42.0001 73.4853 41.1991 73.028 40.0715C73.009 40.0245 72.9997 39.9737 72.9997 39.923C72.9999 39.6894 73.1899 39.5002 73.4235 39.5002H78.5768ZM75.9997 24.0002C79.2287 24.0002 81.9458 26.491 82.32 29.7941L82.6647 32.839C82.7505 33.5954 83.0577 34.307 83.5446 34.88C84.578 36.0964 83.7389 38.0002 82.1696 38.0002H69.8298C68.2606 38 67.4224 36.0963 68.4557 34.88C68.9425 34.307 69.2489 33.5953 69.3346 32.839L69.6794 29.7941C70.0536 26.491 72.7707 24.0002 75.9997 24.0002ZM71.7624 22.2892C72.1552 22.1583 72.5805 22.3701 72.7116 22.7629C72.8426 23.1558 72.6299 23.5811 72.237 23.7121L72.0827 23.7629C70.5152 24.2854 69.285 25.5157 68.7624 27.0832L68.7116 27.2375C68.5806 27.6304 68.1553 27.8431 67.7624 27.7121C67.3696 27.581 67.1578 27.1557 67.2887 26.7629L67.3395 26.6095C68.0114 24.594 69.5935 23.0119 71.6091 22.34L71.7624 22.2892ZM79.2887 22.7629C79.4199 22.3702 79.8442 22.1583 80.237 22.2892L80.3913 22.34C82.4067 23.0119 83.988 24.594 84.6598 26.6095L84.7116 26.7629C84.8426 27.1558 84.6299 27.5811 84.237 27.7121C83.8441 27.843 83.4197 27.6304 83.2887 27.2375L83.237 27.0832C82.7144 25.5157 81.4842 24.2854 79.9167 23.7629L79.7624 23.7121C79.3695 23.581 79.1578 23.1558 79.2887 22.7629Z" fill="currentColor"/></svg>
           </span>
-          <span id="modalReminderText">Reminder set for...</span>
+          <span id="modalReminderText" class="truncate">Reminder set for...</span>
         </div>
-        <button onclick="openReminderFromModal()" class="text-xs text-[#000A3A] font-semibold underline hover:opacity-80">
-          Edit
-        </button>
+        <div class="flex items-center gap-2 shrink-0">
+          <button onclick="openReminderFromModal()" class="text-xs text-[#6B696F] hover:text-[#000A3A] font-semibold underline">
+            Edit
+          </button>
+          <button onclick="clearReminderFromModal()" class="px-3 py-1 bg-[#FE8A5F] hover:bg-[#ff9c74] text-[#000A3A] font-bold text-xs rounded-lg border border-[#000A3A] neo-shadow-pill neo-btn flex items-center gap-1.5 transition">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            <span>Done, clear reminder</span>
+          </button>
+        </div>
       </div>
 
       <!-- Body: Editable Title & Excerpt/Content -->
@@ -1268,43 +1261,60 @@
           </div>
         </div>
 
-        <div class="flex-1 flex flex-col">
+        <div class="flex-1 flex flex-col min-h-0">
           <label class="text-[11px] font-bold text-[#6B696F] uppercase tracking-wider block mb-1">Content / Excerpt</label>
           <div class="relative flex-1 flex flex-col min-h-0">
-            <textarea id="noteDetailContentInput" rows="5" class="w-full flex-1 pl-3 pr-9 py-2 bg-[#FAF7F5] neo-border-card rounded-xl font-medium text-xs text-[#000A3A] focus:outline-none focus:bg-white resize-none leading-relaxed custom-scrollbar"></textarea>
+            <textarea id="noteDetailContentInput" oninput="autoResizeDetailContent(this)" onkeydown="handleContentEditorKeyDown(event)" class="w-full min-h-[160px] max-h-[360px] flex-1 pl-3 pr-9 py-2.5 bg-[#FAF7F5] neo-border-card rounded-xl font-medium text-sm text-[#000A3A] focus:outline-none focus:bg-white resize-none leading-relaxed custom-scrollbar"></textarea>
             <button type="button" onclick="copyDetailField('content')" title="Copy Content" class="absolute right-2 top-2.5 w-6 h-6 rounded-lg hover:bg-black/10 active:bg-black/15 flex items-center justify-center text-[#6B696F] hover:text-[#000A3A] transition cursor-pointer z-10">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
             </button>
           </div>
         </div>
+      </div>
 
-        <div>
-          <div class="flex items-center justify-between mb-1.5">
-            <label class="text-[11px] font-bold text-[#6B696F] uppercase tracking-wider">Select Tag</label>
-            <span id="selectedTagPreview" class="text-xs font-bold text-[#000A3A] bg-[#C9C9FD] border border-[#000A3A] px-2.5 py-0.5 rounded-lg shadow-none">No Tag</span>
-          </div>
-          
-          <input type="hidden" id="noteDetailTagInput" value="" />
+      <!-- Compact Note Tags Bar (Only shows selected tags for this note + Add Tag button) -->
+      <div id="noteDetailTagsSection" class="mt-3 relative select-none">
+        <input type="hidden" id="noteDetailTagInput" value="" />
+        <div class="flex items-center justify-between gap-2 p-1.5 bg-[#FAF7F5] neo-border-card rounded-xl">
+          <div class="flex items-center gap-1.5 min-w-0 flex-1 overflow-visible">
+            <span class="text-[10px] font-extrabold text-[#6B696F] uppercase tracking-wider px-1.5 select-none shrink-0 flex items-center gap-1">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>
+              <span>Tags</span>
+            </span>
 
-          <!-- Tags Chips Container & + Button -->
-          <div class="flex items-center gap-1.5 flex-wrap p-2.5 bg-[#FAF7F5] neo-border-card rounded-xl">
-            <div id="noteDetailTagsChips" class="flex items-center gap-1.5 flex-wrap">
-              <!-- Dynamically populated chips -->
+            <!-- Chips container: ONLY displays this note's tags -->
+            <div id="noteDetailTagsChips" class="flex items-center gap-1.5 flex-wrap min-w-0">
+              <!-- Dynamically populated: No tags or selected chips + +N more -->
             </div>
+          </div>
 
-            <!-- Add Tag Inline Button -->
-            <button type="button" id="btnToggleAddTagInline" onclick="toggleInlineNewTagInput(true)" class="px-2.5 py-1 bg-white hover:bg-zinc-100 border border-zinc-300 hover:border-[#000A3A] rounded-lg text-xs font-semibold text-[#000A3A] flex items-center gap-1 transition shadow-none cursor-pointer" title="Create new tag for this note">
+          <!-- Add Tag Trigger & Dropdown -->
+          <div class="relative shrink-0">
+            <button type="button" id="btnOpenTagPicker" onclick="toggleTagPickerDropdown(event)" class="px-2 py-0.5 bg-white hover:bg-zinc-100 border border-zinc-300 hover:border-[#000A3A] rounded-lg text-xs font-bold text-[#000A3A] flex items-center gap-1 transition shadow-none cursor-pointer" title="Add or manage tags">
               <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-              <span>New</span>
+              <span>Add Tag</span>
             </button>
 
-            <!-- Inline Creator Input (Hidden initially) -->
-            <div id="inlineNewTagBox" class="hidden items-center gap-1.5">
-              <input id="inlineNewTagInput" type="text" placeholder="Tag name..." class="px-2.5 py-1 text-xs font-medium bg-white border border-[#000A3A] rounded-lg w-28 text-[#000A3A] focus:outline-none" onkeydown="if(event.key==='Enter') submitInlineNewTag()" />
-              <button type="button" onclick="submitInlineNewTag()" class="px-2.5 py-1 text-xs font-bold bg-[#000A3A] hover:bg-[#000A3A]/90 text-white rounded-lg transition shadow-none cursor-pointer">
-                Add
-              </button>
-              <button type="button" onclick="toggleInlineNewTagInput(false)" class="text-xs text-[#6B696F] hover:text-[#000A3A] font-bold px-1 cursor-pointer">✕</button>
+            <!-- Tag Picker Dropdown (Never clipped, opens above) -->
+            <div id="tagPickerDropdown" class="hidden absolute bottom-full right-0 mb-2 w-64 bg-white neo-border-card neo-shadow-modal rounded-xl p-3 z-50 flex-col gap-2 shadow-2xl">
+              <div class="flex items-center justify-between pb-1.5 border-b border-[#000A3A]/10">
+                <span class="text-[11px] font-bold text-[#000A3A]">Manage Tags</span>
+                <button type="button" onclick="closeTagPickerDropdown()" class="text-xs text-[#6B696F] hover:text-[#000A3A] font-bold px-1 cursor-pointer">✕</button>
+              </div>
+
+              <!-- Quick Tag Creator -->
+              <div class="flex items-center gap-1.5">
+                <input id="inlineNewTagInput" type="text" placeholder="Create new tag..." class="flex-1 px-2.5 py-1 text-xs bg-[#FAF7F5] border border-zinc-300 focus:border-[#000A3A] rounded-lg text-[#000A3A] focus:outline-none" onkeydown="if(event.key==='Enter') submitInlineNewTag()" />
+                <button type="button" onclick="submitInlineNewTag()" class="px-2.5 py-1 text-xs font-bold bg-[#000A3A] hover:bg-[#000A3A]/90 text-white rounded-lg transition cursor-pointer">
+                  Add
+                </button>
+              </div>
+
+              <!-- Available Known Tags List -->
+              <div class="text-[10px] font-bold text-[#6B696F] uppercase tracking-wider mt-1">Available Tags</div>
+              <div id="tagPickerAvailableChips" class="flex items-center gap-1.5 flex-wrap max-h-36 overflow-y-auto custom-scrollbar p-0.5">
+                <!-- Dynamically populated tags to toggle -->
+              </div>
             </div>
           </div>
         </div>
@@ -1797,7 +1807,7 @@
             <img src="../assets/logo.png" alt="IdeaDrop Logo" class="w-24 h-24 object-contain" />
             <div>
               <h3 class="font-display font-bold text-lg text-[#000A3A]">IdeaDrop Desktop</h3>
-              <p id="aboutAppVersion" class="text-xs text-[#FE8A5F] font-bold">v1.0.2</p>
+              <p id="aboutAppVersion" class="text-xs text-[#FE8A5F] font-bold">v1.0.3</p>
             </div>
             <p class="text-xs text-[#6B696F] max-w-md leading-relaxed">
               A lightning-fast thought capture & review notebook designed for focus, delightful tactile interactions, and offline privacy.
@@ -1808,7 +1818,7 @@
           <div class="p-4 bg-[#FAF7F5] neo-border-card rounded-2xl flex items-center justify-between gap-4">
             <div class="flex flex-col gap-0.5">
               <span class="text-xs font-bold text-[#000A3A]">Software Updates</span>
-              <span id="updateStatusText" class="text-xs text-[#6B696F]">Version 1.0.2 is installed</span>
+              <span id="updateStatusText" class="text-xs text-[#6B696F]">Version 1.0.3 is installed</span>
             </div>
             <div class="flex items-center gap-2">
               <button id="btnCheckUpdate" onclick="handleManualCheckUpdate()" class="px-4 py-1.5 text-xs font-bold bg-white hover:bg-zinc-50 neo-border-card neo-shadow-pill rounded-xl neo-btn text-[#000A3A] transition flex items-center gap-1.5 cursor-pointer">
@@ -1840,7 +1850,7 @@
       <div class="px-6 py-3 border-t border-[#000A3A] bg-[#FAF7F5] flex items-center justify-between shrink-0">
         <div class="flex items-center gap-2">
           <span class="text-[11px] font-bold text-[#000A3A] uppercase tracking-wider">IdeaDrop Desktop</span>
-          <span id="settingsFooterVersion" class="text-[11px] font-semibold text-[#6B696F]">v1.0.2</span>
+          <span id="settingsFooterVersion" class="text-[11px] font-semibold text-[#6B696F]">v1.0.3</span>
         </div>
         <div class="flex items-center gap-3">
           <span class="text-[11px] font-medium text-[#6B696F]">All settings save automatically</span>
@@ -1969,12 +1979,12 @@
           <div>
             <div class="flex items-center gap-2 flex-wrap">
               <h3 class="font-display font-bold text-lg text-[#000A3A] leading-tight">Update Available!</h3>
-              <span id="updateModalNewVersionBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#FE8A5F] text-[#000A3A] border border-[#000A3A]">v1.0.2</span>
+              <span id="updateModalNewVersionBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#FE8A5F] text-[#000A3A] border border-[#000A3A]">v1.0.3</span>
             </div>
             <p id="updateModalCurrentVersionText" class="text-xs text-[#6B696F] mt-0.5">Currently installed: v1.0.1</p>
           </div>
         </div>
-        <button onclick="closeUpdateAvailableModal()" class="w-8 h-8 rounded-xl neo-border-pill hover:bg-zinc-100 flex items-center justify-center font-bold text-xs text-[#000A3A] neo-btn cursor-pointer" title="Close">✕</button>
+        <button onclick="handleUpdateModalDismiss()" class="w-8 h-8 rounded-xl neo-border-pill hover:bg-zinc-100 flex items-center justify-center font-bold text-xs text-[#000A3A] neo-btn cursor-pointer" title="Close">✕</button>
       </div>
 
       <!-- Body / Release Summary -->
@@ -2499,7 +2509,7 @@
           bodyEl.classList.remove('bg-transparent');
           bodyEl.classList.add('bg-[#EFECE6]');
         }
-        initAppUpdateWorkflow('1.0.2');
+        initAppUpdateWorkflow('1.0.3');
       }
 
 
@@ -2854,8 +2864,8 @@
           if (!n.archived) return false;
         } else if (currentTab === 'review') {
           if (n.archived) return false;
-          // In Reminders queue: needs review or has active reminder
-          if (!n.needsReview && !isNoteReminderActive(n)) return false;
+          // In Reminders tab: show notes with active reminders
+          if (!isNoteReminderActive(n)) return false;
         } else {
           // Home stream: show all active notes
           if (n.archived) return false;
@@ -3030,16 +3040,16 @@
         </div>
       `;
 
-      // Review action button for cards in the Review tab (Positioned at bottom right)
-      let reviewActionBottomHtml = '';
+      // Reminder action button for cards in the Reminders tab (Positioned at bottom right)
+      let reminderActionBottomHtml = '';
       if (currentTab === 'review') {
-        reviewActionBottomHtml = `
+        reminderActionBottomHtml = `
           <div class="flex items-center justify-end mt-2.5 pt-2 border-t border-[#000A3A]/10">
-            <button onclick="markNoteReviewed(${note.id}, event)" title="Dismiss / Mark Done" class="px-3 py-1 bg-[#FE8A5F] hover:bg-[#ff9c74] text-[#000A3A] font-bold text-xs rounded-xl neo-border-card neo-shadow-pill neo-btn flex items-center gap-1.5 transition">
+            <button onclick="clearNoteReminder(${note.id}, event)" title="Done, clear reminder" class="px-3 py-1 bg-[#FE8A5F] hover:bg-[#ff9c74] text-[#000A3A] font-bold text-xs rounded-xl neo-border-card neo-shadow-pill neo-btn flex items-center gap-1.5 transition">
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#000A3A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                 <polyline points="20 6 9 17 4 12"></polyline>
               </svg>
-              <span>Mark Done</span>
+              <span>Done, clear reminder</span>
             </button>
           </div>
         `;
@@ -3052,11 +3062,20 @@
         </span>
       `).join('') : '';
 
+      // Neo-Brutalist Orange Tag/Ribbon for unreviewed notes
+      const reviewBadgeHtml = note.needsReview ? `
+        <span class="inline-flex items-center gap-1 px-2 py-0.5 bg-[#FE8A5F] text-[#000A3A] border border-[#000A3A] rounded-lg text-[10px] font-black uppercase tracking-wider shadow-[1px_1px_0px_#000A3A]" title="Needs Review">
+          <svg class="w-2.5 h-2.5 fill-current" viewBox="64 20 24 24"><path d="M84.2502 39.5002C84.6644 39.5002 85.0002 39.836 85.0002 40.2502C85.0002 40.6644 84.6644 41.0002 84.2502 41.0002H75.5002C75.0859 41.0002 74.7502 40.6644 74.7502 40.2502C74.7502 39.836 75.0859 39.5002 75.5002 39.5002H84.2502ZM76.8556 26.2405C77.3241 27.1223 78.0133 28.236 78.8888 29.1116C79.7643 29.9871 80.8781 30.6763 81.7599 31.1448L76.0597 36.844C75.7061 37.1976 75.2472 37.4276 74.7521 37.4983L71.3195 37.9885C70.5569 38.0973 69.9031 37.4435 70.0119 36.6809L70.5021 33.2483C70.5728 32.7532 70.8028 32.2943 71.1564 31.9407L76.8556 26.2405ZM79.4191 23.677C80.3219 22.7744 81.7859 22.7743 82.6886 23.677L84.3234 25.3118C85.2261 26.2145 85.226 27.6785 84.3234 28.5813L82.8742 30.0305C82.7604 29.9742 82.6399 29.9132 82.5158 29.8479C81.6804 29.4081 80.6892 28.7908 79.9494 28.051C79.2096 27.3112 78.5923 26.32 78.1525 25.4846C78.0872 25.3605 78.0262 25.24 77.9699 25.1262L79.4191 23.677Z"/></svg>
+          <span>Review</span>
+        </span>
+      ` : '';
+
       card.innerHTML = `
         <div class="flex-1 flex flex-col">
           <div class="flex items-start justify-between gap-2 mb-2 min-w-0">
-            <!-- Tag & Timestamp -->
+            <!-- Review Badge, Tag & Timestamp -->
             <div class="flex items-center gap-1.5 flex-wrap min-w-0 flex-1">
+              ${reviewBadgeHtml}
               ${tagBadgeHtml}
               <span class="text-xs text-[#6B696F] font-normal note-time-label shrink-0" data-note-id="${note.id}">${escapeHtml(getNoteTimeDisplay(note))}</span>
             </div>
@@ -3092,8 +3111,8 @@
           ` : ''}
         </div>
 
-        <!-- Bottom Review Action for Review Tab -->
-        ${reviewActionBottomHtml}
+        <!-- Bottom Action for Reminders Tab -->
+        ${reminderActionBottomHtml}
       `;
 
       return card;
@@ -3280,7 +3299,6 @@
 
       setTimeout(() => {
         note.archived = true;
-        note.pinned = false;
         persistNotes();
         renderNotes();
         showToast("Note moved to Archive!", ICONS.bookmarkSolid);
@@ -3887,6 +3905,11 @@
     }
 
     function onBottomInputKey(e) {
+      if (e.key === ' ' && e.target.selectionStart === 1 && (e.target.value === '-' || e.target.value === '*')) {
+        e.preventDefault();
+        e.target.value = '• ';
+        return;
+      }
       if (e.key === 'Enter') {
         submitBottomQuickNote();
       }
@@ -4063,7 +4086,7 @@
 
     function updateSidebarCounts() {
       const homeCount = notes.filter(n => !n.archived).length;
-      const reviewCount = notes.filter(n => !n.archived && (n.needsReview || isNoteReminderActive(n))).length;
+      const reviewCount = notes.filter(n => !n.archived && isNoteReminderActive(n)).length;
       const archiveCount = notes.filter(n => n.archived).length;
 
       const homeBadge = document.getElementById('homeCountBadge');
@@ -4715,7 +4738,7 @@
       const archivedNotesEl = document.getElementById('statArchivedNotes');
 
       const total = notes.length;
-      const inReview = notes.filter(n => !n.archived && (n.needsReview || isNoteReminderActive(n))).length;
+      const inReview = notes.filter(n => !n.archived && isNoteReminderActive(n)).length;
       const pinned = notes.filter(n => !n.archived && n.pinned).length;
       const archived = notes.filter(n => n.archived).length;
 
@@ -5208,7 +5231,7 @@
     // ==========================================
     let currentUpdateState = 'idle'; // 'idle' | 'checking' | 'available' | 'downloading' | 'downloaded' | 'error'
     let availableUpdateInfo = null;
-    let appCurrentVersion = '1.0.2';
+    let appCurrentVersion = '1.0.3';
 
     // Clean SVG icons for changelog features
     const CHANGELOG_ICONS = {
@@ -5223,6 +5246,40 @@
 
     // Built-in rich highlights for versions (fallback & offline & instant display)
     const CHANGELOG_DATA = {
+      '1.0.3': {
+        title: "Smart Auto Bullets, Archive State & Editor Polish",
+        date: "October 2026",
+        features: [
+          {
+            icon: CHANGELOG_ICONS.zap,
+            badge: "Productivity",
+            badgeColor: "bg-[#FE8A5F]",
+            title: "Smart Auto Bullets & Numbered Lists",
+            description: "Type `- ` or `* ` to start bullets automatically. Press Enter to continue, or Enter again on an empty item to cancel and exit."
+          },
+          {
+            icon: CHANGELOG_ICONS.layers,
+            badge: "Workflow",
+            badgeColor: "bg-[#C9C9FD]",
+            title: "Archive State & Pin Preservation",
+            description: "Archived notes keep their pinned state, tags, and reminders across all tabs. Note modal stays open when archiving so you remain in control."
+          },
+          {
+            icon: CHANGELOG_ICONS.tag,
+            badge: "UI Polish",
+            badgeColor: "bg-[#FFE600]",
+            title: "Hover-Bridged Tags Popover",
+            description: "The +N tags popover now stays open seamlessly on hover or click, allowing you to delete multiple tags without accidental closing."
+          },
+          {
+            icon: CHANGELOG_ICONS.target,
+            badge: "Editor",
+            badgeColor: "bg-emerald-100",
+            title: "Flexible Auto-Resizing Content Box",
+            description: "Editor dynamically expands with your text up to a balanced limit, with smooth internal scrolling for longer notes."
+          }
+        ]
+      },
       '1.0.2': {
         title: "Sidebar Scaling, Drag & Drop Polish & Font Accessibility",
         date: "October 2026",
@@ -5470,8 +5527,8 @@
       const primaryBtnText = document.getElementById('btnUpdateModalPrimaryText');
       const spinner = document.getElementById('btnUpdateModalSpinner');
 
-      const latestVer = (availableUpdateInfo && availableUpdateInfo.latestVersion) ? availableUpdateInfo.latestVersion : '1.0.2';
-      const currentVer = appCurrentVersion || '1.0.1';
+      const latestVer = (availableUpdateInfo && availableUpdateInfo.latestVersion) ? availableUpdateInfo.latestVersion : '1.0.3';
+      const currentVer = appCurrentVersion || '1.0.3';
 
       if (badge) badge.textContent = `v${latestVer}`;
       if (currentVerText) currentVerText.textContent = `Currently installed: v${currentVer}`;
@@ -5579,7 +5636,7 @@
         setTimeout(() => {
           handleUpdaterStatusEvent({ status: 'downloading', percent: 60 });
           setTimeout(() => {
-            handleUpdaterStatusEvent({ status: 'downloaded', version: availableUpdateInfo?.latestVersion || '1.0.2' });
+            handleUpdaterStatusEvent({ status: 'downloaded', version: availableUpdateInfo?.latestVersion || '1.0.3' });
           }, 1200);
         }, 600);
       }
@@ -5639,21 +5696,53 @@
       const modal = document.getElementById('whatsNewModal');
       if (modal) modal.classList.add('hidden');
       updateModalOpenClass();
+
+      // Ensure current version is recorded as seen when user closes the modal
+      try {
+        if (appCurrentVersion) {
+          localStorage.setItem('ideadrop_last_seen_version', appCurrentVersion);
+          if (typeof appSettings === 'object' && appSettings) {
+            appSettings.lastSeenVersion = appCurrentVersion;
+            if (typeof saveAppSettings === 'function') saveAppSettings();
+          }
+        }
+      } catch (_) {}
     }
 
     function checkWhatsNewOnStartup(currentVersion) {
+      if (!currentVersion) return false;
       try {
-        const lastSeen = localStorage.getItem('ideadrop_last_seen_version');
+        // Read from appSettings (disk file) first, then fallback to localStorage
+        const fileSeen = (typeof appSettings === 'object' && appSettings && appSettings.lastSeenVersion) ? appSettings.lastSeenVersion : null;
+        const localSeen = localStorage.getItem('ideadrop_last_seen_version');
+        const lastSeen = fileSeen || localSeen;
+
         if (lastSeen) {
-          if (isNewerVersion(currentVersion, lastSeen)) {
-            // New version detected! Show What's New modal
-            openWhatsNewModal(currentVersion);
+          // If already marked as seen for this version (or higher), do not show!
+          if (!isNewerVersion(currentVersion, lastSeen)) {
+            // Keep both in sync
             localStorage.setItem('ideadrop_last_seen_version', currentVersion);
-            return true;
+            if (typeof appSettings === 'object' && appSettings && appSettings.lastSeenVersion !== currentVersion) {
+              appSettings.lastSeenVersion = currentVersion;
+              if (typeof saveAppSettings === 'function') saveAppSettings();
+            }
+            return false;
           }
-        } else {
-          // Fresh install: save current version without interrupting initial onboarding
+          // New version detected! Show What's New modal and immediately mark it as seen everywhere
+          openWhatsNewModal(currentVersion);
           localStorage.setItem('ideadrop_last_seen_version', currentVersion);
+          if (typeof appSettings === 'object' && appSettings) {
+            appSettings.lastSeenVersion = currentVersion;
+            if (typeof saveAppSettings === 'function') saveAppSettings();
+          }
+          return true;
+        } else {
+          // Fresh install: save current version immediately without interrupting onboarding
+          localStorage.setItem('ideadrop_last_seen_version', currentVersion);
+          if (typeof appSettings === 'object' && appSettings) {
+            appSettings.lastSeenVersion = currentVersion;
+            if (typeof saveAppSettings === 'function') saveAppSettings();
+          }
         }
       } catch (_) {}
       return false;
@@ -5855,7 +5944,7 @@
     // ------------------------------------------
     // Developer Testing Helpers (Console / Preview)
     // ------------------------------------------
-    window.testUpdateAvailableModal = (fakeVersion = '1.0.2') => {
+    window.testUpdateAvailableModal = (fakeVersion = '1.0.3') => {
       availableUpdateInfo = {
         success: true,
         currentVersion: appCurrentVersion || '1.0.1',
@@ -5995,7 +6084,7 @@
               const archivedNotesEl = document.getElementById('statArchivedNotes');
 
               if (totalNotesEl) totalNotesEl.innerText = notes.length;
-              if (reviewNotesEl) reviewNotesEl.innerText = notes.filter(n => !n.archived && (n.needsReview || isNoteReminderActive(n))).length;
+              if (reviewNotesEl) reviewNotesEl.innerText = notes.filter(n => !n.archived && isNoteReminderActive(n)).length;
               if (pinnedNotesEl) pinnedNotesEl.innerText = notes.filter(n => !n.archived && n.pinned).length;
               if (archivedNotesEl) archivedNotesEl.innerText = notes.filter(n => n.archived).length;
 
@@ -6114,39 +6203,249 @@
       return tagList;
     }
 
+    function autoResizeDetailContent(el) {
+      if (!el) return;
+      el.style.height = 'auto';
+      const nextHeight = Math.min(Math.max(el.scrollHeight, 160), 360);
+      el.style.height = nextHeight + 'px';
+    }
+
+    function insertTextAtCursor(textarea, text, selectStart, selectEnd) {
+      if (!textarea) return;
+      textarea.focus();
+      const start = selectStart != null ? selectStart : textarea.selectionStart;
+      const end = selectEnd != null ? selectEnd : textarea.selectionEnd;
+
+      textarea.setSelectionRange(start, end);
+
+      let success = false;
+      try {
+        if (text === '') {
+          success = document.execCommand('delete', false, null);
+        } else {
+          success = document.execCommand('insertText', false, text);
+        }
+      } catch (err) {
+        success = false;
+      }
+
+      if (!success) {
+        textarea.setRangeText(text, start, end, 'end');
+        textarea.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      autoResizeDetailContent(textarea);
+    }
+
+    function handleContentEditorKeyDown(e) {
+      const textarea = e.target;
+      if (!textarea) return;
+
+      const start = textarea.selectionStart;
+      const end = textarea.selectionEnd;
+      const val = textarea.value;
+
+      // TAB KEY: Indent with 2 spaces inside editor
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        insertTextAtCursor(textarea, '  ');
+        return;
+      }
+
+      // 1. SPACE KEY: Convert leading "- " or "* " to "• "
+      if (e.key === ' ' && start === end) {
+        const lineStart = val.lastIndexOf('\n', start - 1) + 1;
+        const textBefore = val.substring(lineStart, start);
+        const bulletPrefixMatch = textBefore.match(/^(\s*)([-*])$/);
+        if (bulletPrefixMatch) {
+          e.preventDefault();
+          const indent = bulletPrefixMatch[1];
+          insertTextAtCursor(textarea, `${indent}• `, lineStart, start);
+          return;
+        }
+      }
+
+      // 2. BACKSPACE KEY: Revert "• " back to "- " if cursor is right after bullet
+      if (e.key === 'Backspace' && start === end) {
+        const lineStart = val.lastIndexOf('\n', start - 1) + 1;
+        const textBefore = val.substring(lineStart, start);
+        const bulletMatch = textBefore.match(/^(\s*)• $/);
+        if (bulletMatch) {
+          e.preventDefault();
+          const indent = bulletMatch[1];
+          insertTextAtCursor(textarea, `${indent}- `, lineStart, start);
+          return;
+        }
+      }
+
+      // 3. ENTER KEY: Smart Bullets and Numbers
+      if (e.key === 'Enter' && !e.shiftKey && start === end) {
+        const lineStart = val.lastIndexOf('\n', start - 1) + 1;
+        let lineEnd = val.indexOf('\n', start);
+        if (lineEnd === -1) lineEnd = val.length;
+
+        const fullLine = val.substring(lineStart, lineEnd);
+
+        // Pattern for Bullets (•, -, *)
+        const bulletMatch = fullLine.match(/^(\s*)([•\-\*])(\s*)(.*)$/);
+
+        // Pattern for Numbered lists: 1., 1), 1-, etc. (Western digits and Arabic digits ٠-٩)
+        const numberMatch = fullLine.match(/^(\s*)([0-9]+|[٠-٩]+)([\.\)\-])(\s*)(.*)$/);
+
+        // Priority 1: Bullet list
+        if (bulletMatch) {
+          const indent = bulletMatch[1];
+          const symbol = bulletMatch[2];
+          const hasSpaceAfterSymbol = bulletMatch[3].length > 0;
+          const content = bulletMatch[4].trim();
+
+          if (!hasSpaceAfterSymbol && content.length > 0) {
+            // Not a list item (e.g. "-5" or "*bold*")
+          } else {
+            // Empty bullet -> cancel and turn into clean blank line
+            if (!content) {
+              e.preventDefault();
+              insertTextAtCursor(textarea, '', lineStart, lineEnd);
+              return;
+            }
+
+            // Bullet with content -> create next bullet
+            e.preventDefault();
+            const nextSymbol = (symbol === '-' || symbol === '*') ? '•' : symbol;
+            insertTextAtCursor(textarea, `\n${indent}${nextSymbol} `, start, end);
+            return;
+          }
+        }
+
+        // Priority 2: Numbered list
+        if (numberMatch) {
+          const indent = numberMatch[1];
+          const rawNum = numberMatch[2];
+          const delim = numberMatch[3];
+          const hasSpaceAfterDelim = numberMatch[4].length > 0;
+          const content = numberMatch[5].trim();
+
+          if (!hasSpaceAfterDelim && content.length > 0) {
+            // Not a numbered list (e.g. "3.14" or "2024-05")
+          } else {
+            // Empty number -> cancel and turn into clean blank line
+            if (!content) {
+              e.preventDefault();
+              insertTextAtCursor(textarea, '', lineStart, lineEnd);
+              return;
+            }
+
+            // Number with content -> increment number and create next item
+            e.preventDefault();
+            const isArabic = /[٠-٩]/.test(rawNum);
+            let nextNumStr;
+            if (isArabic) {
+              const western = rawNum.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+              const nextVal = parseInt(western, 10) + 1;
+              nextNumStr = String(nextVal).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+            } else {
+              const nextVal = parseInt(rawNum, 10) + 1;
+              nextNumStr = String(nextVal);
+            }
+
+            insertTextAtCursor(textarea, `\n${indent}${nextNumStr}${delim} `, start, end);
+            return;
+          }
+        }
+      }
+    }
+
+    let isTagPickerOpen = false;
+    let isTagsMoreOpen = false;
+
+    function toggleTagsMorePopover(e) {
+      if (e) {
+        e.stopPropagation();
+        e.preventDefault();
+      }
+      isTagsMoreOpen = !isTagsMoreOpen;
+      renderNoteDetailTags();
+    }
+
+    function closeTagsMorePopover() {
+      if (!isTagsMoreOpen) return;
+      isTagsMoreOpen = false;
+      renderNoteDetailTags();
+    }
+
+    function toggleTagPickerDropdown(e) {
+      if (e) {
+        e.stopPropagation();
+        e.preventDefault();
+      }
+      isTagPickerOpen = !isTagPickerOpen;
+      const dropdown = document.getElementById('tagPickerDropdown');
+      if (dropdown) {
+        if (isTagPickerOpen) {
+          dropdown.classList.remove('hidden');
+          dropdown.classList.add('flex');
+          renderTagPickerAvailableChips();
+          const input = document.getElementById('inlineNewTagInput');
+          if (input) setTimeout(() => input.focus(), 60);
+        } else {
+          dropdown.classList.add('hidden');
+          dropdown.classList.remove('flex');
+        }
+      }
+    }
+
+    function closeTagPickerDropdown() {
+      isTagPickerOpen = false;
+      const dropdown = document.getElementById('tagPickerDropdown');
+      if (dropdown) {
+        dropdown.classList.add('hidden');
+        dropdown.classList.remove('flex');
+      }
+    }
+
+    function removeDetailTag(tag, e) {
+      if (e) {
+        e.stopPropagation();
+        e.preventDefault();
+      }
+      const clean = (tag || '').trim().replace(/^#+/, '');
+      const idx = selectedDetailTags.findIndex(t => t.toLowerCase() === clean.toLowerCase());
+      if (idx !== -1) {
+        selectedDetailTags.splice(idx, 1);
+        SoundEngine.playClick?.();
+        if (selectedDetailTags.length <= 3) {
+          isTagsMoreOpen = false;
+        } else {
+          isTagsMoreOpen = true;
+        }
+        renderNoteDetailTags(selectedDetailTags);
+        if (isTagPickerOpen) renderTagPickerAvailableChips();
+      }
+    }
+
+    function renderTagPickerAvailableChips() {
+      const container = document.getElementById('tagPickerAvailableChips');
+      if (!container) return;
+      const allTags = getAllKnownTags();
+      if (allTags.length === 0) {
+        container.innerHTML = `<span class="text-xs text-[#6B696F] italic py-1">No tags yet. Type above to create one.</span>`;
+        return;
+      }
+      container.innerHTML = allTags.map(tag => {
+        const isSelected = selectedDetailTags.some(t => t.toLowerCase() === tag.toLowerCase());
+        const activeClass = isSelected 
+          ? 'bg-[#000A3A] text-white border-[#000A3A] font-bold shadow-[1px_1px_0px_#000A3A]' 
+          : 'bg-white hover:bg-zinc-100 text-[#000A3A] border-zinc-300 hover:border-[#000A3A] font-medium';
+        return `
+          <button type="button" onclick="toggleDetailTag('${escapeHtml(tag)}', event)" class="inline-flex items-center rounded-lg border text-xs px-2.5 py-0.5 transition-all select-none cursor-pointer ${activeClass}" title="#${escapeHtml(tag)}">
+            #${escapeHtml(tag)}
+          </button>
+        `;
+      }).join('');
+    }
+
     function updateNoteDetailModalTagsUi() {
-      const container = document.getElementById('noteDetailTagBadgesContainer');
-      const singleBadge = document.getElementById('noteDetailTagBadge');
-      const preview = document.getElementById('selectedTagPreview');
       const hiddenInput = document.getElementById('noteDetailTagInput');
-
       if (hiddenInput) hiddenInput.value = selectedDetailTags.join(', ');
-
-      if (container) {
-        if (selectedDetailTags.length === 0) {
-          container.innerHTML = '';
-          if (singleBadge) singleBadge.style.display = 'none';
-        } else {
-          container.innerHTML = selectedDetailTags.map(tag => `
-            <span class="px-2.5 py-0.5 bg-[#C9C9FD] border border-[#000A3A] rounded-lg text-xs font-semibold text-[#000A3A] truncate max-w-[120px]" title="#${escapeHtml(tag)}">
-              #${escapeHtml(tag)}
-            </span>
-          `).join('');
-        }
-      }
-
-      if (preview) {
-        if (selectedDetailTags.length === 0) {
-          preview.innerText = 'No Tags';
-          preview.className = 'text-xs font-bold text-[#6B696F] bg-zinc-100 border border-zinc-300 px-2.5 py-0.5 rounded-lg';
-        } else if (selectedDetailTags.length === 1) {
-          preview.innerText = `#${selectedDetailTags[0]}`;
-          preview.className = 'text-xs font-bold text-[#000A3A] bg-[#C9C9FD] border border-[#000A3A] px-2.5 py-0.5 rounded-lg shadow-none';
-        } else {
-          preview.innerText = `${selectedDetailTags.length} tags selected`;
-          preview.className = 'text-xs font-bold text-[#000A3A] bg-[#C9C9FD] border border-[#000A3A] px-2.5 py-0.5 rounded-lg shadow-none';
-        }
-      }
     }
 
     function renderNoteDetailTags(initialTags) {
@@ -6161,28 +6460,59 @@
 
       const container = document.getElementById('noteDetailTagsChips');
       if (!container) return;
-      const allTags = getAllKnownTags();
 
-      if (allTags.length === 0) {
-        container.innerHTML = `<span class="text-xs text-[#6B696F] italic py-0.5">No custom tags yet. Click "+ New" to add one.</span>`;
+      // Only display the tags that belong to this note!
+      if (selectedDetailTags.length === 0) {
+        container.innerHTML = `<span class="text-xs text-[#6B696F]/80 italic py-0.5 select-none font-medium">No tags</span>`;
         return;
       }
 
-      container.innerHTML = allTags.map(tag => {
-        const isSelected = selectedDetailTags.some(t => t.toLowerCase() === tag.toLowerCase());
-        const activeClass = isSelected 
-          ? 'bg-[#000A3A] text-white border-[#000A3A] font-bold shadow-[1px_1px_0px_#000A3A]' 
-          : 'bg-white hover:bg-zinc-100 text-[#000A3A] border-zinc-300 hover:border-[#000A3A] font-medium';
-        const checkIcon = isSelected ? '<span class="mr-1 text-[11px] font-black text-[#FE8A5F]">✓</span>' : '';
-        return `
-          <button type="button" onclick="toggleDetailTag('${escapeHtml(tag)}')" class="inline-flex items-center rounded-lg border text-xs px-2.5 py-0.5 transition-all select-none cursor-pointer ${activeClass}">
-            ${checkIcon}#${escapeHtml(tag)}
-          </button>
+      // Show up to 3 selected tags in the bar, and if more, show "+N more"
+      const MAX_VISIBLE = 3;
+      const visibleTags = selectedDetailTags.slice(0, MAX_VISIBLE);
+      const otherTags = selectedDetailTags.slice(MAX_VISIBLE);
+
+      const renderSelectedChip = (tag) => `
+        <span class="inline-flex items-center gap-1 rounded-lg border border-[#000A3A] text-xs px-2 py-0.5 bg-[#000A3A] text-white font-bold shadow-[1px_1px_0px_#000A3A] select-none shrink-0" title="#${escapeHtml(tag)}">
+          <span>#${escapeHtml(tag)}</span>
+          <button type="button" onclick="removeDetailTag('${escapeHtml(tag)}', event)" class="hover:text-[#FE8A5F] text-[10px] font-black px-0.5 transition cursor-pointer" title="Remove tag">✕</button>
+        </span>
+      `;
+
+      let html = visibleTags.map(renderSelectedChip).join('');
+
+      if (otherTags.length > 0) {
+        const otherNames = otherTags.map(t => `#${t}`).join(', ');
+        const isOpen = isTagsMoreOpen;
+        html += `
+          <div class="relative group/tagsMore shrink-0">
+            <button type="button" id="btnTagsMoreTrigger" onclick="toggleTagsMorePopover(event)" class="inline-flex items-center gap-1 rounded-lg border border-[#000A3A] text-xs px-2 py-0.5 bg-[#EEEDFE] hover:bg-[#C9C9FD] text-[#000A3A] font-bold shadow-[1px_1px_0px_#000A3A] select-none cursor-pointer" title="More tags: ${escapeHtml(otherNames)}">
+              <span>+${otherTags.length} more</span>
+            </button>
+            <div id="tagsMorePopover" class="absolute bottom-full left-0 mb-2 ${isOpen ? 'flex' : 'hidden group-hover/tagsMore:flex'} flex-col gap-1.5 p-2.5 bg-white neo-border-card neo-shadow-modal rounded-xl z-50 min-w-[160px] max-w-[260px] shadow-2xl">
+              <!-- Invisible bridge covering the 8px hover gap so mouse movement never breaks hover -->
+              <div class="absolute -bottom-3 left-0 right-0 h-3 pointer-events-auto"></div>
+
+              <div class="text-[10px] font-black text-[#6B696F] uppercase tracking-wider pb-1 border-b border-[#000A3A]/10">
+                Other tags (${otherTags.length})
+              </div>
+              <div class="flex items-center gap-1.5 flex-wrap pt-0.5 max-h-36 overflow-y-auto custom-scrollbar">
+                ${otherTags.map(renderSelectedChip).join('')}
+              </div>
+            </div>
+          </div>
         `;
-      }).join('');
+      }
+
+      container.innerHTML = html;
+      if (isTagPickerOpen) renderTagPickerAvailableChips();
     }
 
-    function toggleDetailTag(tag) {
+    function toggleDetailTag(tag, e) {
+      if (e) {
+        e.stopPropagation();
+        e.preventDefault();
+      }
       const clean = (tag || '').trim().replace(/^#+/, '');
       if (!clean) return;
       const idx = selectedDetailTags.findIndex(t => t.toLowerCase() === clean.toLowerCase());
@@ -6193,34 +6523,11 @@
       }
       SoundEngine.playClick?.();
       renderNoteDetailTags(selectedDetailTags);
+      if (isTagPickerOpen) renderTagPickerAvailableChips();
     }
 
     function selectDetailTag(tag) {
       toggleDetailTag(tag);
-    }
-
-    function toggleInlineNewTagInput(show) {
-      const box = document.getElementById('inlineNewTagBox');
-      const btn = document.getElementById('btnToggleAddTagInline');
-      const input = document.getElementById('inlineNewTagInput');
-
-      if (show) {
-        if (box) {
-          box.classList.remove('hidden');
-          box.classList.add('flex');
-        }
-        if (btn) btn.classList.add('hidden');
-        if (input) {
-          input.value = '';
-          setTimeout(() => input.focus(), 60);
-        }
-      } else {
-        if (box) {
-          box.classList.add('hidden');
-          box.classList.remove('flex');
-        }
-        if (btn) btn.classList.remove('hidden');
-      }
     }
 
     function submitInlineNewTag() {
@@ -6236,8 +6543,9 @@
       if (!selectedDetailTags.some(t => t.toLowerCase() === val.toLowerCase())) {
         selectedDetailTags.push(val);
       }
+      input.value = '';
       renderNoteDetailTags(selectedDetailTags);
-      toggleInlineNewTagInput(false);
+      if (isTagPickerOpen) renderTagPickerAvailableChips();
       showToast(`Tag added: #${val}`, ICONS.check);
     }
 
@@ -6253,19 +6561,21 @@
       const tagInput = document.getElementById('noteDetailTagInput');
       const btnPin = document.getElementById('btnModalPin');
       const btnArchive = document.getElementById('btnModalArchive');
-      const reviewBanner = document.getElementById('modalReviewBanner');
       const reminderBanner = document.getElementById('modalReminderBanner');
       const reminderText = document.getElementById('modalReminderText');
 
       if (timeEl) timeEl.innerText = getNoteTimeDisplay(note);
       if (titleInput) titleInput.value = note.title;
-      if (contentInput) contentInput.value = note.excerpt || note.title;
+      if (contentInput) {
+        contentInput.value = note.excerpt || note.title;
+        setTimeout(() => autoResizeDetailContent(contentInput), 0);
+      }
       if (tagInput) tagInput.value = getNoteTags(note).join(', ');
 
       // Populate interactive tag chips and reset inline input
+      closeTagPickerDropdown();
       selectedDetailTags = [...getNoteTags(note)];
       renderNoteDetailTags(selectedDetailTags);
-      toggleInlineNewTagInput(false);
 
       // Pin button styling
       if (btnPin) {
@@ -6305,11 +6615,11 @@
         }
       }
 
-      // Reminder banner
+      // Active Reminder banner with "Done, clear reminder" action
       if (reminderBanner) {
         if (isReminderActive) {
           reminderBanner.classList.remove('hidden');
-          if (reminderText) reminderText.innerText = `Reminder: ${note.reminder}`;
+          if (reminderText) reminderText.innerText = `Reminder set for: ${note.reminder}`;
         } else {
           reminderBanner.classList.add('hidden');
         }
@@ -6325,14 +6635,8 @@
         updateSidebarCounts();
       }
 
-      // Review banner
-      if (reviewBanner) {
-        if (!note.archived && (note.needsReview || Boolean(note.reminder))) {
-          reviewBanner.classList.remove('hidden');
-        } else {
-          reviewBanner.classList.add('hidden');
-        }
-      }
+      // Update Review toggle button styling
+      updateModalReviewBtn(note);
 
       modal.classList.remove('hidden');
       updateModalOpenState();
@@ -6341,7 +6645,13 @@
     function closeNoteDetailModal() {
       const modal = document.getElementById('noteDetailModal');
       if (modal) modal.classList.add('hidden');
-      toggleInlineNewTagInput(false);
+      closeTagPickerDropdown();
+      isTagsMoreOpen = false;
+      const popover = document.getElementById('tagsMorePopover');
+      if (popover) {
+        popover.classList.add('hidden');
+        popover.classList.remove('flex');
+      }
       currentDetailNoteId = null;
       updateModalOpenState();
     }
@@ -6366,49 +6676,90 @@
       selectedDetailTags.forEach(t => saveCustomTag(t));
       renderAllFilterChips();
 
-      // If user edits and saves in Review tab, mark as reviewed
-      if (currentTab === 'review') {
-        note.needsReview = false;
-        note.autoReminderTimestamp = null;
-        note.autoReminderTriggered = true;
-      }
-
       persistNotes();
       renderNotes();
       closeNoteDetailModal();
       showToast("Note updated!", ICONS.check);
     }
 
-    function markReviewedFromModal() {
+    function updateModalReviewBtn(note) {
+      const btnReview = document.getElementById('btnModalReview');
+      const btnReviewLabel = document.getElementById('btnModalReviewLabel');
+      if (!btnReview) return;
+      if (note && note.needsReview) {
+        btnReview.className = "px-2.5 h-8 rounded-lg border border-[#000A3A] bg-[#FE8A5F] text-[#000A3A] flex items-center gap-1.5 neo-btn text-xs font-black shadow-[1px_1px_0px_#000A3A] transition cursor-pointer";
+        btnReview.title = "Needs review - click to mark as reviewed";
+        if (btnReviewLabel) btnReviewLabel.innerText = "Needs Review";
+      } else {
+        btnReview.className = "px-2.5 h-8 rounded-lg neo-border-card bg-[#FAF7F5] hover:bg-[#FE8A5F]/20 text-[#6B696F] hover:text-[#000A3A] flex items-center gap-1.5 neo-btn text-xs font-bold transition cursor-pointer";
+        btnReview.title = "Reviewed - click to mark as needs review";
+        if (btnReviewLabel) btnReviewLabel.innerText = "Reviewed";
+      }
+    }
+
+    function toggleReviewFromModal() {
       if (!currentDetailNoteId) return;
       const note = notes.find(n => n.id === currentDetailNoteId);
       if (!note) return;
 
-      note.needsReview = false;
-      note.autoReminderTimestamp = null;
-      note.autoReminderTriggered = true;
+      note.needsReview = !note.needsReview;
+      if (!note.needsReview) {
+        note.autoReminderTimestamp = null;
+        note.autoReminderTriggered = true;
+      }
       persistNotes();
       renderNotes();
-
-      const banner = document.getElementById('modalReviewBanner');
-      if (banner) banner.classList.add('hidden');
+      updateSidebarCounts();
+      updateModalReviewBtn(note);
 
       SoundEngine.playSuccess();
-      showToast("Note marked as done!", ICONS.check);
+      showToast(note.needsReview ? "Marked as needs review" : "Marked as reviewed!", ICONS.check);
     }
 
-    function markNoteReviewed(id, event) {
+    function clearReminderFromModal() {
+      if (!currentDetailNoteId) return;
+      const note = notes.find(n => n.id === currentDetailNoteId);
+      if (!note) return;
+
+      note.reminder = null;
+      note.reminderTimestamp = null;
+      note.reminderTriggered = false;
+      persistNotes();
+      renderNotes();
+      updateSidebarCounts();
+
+      const reminderBanner = document.getElementById('modalReminderBanner');
+      if (reminderBanner) reminderBanner.classList.add('hidden');
+
+      const btnReminder = document.getElementById('btnModalReminder');
+      if (btnReminder) {
+        btnReminder.innerHTML = ICONS.bellOutline;
+        btnReminder.className = "w-8 h-8 rounded-lg neo-border-card bg-[#FAF7F5] hover:bg-[#C9C9FD] flex items-center justify-center neo-btn text-xs text-[#000A3A]";
+        btnReminder.title = "Set Reminder";
+      }
+
+      SoundEngine.playSuccess();
+      showToast("Reminder cleared!", ICONS.check);
+    }
+
+    function clearNoteReminder(id, event) {
       if (event && event.stopPropagation) event.stopPropagation();
       const note = notes.find(n => n.id === id);
       if (!note) return;
 
-      note.needsReview = false;
-      note.autoReminderTimestamp = null;
-      note.autoReminderTriggered = true;
+      note.reminder = null;
+      note.reminderTimestamp = null;
+      note.reminderTriggered = false;
       persistNotes();
       renderNotes();
+      updateSidebarCounts();
       SoundEngine.playSuccess();
-      showToast("Note marked as done!", ICONS.check);
+      showToast("Reminder cleared!", ICONS.check);
+    }
+
+    // Backward-compatible alias
+    function markNoteReviewed(id, event) {
+      clearNoteReminder(id, event);
     }
 
     function deleteNoteFromModal() {
@@ -6463,6 +6814,16 @@
       const note = notes.find(n => n.id === currentDetailNoteId);
       if (!note) return;
 
+      const titleInput = document.getElementById('noteDetailTitleInput');
+      const contentInput = document.getElementById('noteDetailContentInput');
+      if (titleInput && titleInput.value.trim()) {
+        note.title = titleInput.value.trim();
+      }
+      if (contentInput) {
+        note.excerpt = contentInput.value.trim() || note.title;
+      }
+      setNoteTags(note, selectedDetailTags);
+
       note.pinned = !note.pinned;
       if (note.pinned) {
         const pinned = notes.filter(n => n.pinned && n.id !== currentDetailNoteId);
@@ -6488,16 +6849,25 @@
       const note = notes.find(n => n.id === currentDetailNoteId);
       if (!note) return;
 
+      const titleInput = document.getElementById('noteDetailTitleInput');
+      const contentInput = document.getElementById('noteDetailContentInput');
+      if (titleInput && titleInput.value.trim()) {
+        note.title = titleInput.value.trim();
+      }
+      if (contentInput) {
+        note.excerpt = contentInput.value.trim() || note.title;
+      }
+      setNoteTags(note, selectedDetailTags);
+
       note.archived = !note.archived;
       if (note.archived) {
-        note.pinned = false;
         showToast("Note moved to Archive!", ICONS.bookmarkSolid);
       } else {
         showToast("Note restored to Home!", ICONS.homeSolid);
       }
       persistNotes();
       renderNotes();
-      closeNoteDetailModal();
+      openNoteDetailModal(note.id);
     }
 
     function openReminderFromModal() {
@@ -6526,6 +6896,14 @@
       if (e.target === whatsNewModal) closeWhatsNewModal();
       const customConfirmModal = document.getElementById('customConfirmModal');
       if (e.target === customConfirmModal) closeCustomConfirm();
+
+      if (isTagsMoreOpen && !e.target.closest('#tagsMorePopover') && !e.target.closest('#btnTagsMoreTrigger')) {
+        closeTagsMorePopover();
+      }
+
+      if (isTagPickerOpen && !e.target.closest('#tagPickerDropdown') && !e.target.closest('#btnOpenTagPicker')) {
+        closeTagPickerDropdown();
+      }
     });
 
     window.addEventListener('keydown', (e) => {
@@ -6594,51 +6972,63 @@
         return;
       }
 
-      // Ctrl + , -> Open / Toggle Settings Modal
-      if ((e.ctrlKey || e.metaKey) && e.key === ',') {
+      // Ctrl + , -> Open / Toggle Settings Modal (supports both English and Arabic/non-Latin keyboards via e.code)
+      if ((e.ctrlKey || e.metaKey) && (e.key === ',' || e.code === 'Comma')) {
         e.preventDefault();
         toggleSettingsModal();
         return;
       }
 
       // Ctrl + = or Ctrl + + -> Increase Font / Zoom In
-      if ((e.ctrlKey || e.metaKey) && (e.key === '=' || e.key === '+')) {
+      if ((e.ctrlKey || e.metaKey) && (e.key === '=' || e.key === '+' || e.code === 'Equal' || e.code === 'NumpadAdd')) {
         e.preventDefault();
         adjustFontScaleStep(1);
         return;
       }
 
       // Ctrl + - -> Decrease Font / Zoom Out
-      if ((e.ctrlKey || e.metaKey) && (e.key === '-' || e.key === '_')) {
+      if ((e.ctrlKey || e.metaKey) && (e.key === '-' || e.key === '_' || e.code === 'Minus' || e.code === 'NumpadSubtract')) {
         e.preventDefault();
         adjustFontScaleStep(-1);
         return;
       }
 
       // Ctrl + 0 -> Reset Font Size to Default (100%)
-      if ((e.ctrlKey || e.metaKey) && e.key === '0') {
+      if ((e.ctrlKey || e.metaKey) && (e.key === '0' || e.code === 'Digit0' || e.code === 'Numpad0')) {
         e.preventDefault();
         setFontScalePreference('normal', true);
         return;
       }
 
 
-      // Check if user is actively typing in an input or textarea
-      const activeTag = document.activeElement?.tagName;
-      const isInputFocused = ['INPUT', 'TEXTAREA'].includes(activeTag);
+      // Check if an interactive modal is currently open (notes detail, reminder, settings, etc.)
+      const modalIds = [
+        'noteDetailModal',
+        'reminderModal',
+        'settingsModal',
+        'newTagModal',
+        'editTagsModal',
+        'updateAvailableModal',
+        'whatsNewModal'
+      ];
+      const isModalOpen = modalIds.some(id => {
+        const el = document.getElementById(id);
+        return el && !el.classList.contains('hidden');
+      });
 
-      // Ctrl + N -> Focus quick note capture input (when not typing elsewhere)
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'n' && !isInputFocused) {
+      // Ctrl + N -> Focus quick note capture input (supports quick switching even if search is focused)
+      if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'n' || e.code === 'KeyN') && !isModalOpen) {
         e.preventDefault();
-        const bottomInput = document.getElementById('bottomNoteInput');
+        const bottomInput = document.getElementById('bottomQuickInput');
         if (bottomInput) {
           bottomInput.focus();
+          bottomInput.select();
         }
         return;
       }
 
-      // Ctrl + F -> Focus search input
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f' && !isInputFocused) {
+      // Ctrl + F -> Focus search input (supports quick switching even if bottom quick note is focused)
+      if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'f' || e.code === 'KeyF') && !isModalOpen) {
         e.preventDefault();
         const searchInput = document.getElementById('searchInput');
         if (searchInput) {

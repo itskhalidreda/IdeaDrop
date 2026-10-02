@@ -1,7 +1,7 @@
 {
   "name": "ideadrop",
   "productName": "IdeaDrop",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "IdeaDrop - Thought Capture & Review Desktop Companion with Living Mascot",
   "main": "main.js",
   "scripts": {

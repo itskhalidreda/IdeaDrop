@@ -129,11 +129,20 @@ function saveSettings(settings) {
 
 function applyStartupSetting(enable) {
   try {
-    app.setLoginItemSettings({
-      openAtLogin: Boolean(enable),
-      path: process.execPath,
-      args: ['--hidden', '--spotlight-only']
-    });
+    // Only register Windows startup if the app is packaged (production build)
+    // In dev mode, registering process.execPath causes the raw Electron welcome window on boot
+    if (app.isPackaged) {
+      app.setLoginItemSettings({
+        openAtLogin: Boolean(enable),
+        path: process.execPath,
+        args: ['--hidden', '--spotlight-only']
+      });
+    } else {
+      // In dev mode, ensure any leftover dev startup registration is disabled
+      app.setLoginItemSettings({
+        openAtLogin: false
+      });
+    }
   } catch (err) {
     console.warn('Error setting login item settings:', err);
   }
@@ -630,8 +639,8 @@ app.whenReady().then(() => {
     }, 4000);
   }
 
-  // Startup check: Query GitHub releases and broadcast to mainWindow if a newer release exists
-  setTimeout(async () => {
+  // Background update check function for silent periodic polling
+  async function checkForRemoteUpdatesSilently() {
     try {
       const releaseInfo = await fetchLatestGitHubRelease();
       if (releaseInfo && releaseInfo.hasUpdate) {
@@ -644,8 +653,13 @@ app.whenReady().then(() => {
         });
       }
     } catch (_) {}
-  }, 3000);
+  }
 
+  // Initial startup check after 3 seconds
+  setTimeout(checkForRemoteUpdatesSilently, 3000);
+
+  // Periodic check every 30 minutes while app is running
+  setInterval(checkForRemoteUpdatesSilently, 30 * 60 * 1000);
 
   app.on('activate', () => {
     showMainWindow();
