@@ -50,14 +50,29 @@ contextBridge.exposeInMainWorld('electronAPI', {
   toggleDevTools: () => ipcRenderer.send('app:toggleDevTools'),
 
   // Auth & Cloud Sync (Supabase)
-  authSignUp: (email, password, displayName) => ipcRenderer.invoke('auth:signUp', email, password, displayName),
-  authSignIn: (email, password) => ipcRenderer.invoke('auth:signIn', email, password),
+  authSignUp: (identifier, password, displayName, username, isPhone) => ipcRenderer.invoke('auth:signUp', identifier, password, displayName, username, isPhone),
+  authSignIn: (identifier, password, isPhone) => ipcRenderer.invoke('auth:signIn', identifier, password, isPhone),
+  authSignInWithOAuth: (provider) => ipcRenderer.invoke('auth:signInWithOAuth', provider),
   authSignOut: () => ipcRenderer.invoke('auth:signOut'),
   authGetUser: () => ipcRenderer.invoke('auth:getUser'),
   authResetPassword: (email) => ipcRenderer.invoke('auth:resetPassword', email),
+  authVerifyOtp: (email, token) => ipcRenderer.invoke('auth:verifyOtp', email, token),
+  authSendPhoneOtp: (phone, channel) => ipcRenderer.invoke('auth:sendPhoneOtp', phone, channel),
+  authVerifyPhoneOtp: (phone, token) => ipcRenderer.invoke('auth:verifyPhoneOtp', phone, token),
+  authVerifyEmailOtp: (email, token, type) => ipcRenderer.invoke('auth:verifyEmailOtp', email, token, type),
+  authUpdateProfile: (updates) => ipcRenderer.invoke('auth:updateProfile', updates),
+  authUnlinkIdentity: (provider) => ipcRenderer.invoke('auth:unlinkIdentity', provider),
+  authDeleteAccount: () => ipcRenderer.invoke('auth:deleteAccount'),
+  authSwitchSession: (userId) => ipcRenderer.invoke('auth:switchSession', userId),
+  authListActiveSessions: () => ipcRenderer.invoke('auth:listActiveSessions'),
   syncNotes: () => ipcRenderer.invoke('notes:sync'),
   onAuthStateChanged: (callback) => ipcRenderer.on('auth:state-changed', (_event, value) => callback(value)),
-  onSyncStatus: (callback) => ipcRenderer.on('sync:status', (_event, value) => callback(value))
+  onSyncStatus: (callback) => ipcRenderer.on('sync:status', (_event, value) => callback(value)),
+
+  // Legacy Local Notes Migration to Cloud
+  checkLegacyLocalNotes: () => ipcRenderer.invoke('notes:checkLegacyLocal'),
+  migrateLocalNotesToCloud: () => ipcRenderer.invoke('notes:migrateLocalToCloud'),
+  discardLegacyLocalNotes: () => ipcRenderer.invoke('notes:discardLegacyLocal')
 });
 
 

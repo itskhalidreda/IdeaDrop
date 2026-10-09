@@ -8,5 +8,6 @@
   "runAtStartup": true,
   "currentShortcut": "CommandOrControl+Shift+Space",
   "fontScale": "normal",
-  "lastSeenVersion": "1.1.1"
+  "lastSeenVersion": "1.1.1",
+  "legacyMigrated": true
 }

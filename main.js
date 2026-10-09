@@ -68,12 +68,32 @@ function initStorage() {
   }
 }
 
+let currentUserId = null;
 let cachedNotes = null;
+
+function getNotesFilePath(userId = currentUserId) {
+  if (userId) {
+    return path.join(dataDir, `notes_${userId}.json`);
+  }
+  return path.join(dataDir, 'notes.json');
+}
 
 function loadNotes() {
   if (cachedNotes) return cachedNotes;
   try {
-    const raw = fs.readFileSync(dataFilePath, 'utf8');
+    const targetPath = getNotesFilePath();
+    if (!fs.existsSync(targetPath)) {
+      if (currentUserId && fs.existsSync(dataFilePath)) {
+        try {
+          const raw = fs.readFileSync(dataFilePath, 'utf8');
+          cachedNotes = JSON.parse(raw);
+          saveNotes(cachedNotes);
+          return cachedNotes;
+        } catch (_) {}
+      }
+      return [];
+    }
+    const raw = fs.readFileSync(targetPath, 'utf8');
     cachedNotes = JSON.parse(raw);
     return cachedNotes;
   } catch (err) {
@@ -85,7 +105,8 @@ function loadNotes() {
 function saveNotes(notes) {
   try {
     cachedNotes = notes;
-    fs.writeFileSync(dataFilePath, JSON.stringify(notes, null, 2), 'utf8');
+    const targetPath = getNotesFilePath();
+    fs.writeFileSync(targetPath, JSON.stringify(notes, null, 2), 'utf8');
     return true;
   } catch (err) {
     console.error('Error saving notes:', err);
@@ -571,7 +592,15 @@ function centerSpotlightWindow() {
   });
 }
 
-function toggleSpotlight() {
+async function toggleSpotlight() {
+  try {
+    const { user } = await supabaseService.getCurrentUser();
+    if (!user) {
+      showMainWindow();
+      return;
+    }
+  } catch (_) {}
+
   if (spotlightWindow && !spotlightWindow.isDestroyed()) {
     if (spotlightWindow.isVisible() && !isSpotlightFadingOut) {
       closeSpotlight();
@@ -605,6 +634,12 @@ app.whenReady().then(() => {
 
   // Initialize Supabase Authentication & Realtime Cloud Engine
   supabaseService.init(dataDir);
+  supabaseService.getCurrentUser().then(({ user }) => {
+    if (user) {
+      currentUserId = user.id;
+      cachedNotes = null;
+    }
+  }).catch(() => {});
   setTimeout(() => {
     performSync().catch(err => console.warn('[Supabase] Initial sync note:', err?.message || err));
   }, 2500);
@@ -703,6 +738,8 @@ app.on('window-all-closed', () => {
 
 // Cloud Sync Helpers & State Broadcasting
 function notifyAuthStateChanged(user) {
+  currentUserId = user ? user.id : null;
+  cachedNotes = null;
   if (mainWindow && !mainWindow.isDestroyed()) {
     mainWindow.webContents.send('auth:state-changed', { user });
   }
@@ -717,10 +754,34 @@ function notifySyncStatus(status, details) {
   }
 }
 
+let syncDebounceTimer = null;
+let isSyncInProgress = false;
+let pendingSyncRequested = false;
+
+function scheduleAutoSync(delayMs = 350) {
+  if (syncDebounceTimer) {
+    clearTimeout(syncDebounceTimer);
+  }
+  syncDebounceTimer = setTimeout(() => {
+    syncDebounceTimer = null;
+    performSync().catch(err => {
+      console.warn('[AutoSync] Error:', err);
+    });
+  }, delayMs);
+}
+
 async function performSync() {
+  if (isSyncInProgress) {
+    pendingSyncRequested = true;
+    return { success: true, pending: true };
+  }
+  isSyncInProgress = true;
   try {
     const { user } = await supabaseService.getCurrentUser();
-    if (!user) return { success: false, reason: 'not_logged_in' };
+    if (!user) {
+      notifySyncStatus('idle', 'Not signed in');
+      return { success: false, reason: 'not_logged_in' };
+    }
 
     notifySyncStatus('syncing', 'Syncing notes with cloud...');
     const currentNotes = loadNotes();
@@ -738,13 +799,17 @@ async function performSync() {
   } catch (err) {
     notifySyncStatus('error', err.message || 'Sync failed');
     return { success: false, error: err.message };
+  } finally {
+    isSyncInProgress = false;
+    if (pendingSyncRequested) {
+      pendingSyncRequested = false;
+      scheduleAutoSync(150);
+    }
   }
 }
 
 function syncWithCloudInBackground() {
-  setTimeout(() => {
-    performSync().catch(err => console.warn('[Supabase Sync Warn]', err));
-  }, 100);
+  scheduleAutoSync(100);
 }
 
 // IPC Handlers for Data Persistence
@@ -754,16 +819,12 @@ ipcMain.handle('notes:get', async () => {
 
 ipcMain.handle('notes:saveAll', async (event, notes) => {
   saveNotes(notes);
-  // If mainWindow is active and caller was spotlight, notify mainWindow
-  if (mainWindow && !mainWindow.isDestroyed()) {
+  // If caller was not mainWindow (e.g. was spotlight), notify mainWindow
+  if (mainWindow && !mainWindow.isDestroyed() && event && event.sender !== mainWindow.webContents) {
     mainWindow.webContents.send('notes:updated', notes);
   }
-  // Sync changes to cloud in background if user is authenticated
-  supabaseService.getCurrentUser().then(({ user }) => {
-    if (user) {
-      supabaseService.syncNotes(notes).catch(() => {});
-    }
-  }).catch(() => {});
+  // Automatically sync changes to cloud
+  scheduleAutoSync(300);
   return true;
 });
 
@@ -787,8 +848,8 @@ ipcMain.handle('notes:add', async (event, newNote) => {
   if (mainWindow && !mainWindow.isDestroyed()) {
     mainWindow.webContents.send('notes:updated', current);
   }
-  // Upsert to cloud in background
-  supabaseService.upsertNoteToCloud(newNote).catch(() => {});
+  // Automatically sync to cloud
+  scheduleAutoSync(200);
   return current;
 });
 
@@ -799,36 +860,73 @@ ipcMain.handle('notes:delete', async (_event, noteId) => {
   if (mainWindow && !mainWindow.isDestroyed()) {
     mainWindow.webContents.send('notes:updated', filtered);
   }
-  // Delete from Supabase cloud
-  supabaseService.deleteNoteFromCloud(noteId).catch(err => {
-    console.warn('[Supabase] Failed to delete note from cloud:', err);
-  });
+  // Record pending deletion & sync to cloud
+  supabaseService.recordPendingDeletion(noteId);
+  scheduleAutoSync(200);
   return true;
 });
 
 // Supabase Authentication & Sync IPC Handlers
-ipcMain.handle('auth:signUp', async (_event, email, password, displayName) => {
-  const res = await supabaseService.signUp(email, password, displayName);
-  if (res.success && res.session) {
-    syncWithCloudInBackground();
+ipcMain.handle('auth:signUp', async (_event, identifier, password, displayName, username, isPhone) => {
+  const res = await supabaseService.signUp(identifier, password, displayName, username, isPhone);
+  if (res.success && res.user) {
     notifyAuthStateChanged(res.user);
+    const local = loadNotes();
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.webContents.send('notes:updated', local);
+    }
+    performSync().catch(() => {});
   }
   return res;
 });
 
-ipcMain.handle('auth:signIn', async (_event, email, password) => {
-  const res = await supabaseService.signIn(email, password);
-  if (res.success) {
-    syncWithCloudInBackground();
+ipcMain.handle('auth:signIn', async (_event, identifier, password, isPhone) => {
+  const res = await supabaseService.signIn(identifier, password, isPhone);
+  if (res.success && res.user) {
     notifyAuthStateChanged(res.user);
+    const local = loadNotes();
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.webContents.send('notes:updated', local);
+    }
+    performSync().catch(() => {});
   }
   return res;
+});
+
+ipcMain.handle('auth:signInWithOAuth', async (_event, provider) => {
+  const res = await supabaseService.signInWithOAuth(provider);
+  if (res.success && res.user) {
+    notifyAuthStateChanged(res.user);
+    const local = loadNotes();
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.webContents.send('notes:updated', local);
+    }
+    performSync().catch(() => {});
+  }
+  return res;
+});
+
+ipcMain.handle('auth:switchSession', async (_event, userId) => {
+  const res = await supabaseService.switchSession(userId);
+  if (res.success && res.user) {
+    notifyAuthStateChanged(res.user);
+    const userNotes = loadNotes();
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.webContents.send('notes:updated', userNotes);
+    }
+    performSync().catch(err => console.warn('[Supabase] Sync error after switch:', err));
+  }
+  return res;
+});
+
+ipcMain.handle('auth:listActiveSessions', async () => {
+  return supabaseService.getActiveSessionsList();
 });
 
 ipcMain.handle('auth:signOut', async () => {
   const res = await supabaseService.signOut();
-  // Clear local notes cache and file on logout so personal notes are removed from the device
-  saveNotes([]);
+  currentUserId = null;
+  cachedNotes = null;
   if (mainWindow && !mainWindow.isDestroyed()) {
     mainWindow.webContents.send('notes:updated', []);
   }
@@ -845,8 +943,128 @@ ipcMain.handle('auth:resetPassword', async (_event, email) => {
   return await supabaseService.resetPassword(email);
 });
 
+ipcMain.handle('auth:verifyOtp', async (_event, email, token) => {
+  const res = await supabaseService.verifyOtp(email, token);
+  if (res.success && res.user) {
+    notifyAuthStateChanged(res.user);
+  }
+  return res;
+});
+
+ipcMain.handle('auth:sendPhoneOtp', async (_event, phone, channel) => {
+  return await supabaseService.sendPhoneOtp(phone, channel);
+});
+
+ipcMain.handle('auth:verifyPhoneOtp', async (_event, phone, token) => {
+  const res = await supabaseService.verifyPhoneOtp(phone, token);
+  if (res.success && res.user) {
+    notifyAuthStateChanged(res.user);
+  }
+  return res;
+});
+
+ipcMain.handle('auth:verifyEmailOtp', async (_event, email, token, type) => {
+  const res = await supabaseService.verifyEmailOtp(email, token, type);
+  if (res.success && res.user) {
+    notifyAuthStateChanged(res.user);
+  }
+  return res;
+});
+
+ipcMain.handle('auth:updateProfile', async (_event, updates) => {
+  const res = await supabaseService.updateProfile(updates);
+  if (res.success && res.user) {
+    notifyAuthStateChanged(res.user);
+  }
+  return res;
+});
+
+ipcMain.handle('auth:unlinkIdentity', async (_event, provider) => {
+  const res = await supabaseService.unlinkIdentity(provider);
+  if (res.success && res.user) {
+    notifyAuthStateChanged(res.user);
+  }
+  return res;
+});
+
+ipcMain.handle('auth:deleteAccount', async () => {
+  const res = await supabaseService.deleteAccount();
+  saveNotes([]);
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    mainWindow.webContents.send('notes:updated', []);
+  }
+  notifyAuthStateChanged(null);
+  return res;
+});
+
 ipcMain.handle('notes:sync', async () => {
   return await performSync();
+});
+
+// Legacy Local Data Migration Handlers
+ipcMain.handle('notes:checkLegacyLocal', async () => {
+  try {
+    const settings = loadSettings();
+    if (settings && settings.legacyMigrated) {
+      return { hasLegacy: false, count: 0 };
+    }
+    const local = loadNotes();
+    const count = Array.isArray(local) ? local.length : 0;
+    return { hasLegacy: count > 0, count };
+  } catch (_) {
+    return { hasLegacy: false, count: 0 };
+  }
+});
+
+ipcMain.handle('notes:migrateLocalToCloud', async () => {
+  try {
+    const settings = loadSettings();
+    settings.legacyMigrated = true;
+    saveSettings(settings);
+
+    const local = loadNotes();
+    if (!Array.isArray(local) || local.length === 0) {
+      return { success: true, count: 0 };
+    }
+    const res = await supabaseService.syncNotes(local);
+    if (res.success && Array.isArray(res.notes)) {
+      saveNotes(res.notes);
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.send('notes:updated', res.notes);
+      }
+      notifySyncStatus('success', 'Migrated to cloud');
+      return { success: true, count: res.notes.length, notes: res.notes };
+    } else {
+      return { success: false, error: res.error || 'Failed to migrate notes' };
+    }
+  } catch (err) {
+    return { success: false, error: err.message };
+  }
+});
+
+ipcMain.handle('notes:discardLegacyLocal', async () => {
+  try {
+    const settings = loadSettings();
+    settings.legacyMigrated = true;
+    saveSettings(settings);
+
+    saveNotes([]);
+    // Pull any existing cloud notes for this user
+    const res = await supabaseService.syncNotes([]);
+    if (res.success && Array.isArray(res.notes)) {
+      saveNotes(res.notes);
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.send('notes:updated', res.notes);
+      }
+    } else {
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.send('notes:updated', []);
+      }
+    }
+    return { success: true };
+  } catch (err) {
+    return { success: false, error: err.message };
+  }
 });
 
 // IPC Handlers for Window Controls (Minimize, Maximize, Close)
@@ -916,6 +1134,7 @@ ipcMain.handle('notes:import', async (event, importedNotes) => {
     if (mainWindow && !mainWindow.isDestroyed()) {
       mainWindow.webContents.send('notes:updated', importedNotes);
     }
+    scheduleAutoSync(200);
     return { success: true, count: importedNotes.length };
   }
   return { success: false, error: 'Invalid notes array format' };
