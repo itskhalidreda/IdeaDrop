@@ -62,7 +62,7 @@ function initAutoUpdater() {
 
 function registerUpdaterIpc() {
   ipcMain.handle('app:getVersion', () => {
-    return app ? app.getVersion() : '2.0.1';
+    return app ? app.getVersion() : '2.0.2';
   });
 
   ipcMain.handle('updater:check', async (_event, options = {}) => {

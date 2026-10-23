@@ -18,6 +18,24 @@
 
     // Built-in rich highlights for versions (fallback & offline & instant display)
     const CHANGELOG_DATA = {
+      '2.0.2': {
+        title: "Brand Colors and Official Icon Transparency",
+        date: "October 2026",
+        features: [
+          {
+            title: "Updated Brand Color and 100% Transparent Icon",
+            description: "Refreshed brand palette with periwinkle vector squircle, transparent desktop icon without bounding box, and prominent sidebar typography."
+          },
+          {
+            title: "Live Download Progress Tracking",
+            description: "Real-time percentage and progress bar for in-app updates with seamless auto-updater event listeners."
+          },
+          {
+            title: "Direct Browser Download Fallback",
+            description: "Direct download button in the update dialog providing an instant web download alternative if firewalls restrict background updater."
+          }
+        ]
+      },
       '2.0.1': {
         title: "Official Brand Identity & Enhanced Auto-Updater",
         date: "October 2026",
@@ -626,7 +644,7 @@
 
       if (listContainer) {
         listContainer.innerHTML = '';
-        const data = CHANGELOG_DATA[ver] || CHANGELOG_DATA['2.0.1'] || CHANGELOG_DATA['2.0.0'] || CHANGELOG_DATA['1.2.0'] || CHANGELOG_DATA['1.1.1'] || CHANGELOG_DATA['1.1.0'] || CHANGELOG_DATA['1.0.3'] || CHANGELOG_DATA['1.0.1'];
+        const data = CHANGELOG_DATA[ver] || CHANGELOG_DATA['2.0.2'] || CHANGELOG_DATA['2.0.1'] || CHANGELOG_DATA['2.0.0'] || CHANGELOG_DATA['1.2.0'] || CHANGELOG_DATA['1.1.1'] || CHANGELOG_DATA['1.1.0'] || CHANGELOG_DATA['1.0.3'] || CHANGELOG_DATA['1.0.1'];
 
         if (data && Array.isArray(data.features)) {
           listContainer.innerHTML = `

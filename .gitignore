@@ -29,3 +29,6 @@ desktop.ini
 scratch/
 .env
 archive/
+
+# User Local Notes Cache
+data/notes_*.json
