@@ -556,6 +556,18 @@
     }
 
     // ------------------------------------------
+    
+    function handleDirectBrowserDownload() {
+      const url = (availableUpdateInfo && availableUpdateInfo.downloadUrl)
+        ? availableUpdateInfo.downloadUrl
+        : 'https://github.com/itskhalidreda/IdeaDrop/releases/latest';
+      if (isElectron && window.electronAPI && window.electronAPI.openExternal) {
+        window.electronAPI.openExternal(url);
+      } else {
+        window.open(url, '_blank');
+      }
+      showToast('Opening direct download in your browser...', ICONS.check);
+    }
     // What's New Modal (Post-Update Highlights)
     // ------------------------------------------
     function markVersionAsSeen(ver) {

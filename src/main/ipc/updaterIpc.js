@@ -7,20 +7,57 @@ const { fetchLatestGitHubRelease, fetchGitHubReleaseByTag } = require('../update
 const { getMainWindow } = require('../windows/mainWindow');
 
 let autoUpdater = null;
-function getAutoUpdater() {
-  if (!autoUpdater) {
-    try {
-      autoUpdater = require('electron-updater').autoUpdater;
-    } catch (_) {}
-  }
-  return autoUpdater;
-}
+let autoUpdaterInitialized = false;
 
 function sendUpdateStatus(status, data = {}) {
   const mainWindow = getMainWindow();
-  if (mainWindow && !mainWindow.isDestroyed()) {
+  if (mainWindow && !mainWindow.isDestroyed() && mainWindow.webContents) {
     mainWindow.webContents.send('updater:status', { status, ...data });
   }
+}
+
+function initAutoUpdater() {
+  if (autoUpdaterInitialized) return autoUpdater;
+  try {
+    const { autoUpdater: au } = require('electron-updater');
+    autoUpdater = au;
+    autoUpdater.autoDownload = false;
+    autoUpdater.autoInstallOnAppQuit = false;
+
+    autoUpdater.on('checking-for-update', () => {
+      sendUpdateStatus('checking');
+    });
+
+    autoUpdater.on('update-available', (info) => {
+      sendUpdateStatus('available', { version: info.version });
+    });
+
+    autoUpdater.on('update-not-available', (info) => {
+      sendUpdateStatus('not-available', { version: info.version });
+    });
+
+    autoUpdater.on('error', (err) => {
+      console.error('[autoUpdater] error:', err);
+      sendUpdateStatus('error', { message: err ? (err.message || 'Update failed') : 'Unknown error' });
+    });
+
+    autoUpdater.on('download-progress', (progressObj) => {
+      sendUpdateStatus('downloading', {
+        percent: Math.round(progressObj.percent || 0),
+        transferred: progressObj.transferred,
+        total: progressObj.total
+      });
+    });
+
+    autoUpdater.on('update-downloaded', (info) => {
+      sendUpdateStatus('downloaded', { version: info.version });
+    });
+
+    autoUpdaterInitialized = true;
+  } catch (err) {
+    console.error('[autoUpdater] init error:', err);
+  }
+  return autoUpdater;
 }
 
 function registerUpdaterIpc() {
@@ -40,6 +77,12 @@ function registerUpdaterIpc() {
 
       if (releaseInfo.hasUpdate) {
         sendUpdateStatus('available', { ...releaseInfo, isManual });
+        if (app && app.isPackaged) {
+          const updater = initAutoUpdater();
+          if (updater) {
+            updater.checkForUpdates().catch(e => console.log('[autoUpdater] check:', e?.message));
+          }
+        }
       } else {
         sendUpdateStatus('not-available', { ...releaseInfo, isManual });
       }
@@ -52,12 +95,23 @@ function registerUpdaterIpc() {
 
   ipcMain.handle('updater:download', async () => {
     try {
-      const updater = getAutoUpdater();
-      if (app && app.isPackaged && updater) {
-        updater.downloadUpdate();
-        return { success: true };
+      const releaseInfo = await fetchLatestGitHubRelease();
+      const downloadUrl = releaseInfo ? releaseInfo.downloadUrl : null;
+
+      if (app && app.isPackaged) {
+        const updater = initAutoUpdater();
+        if (updater) {
+          try {
+            await updater.checkForUpdates();
+            await updater.downloadUpdate();
+            return { success: true, downloadUrl };
+          } catch (dlErr) {
+            console.error('[autoUpdater] download error:', dlErr);
+            return { success: false, error: dlErr.message, downloadUrl };
+          }
+        }
       }
-      return { success: false, error: 'Cannot download updates in dev mode' };
+      return { success: false, isDev: !app.isPackaged, downloadUrl };
     } catch (err) {
       return { success: false, error: err.message };
     }
@@ -80,7 +134,7 @@ function registerUpdaterIpc() {
   });
 
   ipcMain.handle('updater:restartAndInstall', () => {
-    const updater = getAutoUpdater();
+    const updater = initAutoUpdater();
     if (app) app.isQuitting = true;
     if (updater) updater.quitAndInstall(false, true);
   });
