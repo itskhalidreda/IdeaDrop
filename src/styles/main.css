@@ -1,0 +1,9 @@
+/**
+ * IdeaDrop - Master Stylesheet
+ * Imports typography, neo-brutalism design system, animations, and custom scrollbars.
+ */
+
+@import './typography.css';
+@import './brutalism.css';
+@import './animations.css';
+@import './scrollbar.css';

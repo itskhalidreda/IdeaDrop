@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Email Confirmed • IdeaDrop</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    }
+    body {
+      background-color: #FAF7F5;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      color: #000A3A;
+    }
+    .wrapper {
+      max-width: 440px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .card {
+      background: #FFFFFF;
+      border: 2px solid #000A3A;
+      box-shadow: 4px 4px 0px #000A3A;
+      border-radius: 24px;
+      padding: 40px 32px 32px 32px;
+      width: 100%;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+    .badge {
+      width: 64px;
+      height: 64px;
+      border-radius: 20px;
+      background: #FFF0EB;
+      border: 2px solid #000A3A;
+      box-shadow: 2.5px 2.5px 0px #000A3A;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FE8A5F;
+      margin-bottom: 4px;
+    }
+    h1 {
+      font-size: 22px;
+      font-weight: 900;
+      color: #000A3A;
+      line-height: 1.25;
+    }
+    p {
+      font-size: 14px;
+      font-weight: 600;
+      color: #6B696F;
+      line-height: 1.6;
+      margin-top: 6px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 13px 20px;
+      background-color: #FE8A5F;
+      color: #000A3A;
+      border: 2px solid #000A3A;
+      border-radius: 14px;
+      font-size: 14.5px;
+      font-weight: 800;
+      text-decoration: none;
+      box-shadow: none;
+      transform: translate(0, 0);
+      transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+      cursor: pointer;
+      margin-top: 8px;
+      user-select: none;
+    }
+    .btn:hover {
+      background-color: #FE8A5F;
+      transform: translate(-2px, -2px);
+      box-shadow: 3px 3px 0px #000A3A;
+    }
+    .btn:active {
+      transform: translate(1px, 1px);
+      box-shadow: 0px 0px 0px transparent;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <div class="card">
+      <div class="badge">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#FE8A5F" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+          <polyline points="22 4 12 14.01 9 11.01"></polyline>
+        </svg>
+      </div>
+      
+      <div>
+        <h1>Email Confirmed Successfully!</h1>
+        <p>Your account is now verified. You can return to the IdeaDrop desktop app to sign in.</p>
+      </div>
+
+      <button onclick="window.close()" class="btn">
+        Back to App
+      </button>
+    </div>
+  </div>
+</body>
+</html>

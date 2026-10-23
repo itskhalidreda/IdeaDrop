@@ -27,3 +27,5 @@ desktop.ini
 # Local runtime & AI agent scratch
 .system_generated/
 scratch/
+.env
+archive/

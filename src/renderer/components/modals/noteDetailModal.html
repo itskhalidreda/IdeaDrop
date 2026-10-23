@@ -1,0 +1,152 @@
+<!-- ======================================================== -->
+<!-- MODAL: NOTE DETAIL & EDIT MODAL (View, Edit, Triage)        -->
+<!-- ======================================================== -->
+<div id="noteDetailModal" class="absolute inset-0 bg-[#000A3A]/40 flex items-center justify-center p-4 z-50 hidden transition-opacity duration-150">
+  <div id="noteDetailModalCard" class="w-full max-w-[560px] h-[580px] max-h-[90vh] bg-[#FAF7F5] neo-border-main neo-shadow-modal rounded-2xl p-5 sm:p-6 relative select-none flex flex-col font-display">
+    <!-- Header -->
+    <div class="flex items-center justify-between pb-2.5 border-b border-[#000A3A]/10 gap-3">
+      <!-- Editable Title (Seamless inline input, left-aligned, auto-direction) -->
+      <div class="flex-1 min-w-0 flex items-center">
+        <input 
+          id="noteDetailTitleInput" 
+          dir="auto" 
+          type="text" 
+          placeholder="Untitled Note..." 
+          style="text-align: left;" 
+          onkeydown="handleTitleEditorKeyDown(event)" 
+          oninput="handleNoteDetailInputChange()" 
+          class="w-full max-w-sm bg-transparent outline-none focus:outline-none focus:ring-0 rounded-none px-1 font-bold text-sm text-[#000A3A] placeholder:text-[#6B696F]/50 shadow-none" 
+        />
+      </div>
+
+      <!-- Quick Actions: Review, Pin, Reminder, Archive, Close -->
+      <div class="flex items-center gap-1.5 flex-shrink-0">
+        <button id="btnModalReview" onclick="toggleReviewFromModal()" title="Needs review - click to mark as reviewed" class="hidden neo-icon-btn bg-[#FE8A5F] text-[#000A3A]">
+          <svg class="w-4 h-4 text-current" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+        </button>
+        <button id="btnModalPin" onclick="togglePinFromModal()" title="Toggle Pin" class="neo-icon-btn">
+          <svg class="w-4 h-4" viewBox="20 20 24 24" fill="none" stroke="currentColor"><path d="M28.4852 35.5148L23 41M35.8288 35.3761L37.517 33.6879C37.8992 33.3057 38.4176 33.091 38.958 33.091C40.7736 33.091 41.6828 30.896 40.399 29.6122L34.3878 23.601C33.104 22.3172 30.9089 23.2264 30.9089 25.042C30.9089 25.5824 30.6942 26.1008 30.3121 26.483L28.6238 28.1712C28.2416 28.5534 27.7233 28.7681 27.1828 28.7681C25.3673 28.7681 24.458 30.9631 25.7418 32.2469L31.7531 38.2581C33.0368 39.5419 35.2319 38.6327 35.2319 36.8171C35.2319 36.2767 35.4466 35.7583 35.8288 35.3761Z" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </button>
+        <button id="btnModalReminder" onclick="openReminderFromModal()" title="Set Reminder" class="neo-icon-btn">
+          <svg class="w-4 h-4 text-current" viewBox="20 20 24 24" fill="currentColor"><path d="M39.9487 25.8461L39.2372 26.0832L39.2372 26.0832L39.9487 25.8461ZM39.2885 26.2372C39.4195 26.6301 39.8442 26.8425 40.2372 26.7115C40.6301 26.5805 40.8425 26.1558 40.7115 25.7628L40 26L39.2885 26.2372ZM36.2372 21.2885C35.8442 21.1575 35.4195 21.3699 35.2885 21.7628C35.1575 22.1558 35.3699 22.5805 35.7628 22.7115L36 22L36.2372 21.2885ZM36.1539 22.0513L35.9168 22.7628V22.7628L36.1539 22.0513ZM24.4555 34.88L23.8839 34.3944H23.8839L24.4555 34.88ZM25.3348 32.8385L24.5895 32.7541L25.3348 32.8385ZM38.6652 32.8385L39.4105 32.7541V32.7541L38.6652 32.8385ZM39.5445 34.88L40.1161 34.3944V34.3944L39.5445 34.88ZM38.3204 29.794L37.5751 29.8785V29.8785L38.3204 29.794ZM25.6796 29.794L26.4249 29.8785L25.6796 29.794ZM35.7023 40.2632C35.8477 39.8753 35.6511 39.4431 35.2632 39.2977C34.8753 39.1523 34.4431 39.3489 34.2977 39.7368L35 40L35.7023 40.2632ZM29.7023 39.7368C29.5569 39.3489 29.1247 39.1523 28.7368 39.2977C28.3489 39.4431 28.1523 39.8753 28.2977 40.2632L29 40L29.7023 39.7368ZM24.0513 25.8461L24.7628 26.0832L24.7628 26.0832L24.0513 25.8461ZM23.2885 25.7628C23.1575 26.1558 23.3699 26.5805 23.7628 26.7115C24.1558 26.8425 24.5805 26.6301 24.7115 26.2372L24 26L23.2885 25.7628ZM28.2372 22.7115C28.6301 22.5805 28.8425 22.1558 28.7115 21.7628C28.5805 21.3699 28.1558 21.1575 27.7628 21.2885L28 22L28.2372 22.7115ZM27.8461 22.0513L27.6089 21.3398L27.6089 21.3398L27.8461 22.0513L28.0832 22.7628L28.2372 22.7115L28 22ZM24.0513 25.8461L24.7628 26.0832C25.2854 24.5155 26.5155 23.2854 28.0832 22.7628L27.8461 22.0513L27.6089 21.3398C25.5933 22.0117 24.0117 23.5933 23.3398 25.6089L24.0513 25.8461Z" fill="currentColor"/></svg>
+        </button>
+        <button id="btnModalArchive" onclick="toggleArchiveFromModal()" title="Archive Note" class="neo-icon-btn">
+          <svg class="w-4 h-4" viewBox="20 20 24 24" fill="none" stroke="currentColor"><path d="M24 27H40M24 24V38C24 39.6481 25.8815 40.5889 27.2 39.6L30.8 36.9C31.5111 36.3667 32.4889 36.3667 33.2 36.9L36.8 39.6C38.1185 40.5889 40 39.6481 40 38V24C40 22.8954 39.1046 22 38 22H26C24.8954 22 24 22.8954 24 24Z" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button onclick="closeNoteDetailModal()" title="Close" class="neo-icon-btn neo-icon-btn-close">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Active reminder banner with "Done" action button -->
+    <div id="modalReminderBanner" class="mt-3 p-2.5 bg-white border border-[#000A3A]/20 rounded-xl flex items-center justify-between gap-2 hidden">
+      <div class="flex items-center gap-2 text-xs font-medium text-[#000A3A] min-w-0 flex-1">
+        <span class="w-4 h-4 flex items-center justify-center text-[#FE8A5F] flex-shrink-0">
+          <svg class="w-4 h-4 text-current" viewBox="64 20 24 24" fill="currentColor"><path d="M78.5768 39.5002C78.8103 39.5003 78.9994 39.6895 78.9997 39.923C78.9997 39.9736 78.9913 40.0245 78.9723 40.0715C78.515 41.1992 77.3562 42.0002 75.9997 42.0002C74.6432 42.0001 73.4853 41.1991 73.028 40.0715C73.009 40.0245 72.9997 39.9737 72.9997 39.923C72.9999 39.6894 73.1899 39.5002 73.4235 39.5002H78.5768ZM75.9997 24.0002C79.2287 24.0002 81.9458 26.491 82.32 29.7941L82.6647 32.839C82.7505 33.5954 83.0577 34.307 83.5446 34.88C84.578 36.0964 83.7389 38.0002 82.1696 38.0002H69.8298C68.2606 38 67.4224 36.0963 68.4557 34.88C68.9425 34.307 69.2489 33.5953 69.3346 32.839L69.6794 29.7941C70.0536 26.491 72.7707 24.0002 75.9997 24.0002ZM71.7624 22.2892C72.1552 22.1583 72.5805 22.3701 72.7116 22.7629C72.8426 23.1558 72.6299 23.5811 72.237 23.7121L72.0827 23.7629C70.5152 24.2854 69.285 25.5157 68.7624 27.0832L68.7116 27.2375C68.5806 27.6304 68.1553 27.8431 67.7624 27.7121C67.3696 27.581 67.1578 27.1557 67.2887 26.7629L67.3395 26.6095C68.0114 24.594 69.5935 23.0119 71.6091 22.34L71.7624 22.2892ZM79.2887 22.7629C79.4199 22.3702 79.8442 22.1583 80.237 22.2892L80.3913 22.34C82.4067 23.0119 83.988 24.594 84.6598 26.6095L84.7116 26.7629C84.8426 27.1558 84.6299 27.5811 84.237 27.7121C83.8441 27.843 83.4197 27.6304 83.2887 27.2375L83.237 27.0832C82.7144 25.5157 81.4842 24.2854 79.9167 23.7629L79.7624 23.7121C79.3695 23.581 79.1578 23.1558 79.2887 22.7629Z" fill="currentColor"/></svg>
+        </span>
+        <span id="modalReminderText" class="truncate">Reminder set for...</span>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="openReminderFromModal()" class="text-xs text-[#6B696F] hover:text-[#000A3A] font-semibold underline cursor-pointer">
+          Edit
+        </button>
+        <button onclick="clearReminderFromModal()" class="neo-btn-primary px-3 py-1 text-xs rounded-full cursor-pointer font-bold">
+          <span>Done</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Body: Expanded Content Editor -->
+    <div class="mt-3 flex-1 flex flex-col min-h-0">
+      <div class="flex items-center justify-between mb-1">
+        <label class="text-xs font-bold text-[#000A3A]">Content</label>
+        <button type="button" onclick="copyDetailField('content')" title="Copy Content" class="w-6 h-6 rounded-lg hover:bg-black/10 active:bg-black/15 flex items-center justify-center text-[#6B696F] hover:text-[#000A3A] transition cursor-pointer">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+        </button>
+      </div>
+      <div id="noteDetailContentContainer" class="relative w-full flex-1 min-h-0 flex flex-col">
+        <!-- Interactive Smart Canvas with Squircle Checkboxes and Rich Lists -->
+        <div id="noteDetailInteractiveCanvas" contenteditable="true" spellcheck="false" class="w-full flex-1 h-full px-3.5 py-2.5 bg-white border-[1.5px] border-[#000A3A]/20 focus:border-[#000A3A] rounded-xl overflow-y-auto custom-scrollbar flex flex-col gap-0 transition-colors outline-none"></div>
+        <!-- Synced Hidden Input for 100% Backward Compatibility -->
+        <textarea id="noteDetailContentInput" oninput="handleNoteDetailInputChange();" onkeydown="handleContentEditorKeyDown(event)" placeholder="Write your thoughts..." class="hidden w-full flex-1 h-full px-3.5 py-2.5 bg-white border-[1.5px] border-[#000A3A]/20 focus:border-[#000A3A] rounded-xl font-medium text-sm text-[#000A3A] focus:outline-none resize-none leading-relaxed transition-colors"></textarea>
+      </div>
+    </div>
+
+    <!-- Compact Note Tags Row (Borderless inline flow + Add Tag button) -->
+    <div id="noteDetailTagsSection" class="mt-3 relative select-none">
+      <input type="hidden" id="noteDetailTagInput" value="" />
+      <div class="flex items-center justify-between gap-2 py-1">
+        <div class="flex items-center gap-1.5 min-w-0 flex-1 overflow-visible">
+          <span class="text-xs font-bold text-[#6B696F] px-1 select-none shrink-0 flex items-center gap-1">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>
+            <span>Tags</span>
+          </span>
+
+          <!-- Chips container: ONLY displays this note's tags -->
+          <div id="noteDetailTagsChips" class="flex items-center gap-1.5 flex-wrap min-w-0">
+            <!-- Dynamically populated: No tags or selected chips + +N more -->
+          </div>
+        </div>
+
+        <!-- Add Tag Button & Popover -->
+        <div class="relative shrink-0 p-1">
+          <button type="button" id="btnOpenTagPicker" onclick="toggleTagPickerDropdown(event)" class="neo-btn-secondary px-3 py-1 text-xs rounded-xl flex items-center gap-1.5 cursor-pointer" title="Add or manage tags">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            <span id="btnOpenTagPickerLabel">Add Tag</span>
+          </button>
+
+          <!-- Tag Picker Dropdown (Border stroke only, compact width w-64, no shadow) -->
+          <div id="tagPickerDropdown" class="hidden absolute bottom-full right-0 mb-2 w-64 bg-white border border-[#000A3A] rounded-xl p-3 z-50 flex-col gap-2.5">
+            <!-- Quick Tag Creator & Edit Action Row -->
+            <div class="flex items-center gap-1.5 pb-2.5 border-b border-[#000A3A]/10">
+              <input id="inlineNewTagInput" type="text" placeholder="New tag..." class="flex-1 min-w-0 px-2.5 py-1 text-xs bg-white border border-[#000A3A]/30 focus:border-[#000A3A] rounded-lg text-[#000A3A] focus:outline-none transition-colors" onkeydown="if(event.key==='Enter') submitInlineNewTag()" />
+              <button type="button" onclick="submitInlineNewTag()" class="neo-btn-secondary px-3 py-1 text-xs font-bold rounded-full cursor-pointer shrink-0" title="Add tag">
+                Add
+              </button>
+              <button type="button" onclick="openEditTagsFromNoteDetail()" class="neo-btn-secondary px-3 py-1 text-xs font-bold rounded-full cursor-pointer shrink-0" title="Edit Tags">
+                Edit
+              </button>
+            </div>
+
+            <!-- Available Known Tags List -->
+            <div id="tagPickerAvailableChips" class="flex items-center gap-1.5 flex-wrap max-h-36 overflow-y-auto custom-scrollbar p-0.5">
+              <!-- Dynamically populated tags to toggle -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer Buttons & Timestamp -->
+    <div class="mt-4 pt-3 border-t border-[#000A3A]/10 flex items-center justify-between">
+      <!-- Left: Timestamp -->
+      <div class="flex items-center gap-1.5 text-[#6B696F]">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <polyline points="12 6 12 12 16 14"></polyline>
+        </svg>
+        <span id="noteDetailTime" class="text-xs font-medium">Timestamp</span>
+      </div>
+
+      <!-- Right: Delete and Save (Equal Width w-24, Delete on left, Save on right) -->
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="deleteNoteFromModal()" class="neo-btn-danger w-24 h-8 text-xs rounded-xl cursor-pointer flex items-center justify-center gap-1.5 font-bold">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="3 6 5 6 21 6"></polyline>
+            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+          </svg>
+          <span>Delete</span>
+        </button>
+        <button type="button" id="btnSaveNoteDetail" onclick="saveNoteDetailModal()" disabled class="w-24 h-8 text-xs font-bold rounded-xl border border-[#000A3A]/30 bg-zinc-200 text-[#000A3A]/40 cursor-not-allowed select-none shadow-none pointer-events-none flex items-center justify-center">
+          <span>Save</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

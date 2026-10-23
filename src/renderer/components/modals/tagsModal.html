@@ -1,0 +1,123 @@
+  <!-- ======================================================== -->
+  <!-- MODAL: TAGS MANAGEMENT MODAL (EDIT & NEW WITH IN-FRAME SWIPE) -->
+  <!-- ======================================================== -->
+  <!-- Hidden dummy for backwards-compatible ID checks in app.js/datePicker.js -->
+  <div id="newTagModal" class="hidden"></div>
+
+  <div id="editTagsModal" class="absolute inset-0 bg-[#000A3A]/40 flex items-center justify-center p-4 z-50 hidden transition-opacity duration-150" onclick="if(event.target===this) handleTagModalBackdropClick()">
+    <div id="editTagsModalCard" class="w-full max-w-sm bg-[#FAF7F5] neo-border-main neo-shadow-modal rounded-2xl p-5 relative select-none font-display overflow-hidden flex flex-col justify-between" style="min-height: 236px; max-height: 80vh;">
+      
+      <!-- VIEW 1: EDIT TAGS -->
+      <div id="tagViewEdit" class="w-full flex-1 flex flex-col justify-between">
+        <!-- Header -->
+        <div class="flex items-center justify-between pb-3 border-b border-[#000A3A]/10 flex-shrink-0">
+          <div class="flex items-center gap-2">
+            <button type="button" id="btnBackToNoteFromTags" onclick="returnToNoteDetailFromTagsModal()" class="hidden neo-icon-btn !w-7 !h-7 !rounded-lg" title="Back to Note">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+            </button>
+            <span class="w-7 h-7 rounded-lg bg-[#FE8A5F] neo-border-card flex items-center justify-center text-[#000A3A]">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+              </svg>
+            </span>
+            <h3 class="font-display font-bold text-base text-[#000A3A]">Edit Tags</h3>
+          </div>
+          <button type="button" onclick="closeEditTagsModal()" class="neo-icon-btn neo-icon-btn-close !w-7 !h-7 !rounded-lg flex items-center justify-center p-0 cursor-pointer" title="Close">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Middle Content Area (Centered) -->
+        <div class="flex-1 my-3 flex flex-col justify-center min-h-[96px]">
+          <!-- Tags List -->
+          <div id="editTagsListContainer" class="overflow-y-auto custom-scrollbar flex flex-col gap-2 pr-1" style="max-height: 260px;">
+            <!-- populated by renderEditTagsList() -->
+          </div>
+
+          <!-- Empty State -->
+          <div id="editTagsEmptyState" class="hidden p-4 bg-white neo-border-card rounded-xl text-center flex flex-col items-center justify-center gap-1.5">
+            <span class="w-8 h-8 rounded-lg bg-white neo-border-card flex items-center justify-center text-[#000A3A] font-bold text-sm">#</span>
+            <p class="text-xs font-bold text-[#000A3A]">No custom tags yet</p>
+            <p class="text-[11px] text-[#6B696F]">Create tags to organize your thoughts and notes.</p>
+          </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="pt-3 border-t border-[#000A3A]/10 flex items-center justify-between flex-shrink-0">
+          <button type="button" onclick="switchToNewTagView()" class="neo-btn-secondary px-3.5 py-2 text-xs font-bold rounded-xl cursor-pointer flex items-center gap-1.5">
+            <span class="text-sm leading-none font-bold">+</span> New Tag
+          </button>
+          <button type="button" onclick="closeEditTagsModal()" style="background-color: #ff7a47;" class="neo-btn-primary !bg-[#ff7a47] hover:!bg-[#ff7a47] w-24 h-9 text-xs font-bold rounded-xl cursor-pointer flex items-center justify-center">
+            Done
+          </button>
+        </div>
+      </div>
+
+      <!-- VIEW 2: CREATE NEW TAG -->
+      <div id="tagViewNew" class="w-full flex-1 flex flex-col justify-between hidden">
+        <!-- Header -->
+        <div class="flex items-center justify-between pb-3 border-b border-[#000A3A]/10 flex-shrink-0">
+          <div class="flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg bg-[#C9C9FD] neo-border-card flex items-center justify-center text-[#000A3A] font-bold text-sm">#</span>
+            <h3 class="font-display font-bold text-base text-[#000A3A]">Create New Tag</h3>
+          </div>
+          <button type="button" onclick="cancelOrCloseNewTagView()" class="neo-icon-btn neo-icon-btn-close !w-7 !h-7 !rounded-lg flex items-center justify-center p-0 cursor-pointer" title="Close">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Input Field Body -->
+        <div class="flex-1 my-3 flex flex-col justify-center gap-2 min-h-[96px]">
+          <label class="text-[11px] font-bold text-[#6B696F]">Tag Name</label>
+          <input id="newTagNameInput" type="text" placeholder="e.g. Ideas, Reading, Work..." class="w-full px-3.5 py-2.5 bg-white neo-border-card rounded-xl font-bold text-sm text-[#000A3A] focus:outline-none focus:neo-shadow-card placeholder:text-[#6B696F]/50" onkeydown="if(event.key==='Enter') submitCreateNewTag(); if(event.key==='Escape') { event.stopPropagation(); cancelOrCloseNewTagView(); }" />
+        </div>
+
+        <!-- Footer -->
+        <div class="pt-3 border-t border-[#000A3A]/10 flex items-center justify-end gap-2 flex-shrink-0">
+          <button type="button" onclick="cancelOrCloseNewTagView()" class="neo-btn-secondary w-24 h-9 text-xs font-bold rounded-xl cursor-pointer flex items-center justify-center">
+            Cancel
+          </button>
+          <button type="button" onclick="submitCreateNewTag()" style="background-color: #ff7a47;" class="neo-btn-primary !bg-[#ff7a47] hover:!bg-[#ff7a47] w-24 h-9 text-xs font-bold rounded-xl cursor-pointer flex items-center justify-center">
+            Create
+          </button>
+        </div>
+      </div>
+
+      <!-- VIEW 3: DELETE TAG CONFIRMATION (MATCHES CUSTOM CONFIRM MODAL EXACTLY WITH IN-FRAME SWIPE) -->
+      <div id="tagViewDelete" class="w-full flex-1 flex flex-col items-center justify-center text-center hidden py-1">
+        <!-- Icon Container -->
+        <div class="w-12 h-12 rounded-2xl bg-white border-2 border-[#000A3A] flex items-center justify-center text-[#FF4D4D] mb-3 shadow-[2px_2px_0px_#000A3A]">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="3 6 5 6 21 6"></polyline>
+            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+            <line x1="10" y1="11" x2="10" y2="17"></line>
+            <line x1="14" y1="11" x2="14" y2="17"></line>
+          </svg>
+        </div>
+
+        <h3 id="deleteTagConfirmTitle" class="font-display font-bold text-base text-[#000A3A] mb-1.5">
+          Delete Tag?
+        </h3>
+        <p id="deleteTagConfirmMsg" class="text-xs text-[#6B696F] leading-relaxed mb-5 max-w-[280px]">
+          This action cannot be undone. Are you sure you want to delete this tag?
+        </p>
+
+        <div class="flex items-center gap-2 w-full">
+          <button type="button" onclick="cancelDeleteTagView()" class="flex-1 px-3 py-2.5 text-xs font-bold neo-btn-secondary rounded-xl transition cursor-pointer">
+            Cancel
+          </button>
+          <button type="button" id="deleteTagConfirmBtn" onclick="executeDeleteTagInModal()" class="flex-1 px-3 py-2.5 text-xs font-bold neo-btn-danger rounded-xl transition cursor-pointer">
+            Delete Tag
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>

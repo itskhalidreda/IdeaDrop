@@ -1,0 +1,80 @@
+/**
+ * IdeaDrop - Typography & Color Tokens
+ * Custom Graphik Arabic font faces and accessibility text scaling.
+ */
+
+@font-face {
+  font-family: 'Graphik Arabic';
+  src: url('../../assets/fonts/GRAPHIK%20ARABIC.OTF') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'Graphik Arabic';
+  src: url('../../assets/fonts/GRAPHIK%20ARABIC%20LIGHT.OTF') format('opentype');
+  font-weight: 300;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'Graphik Arabic';
+  src: url('../../assets/fonts/GRAPHIK%20ARABIC%20MEDIUM.OTF') format('opentype');
+  font-weight: 500;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'Graphik Arabic';
+  src: url('../../assets/fonts/GRAPHIK%20ARABIC%20SEMIBOLD.OTF') format('opentype');
+  font-weight: 600;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'Graphik Arabic';
+  src: url('../../assets/fonts/GRAPHIK%20ARABIC%20BOLD.OTF') format('opentype');
+  font-weight: 700;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'Graphik Arabic';
+  src: url('../../assets/fonts/GRAPHIK%20ARABIC%20BLACK.OTF') format('opentype');
+  font-weight: 800 900;
+  font-style: normal;
+}
+
+*, body, button, input, textarea, select {
+  font-family: 'Graphik Arabic', 'Graphic arabic', 'Graphik', system-ui, -apple-system, sans-serif;
+}
+
+:root {
+  --bg-cream: #FAF7F5;
+  --navy-border: #000A3A;
+  --lilac-accent: #C9C9FD;
+  --coral-accent: #FE8C61;
+  --muted-text: #6B696F;
+}
+
+body {
+  background-color: #FAF7F5;
+  color: #000A3A;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  user-select: none;
+}
+
+.font-display {
+  font-family: 'Graphik Arabic', 'Graphic arabic', 'Graphik', system-ui, sans-serif;
+  font-weight: 600;
+}
+
+/* Accessibility Font Scaling Transition & Readability */
+html {
+  transition: font-size 0.15s ease-out;
+}
+.font-scale-large #noteDetailContentInput,
+.font-scale-large .note-card p {
+  line-height: 1.6 !important;
+}
+.font-scale-xlarge #noteDetailContentInput,
+.font-scale-xlarge .note-card p {
+  line-height: 1.7 !important;
+}

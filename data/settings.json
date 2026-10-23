@@ -1,13 +1,13 @@
 {
   "shortcut": "CommandOrControl+Shift+Space",
   "defaultViewMode": "grid",
+  "fontScale": "normal",
   "mascotEnabled": true,
   "zzzEnabled": true,
   "autoReviewOnOpen": false,
   "autoReviewReminderDays": 3,
   "runAtStartup": true,
   "currentShortcut": "CommandOrControl+Shift+Space",
-  "fontScale": "normal",
-  "lastSeenVersion": "1.1.1",
+  "lastSeenVersion": "1.2.0",
   "legacyMigrated": true
 }

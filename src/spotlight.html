@@ -4,8 +4,7 @@
   <meta charset="UTF-8">
   <title>IdeaDrop Spotlight Capture</title>
   <link rel="icon" type="image/png" href="../assets/icon.png">
-  <link rel="apple-touch-icon" href="../assets/icon.png">
-  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <script src="./renderer/vendor/tailwindcss.min.js"></script>
   <style>
     @font-face {
       font-family: 'Graphik Arabic';
@@ -124,13 +123,13 @@
   <div id="spotlightContentWrapper" class="relative w-full">
 
     <!-- VERTICAL DRUM WHEEL TAG PICKER (Active word at bottom on typing line, candidate words above) -->
-    <div id="spotlightDrumPicker" class="hidden absolute z-50 flex flex-col items-center bg-white/95 backdrop-blur-md border-2 border-[#000A3A] shadow-[3px_3px_0px_#000A3A] rounded-2xl px-1.5 pt-1 pb-1.5 animate-drum-popup select-none w-max min-w-[50px] max-w-[260px]">
+    <div id="spotlightDrumPicker" class="hidden absolute z-50 flex flex-col items-center bg-white/95 backdrop-blur-md border border-[#000A3A] shadow-[2px_2px_0px_#000A3A] rounded-2xl px-2 pt-1.5 pb-1 animate-drum-popup select-none w-max min-w-[60px] max-w-[280px]">
       <!-- 3-Slot Drum Reel Viewport (2 words above, active word at bottom on line) -->
-      <div id="spotlightReelViewport" class="relative w-full flex flex-col justify-between items-center select-none pt-0.5 pb-0 px-0">
+      <div id="spotlightReelViewport" class="relative w-full flex flex-col justify-between items-center select-none pt-0 pb-0 px-0">
         <!-- 3 Slots: -2 (top), -1 (upper), 0 (BOTTOM ACTIVE ON LINE) -->
-        <div id="reelSlot-0" onclick="onReelSlotClick(-2)" class="reel-slot relative z-10 w-full h-[24px] flex items-center justify-center px-0.5 cursor-pointer transition-all duration-150"></div>
-        <div id="reelSlot-1" onclick="onReelSlotClick(-1)" class="reel-slot relative z-10 w-full h-[26px] flex items-center justify-center px-0.5 cursor-pointer transition-all duration-150"></div>
-        <div id="reelSlot-2" onclick="onReelSlotClick(0)" class="reel-slot relative z-10 w-full h-[32px] flex items-center justify-center px-0 cursor-pointer transition-all duration-150"></div>
+        <div id="reelSlot-0" onclick="onReelSlotClick(-2)" class="reel-slot relative z-10 w-full h-[24px] flex items-center justify-center px-1 cursor-pointer transition-all duration-150"></div>
+        <div id="reelSlot-1" onclick="onReelSlotClick(-1)" class="reel-slot relative z-10 w-full h-[24px] flex items-center justify-center px-1 cursor-pointer transition-all duration-150"></div>
+        <div id="reelSlot-2" onclick="onReelSlotClick(0)" class="reel-slot relative z-10 w-full h-[28px] flex items-center justify-center px-0.5 cursor-pointer transition-all duration-150"></div>
 
         <!-- Top Gradient Fade Overlay -->
         <div class="absolute top-0 inset-x-0 h-4 bg-gradient-to-b from-white via-white/80 to-transparent pointer-events-none z-20 rounded-t-xl"></div>
@@ -160,7 +159,9 @@
         <div class="flex items-center gap-2">
           <span><strong class="text-[#000A3A]">[Enter]</strong> save</span>
           <span>•</span>
-          <span><strong class="text-[#000A3A]">[Esc]</strong> dismiss</span>
+          <span><strong class="text-[#000A3A]">[#]</strong> choose tag</span>
+          <span>•</span>
+          <span><strong class="text-[#000A3A]">[Esc]</strong> close</span>
         </div>
         <div class="flex items-center gap-1.5 text-[#000A3A] font-bold">
           <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
@@ -171,6 +172,7 @@
 
   </div>
 
+  <script src="./renderer/js/editor/smartInputEngine.js"></script>
   <script>
     const isElectron = typeof window.electronAPI !== 'undefined';
     const input = document.getElementById('spotlightInput');
@@ -217,14 +219,42 @@
     let lastWheelTime = 0;
 
     async function getAllKnownTags() {
-      let custom = [];
-      try {
-        custom = JSON.parse(localStorage.getItem('ideadrop_custom_tags') || '[]');
-      } catch (_) {}
-      if (!Array.isArray(custom)) custom = [];
-      const tagList = [...custom];
-      const tagLowerSet = new Set(tagList.map(t => t.toLowerCase()));
+      const tagList = [];
+      const tagLowerSet = new Set();
 
+      function addTag(t) {
+        if (!t || typeof t !== 'string') return;
+        const clean = t.trim().replace(/^#+/, '');
+        if (clean && !tagLowerSet.has(clean.toLowerCase())) {
+          tagList.push(clean);
+          tagLowerSet.add(clean.toLowerCase());
+        }
+      }
+
+      // 1. Scan all localStorage keys starting with ideadrop_custom_tags
+      try {
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && k.startsWith('ideadrop_custom_tags')) {
+            try {
+              const items = JSON.parse(localStorage.getItem(k) || '[]');
+              if (Array.isArray(items)) {
+                items.forEach(addTag);
+              }
+            } catch (_) {}
+          }
+        }
+      } catch (_) {}
+
+      // Explicit check for default guest & standalone keys
+      ['ideadrop_custom_tags_guest', 'ideadrop_custom_tags'].forEach(k => {
+        try {
+          const items = JSON.parse(localStorage.getItem(k) || '[]');
+          if (Array.isArray(items)) items.forEach(addTag);
+        } catch (_) {}
+      });
+
+      // 2. Fetch notes from electronAPI.getNotes() or localStorage ideadrop_notes
       let allNotes = [];
       if (isElectron && window.electronAPI && window.electronAPI.getNotes) {
         try {
@@ -240,30 +270,36 @@
       if (Array.isArray(allNotes)) {
         allNotes.forEach(n => {
           const tags = (Array.isArray(n.tags) && n.tags.length > 0) ? n.tags : (n.tag ? [n.tag] : []);
-          tags.forEach(t => {
-            if (t && typeof t === 'string' && t.trim()) {
-              const clean = t.trim().replace(/^#+/, '');
-              if (clean && !tagLowerSet.has(clean.toLowerCase())) {
-                tagList.push(clean);
-                tagLowerSet.add(clean.toLowerCase());
-              }
-            }
-          });
+          tags.forEach(addTag);
         });
       }
+
       return tagList;
     }
 
     function saveSpotlightCustomTag(tagName) {
       const clean = (tagName || '').trim().replace(/^#+/, '');
       if (!clean) return;
+
+      const targetKeys = new Set(['ideadrop_custom_tags_guest', 'ideadrop_custom_tags']);
       try {
-        const list = JSON.parse(localStorage.getItem('ideadrop_custom_tags') || '[]');
-        if (!list.includes(clean)) {
-          list.push(clean);
-          localStorage.setItem('ideadrop_custom_tags', JSON.stringify(list));
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && k.startsWith('ideadrop_custom_tags_')) {
+            targetKeys.add(k);
+          }
         }
       } catch (_) {}
+
+      targetKeys.forEach(key => {
+        try {
+          const list = JSON.parse(localStorage.getItem(key) || '[]');
+          if (Array.isArray(list) && !list.includes(clean)) {
+            list.push(clean);
+            localStorage.setItem(key, JSON.stringify(list));
+          }
+        } catch (_) {}
+      });
     }
 
     async function checkSpotlightTagTrigger() {
@@ -316,7 +352,12 @@
       drumFilteredList = items;
 
       if (drumFilteredList.length === 0) {
-        drumFilteredList = [{ tag: query.trim() || 'tag', isNew: true }];
+        if (query.trim()) {
+          drumFilteredList = [{ tag: query.trim().replace(/^#+/, ''), isNew: true }];
+        } else {
+          const defaultTags = ['Ideas', 'Notes', 'Personal', 'Work'];
+          drumFilteredList = defaultTags.map(tag => ({ tag, isNew: false }));
+        }
       }
 
       if (drumCenterIndex >= drumFilteredList.length) {
@@ -334,6 +375,53 @@
       updateSpotlightPickerPosition();
     }
 
+    function getSpotlightCaretCoords(textarea, charIndex) {
+      let mirror = document.getElementById('spotlight-caret-mirror');
+      if (!mirror) {
+        mirror = document.createElement('div');
+        mirror.id = 'spotlight-caret-mirror';
+        document.body.appendChild(mirror);
+      }
+
+      const computed = window.getComputedStyle(textarea);
+      const props = [
+        'direction', 'boxSizing', 'width', 'overflowX', 'overflowY',
+        'borderTopWidth', 'borderRightWidth', 'borderBottomWidth', 'borderLeftWidth',
+        'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft',
+        'fontStyle', 'fontVariant', 'fontWeight', 'fontSize',
+        'lineHeight', 'fontFamily', 'textAlign', 'textTransform',
+        'letterSpacing', 'wordSpacing'
+      ];
+
+      props.forEach(p => {
+        mirror.style[p] = computed[p];
+      });
+
+      mirror.style.position = 'absolute';
+      mirror.style.top = '-9999px';
+      mirror.style.left = '-9999px';
+      mirror.style.visibility = 'hidden';
+      mirror.style.pointerEvents = 'none';
+      mirror.style.whiteSpace = 'pre-wrap';
+      mirror.style.wordBreak = 'break-word';
+      mirror.style.width = `${textarea.clientWidth}px`;
+      mirror.style.height = 'auto';
+
+      const safeIdx = Math.max(0, Math.min(charIndex, textarea.value.length));
+      const beforeText = textarea.value.slice(0, safeIdx);
+      mirror.textContent = beforeText;
+
+      const marker = document.createElement('span');
+      marker.textContent = textarea.value.slice(safeIdx, safeIdx + 1) || '#';
+      mirror.appendChild(marker);
+
+      return {
+        top: marker.offsetTop,
+        left: marker.offsetLeft,
+        height: marker.offsetHeight || 24
+      };
+    }
+
     function updateSpotlightPickerPosition() {
       const picker = document.getElementById('spotlightDrumPicker');
       const wrapper = document.getElementById('spotlightContentWrapper');
@@ -342,28 +430,33 @@
       const cursor = input.selectionStart != null ? input.selectionStart : input.value.length;
       const textBefore = input.value.slice(0, cursor);
       const lastHash = textBefore.lastIndexOf('#');
-      const textBeforeHash = lastHash !== -1 ? textBefore.slice(0, lastHash) : textBefore;
+      const hashPos = lastHash !== -1 ? lastHash : cursor;
 
-      const canvas = updateSpotlightPickerPosition.canvas || (updateSpotlightPickerPosition.canvas = document.createElement("canvas"));
-      const ctx = canvas.getContext("2d");
-      const computed = window.getComputedStyle(input);
-      ctx.font = `${computed.fontWeight} ${computed.fontSize} ${computed.fontFamily}`;
-
-      const textWidth = ctx.measureText(textBeforeHash).width;
+      const coords = getSpotlightCaretCoords(input, hashPos);
       const inputRect = input.getBoundingClientRect();
       const wrapperRect = wrapper.getBoundingClientRect();
+      const computed = window.getComputedStyle(input);
+      const isRtl = computed.direction === 'rtl' || /[\u0600-\u06FF]/.test(textBefore);
 
-      let leftPos = (inputRect.left - wrapperRect.left) + textWidth - 2;
-      const pickerWidth = picker.offsetWidth || 80;
-      const minLeft = Math.max(12, (inputRect.left - wrapperRect.left) - 2);
+      const pickerWidth = picker.offsetWidth || 100;
+      const caretX = (inputRect.left - wrapperRect.left) + coords.left - input.scrollLeft;
+      const lineCenterY = (inputRect.top - wrapperRect.top) + coords.top + (coords.height / 2) - input.scrollTop;
+
+      let leftPos;
+      if (isRtl) {
+        leftPos = caretX - pickerWidth + 24;
+      } else {
+        leftPos = caretX - 18;
+      }
+
+      const minLeft = Math.max(12, (inputRect.left - wrapperRect.left));
       const maxLeft = Math.max(minLeft, wrapper.clientWidth - pickerWidth - 12);
       leftPos = Math.max(minLeft, Math.min(leftPos, maxLeft));
 
       picker.style.left = `${leftPos}px`;
 
-      // Vertically center Slot 2 (height 32px) on the text line
-      const lineCenterY = (inputRect.top - wrapperRect.top) + (inputRect.height / 2);
-      picker.style.top = `${lineCenterY - 74}px`;
+      // Vertically center Slot 2 (height 28px) dead on the typing line (offset 69px from top)
+      picker.style.top = `${lineCenterY - 69}px`;
     }
 
     function renderDrumSlots() {
@@ -390,60 +483,60 @@
         }
 
         if (offset === 0) {
-          // BOTTOM ACTIVE SLOT ON THE LINE
+          // BOTTOM ACTIVE SLOT ON THE LINE (Flat, no shadow, bold, height 28px)
           if (item.isNew) {
             slotEl.innerHTML = `
-              <div class="flex flex-row items-center justify-center gap-1 w-full h-full px-2 bg-[#EEEDFE] border-2 border-[#000A3A] shadow-[2px_2px_0px_#000A3A] rounded-xl" dir="ltr">
-                <span class="text-[#FE8A5F] font-bold text-xs shrink-0 select-none">+</span>
-                <span class="text-[#FE8A5F] font-bold text-xs shrink-0 select-none">#</span>
-                <bdi class="truncate font-medium text-[#000A3A] text-[13px] leading-tight">${escapeHtml(item.tag)}</bdi>
+              <div class="flex flex-row items-center justify-center gap-1.5 w-full h-[28px] px-2.5 bg-[#C9C9FD] border border-[#000A3A] rounded-xl shadow-none">
+                <span class="text-[#FE8A5F] font-black text-xs shrink-0 select-none">+</span>
+                <span class="text-[#000A3A] font-black text-xs shrink-0 select-none">#</span>
+                <bdi class="truncate font-bold text-[#000A3A] text-[13px] leading-tight">${escapeHtml(item.tag)}</bdi>
               </div>
             `;
           } else {
             slotEl.innerHTML = `
-              <div class="flex flex-row items-center justify-center gap-1 w-full h-full px-2 bg-[#EEEDFE] border-2 border-[#000A3A] shadow-[2px_2px_0px_#000A3A] rounded-xl" dir="ltr">
-                <span class="text-[#FE8A5F] font-bold text-xs shrink-0 select-none">#</span>
-                <bdi class="truncate font-medium text-[#000A3A] text-[13px] leading-tight">${escapeHtml(item.tag)}</bdi>
+              <div class="flex flex-row items-center justify-center gap-1.5 w-full h-[28px] px-2.5 bg-[#C9C9FD] border border-[#000A3A] rounded-xl shadow-none">
+                <span class="text-[#000A3A] font-black text-xs shrink-0 select-none">#</span>
+                <bdi class="truncate font-bold text-[#000A3A] text-[13px] leading-tight">${escapeHtml(item.tag)}</bdi>
               </div>
             `;
           }
           slotEl.style.opacity = '1';
           slotEl.style.transform = 'scale(1)';
         } else if (offset === -1) {
-          // UPPER SLOT (immediately above active, slightly smaller)
+          // UPPER SLOT (immediately above active, semi-bold, height 24px)
           if (item.isNew) {
             slotEl.innerHTML = `
-              <div class="flex flex-row items-center justify-center gap-1 w-full min-w-0 px-0.5" dir="ltr">
-                <span class="text-[#FE8A5F]/80 font-normal text-[11px] shrink-0 select-none">+</span>
-                <span class="text-[#FE8A5F]/80 font-normal text-[11px] shrink-0 select-none">#</span>
-                <bdi class="truncate font-normal text-[#000A3A]/70 text-[12px] leading-tight">${escapeHtml(item.tag)}</bdi>
+              <div class="flex flex-row items-center justify-center gap-1 w-full h-[24px] min-w-0 px-1">
+                <span class="text-[#FE8A5F] font-bold text-[11px] shrink-0 select-none">+</span>
+                <span class="text-[#000A3A]/70 font-bold text-[11px] shrink-0 select-none">#</span>
+                <bdi class="truncate font-semibold text-[#000A3A]/85 text-[12px] leading-tight">${escapeHtml(item.tag)}</bdi>
               </div>
             `;
           } else {
             slotEl.innerHTML = `
-              <div class="flex flex-row items-center justify-center gap-1 w-full min-w-0 px-0.5" dir="ltr">
-                <span class="text-[#6B696F]/70 font-normal text-[11px] shrink-0 select-none">#</span>
-                <bdi class="truncate font-normal text-[#000A3A]/70 text-[12px] leading-tight">${escapeHtml(item.tag)}</bdi>
+              <div class="flex flex-row items-center justify-center gap-1 w-full h-[24px] min-w-0 px-1">
+                <span class="text-[#000A3A]/60 font-bold text-[11px] shrink-0 select-none">#</span>
+                <bdi class="truncate font-semibold text-[#000A3A]/85 text-[12px] leading-tight">${escapeHtml(item.tag)}</bdi>
               </div>
             `;
           }
-          slotEl.style.opacity = '0.70';
-          slotEl.style.transform = 'scale(0.96)';
+          slotEl.style.opacity = '0.75';
+          slotEl.style.transform = 'scale(0.97)';
         } else {
-          // TOP-MOST SLOT (-2, slightly smaller)
+          // TOP-MOST SLOT (-2, semi-bold, height 24px)
           if (item.isNew) {
             slotEl.innerHTML = `
-              <div class="flex flex-row items-center justify-center gap-1 w-full min-w-0 px-0.5" dir="ltr">
-                <span class="text-[#FE8A5F]/60 text-[10px] shrink-0 select-none">+</span>
-                <span class="text-[#FE8A5F]/60 text-[10px] shrink-0 select-none">#</span>
-                <bdi class="truncate font-normal text-[#000A3A]/40 text-[11px] leading-tight">${escapeHtml(item.tag)}</bdi>
+              <div class="flex flex-row items-center justify-center gap-1 w-full h-[24px] min-w-0 px-1">
+                <span class="text-[#FE8A5F]/70 text-[10px] font-bold shrink-0 select-none">+</span>
+                <span class="text-[#000A3A]/50 text-[10px] font-bold shrink-0 select-none">#</span>
+                <bdi class="truncate font-semibold text-[#000A3A]/60 text-[11px] leading-tight">${escapeHtml(item.tag)}</bdi>
               </div>
             `;
           } else {
             slotEl.innerHTML = `
-              <div class="flex flex-row items-center justify-center gap-1 w-full min-w-0 px-0.5" dir="ltr">
-                <span class="text-[#6B696F]/50 text-[10px] shrink-0 select-none">#</span>
-                <bdi class="truncate font-normal text-[#000A3A]/40 text-[11px] leading-tight">${escapeHtml(item.tag)}</bdi>
+              <div class="flex flex-row items-center justify-center gap-1 w-full h-[24px] min-w-0 px-1">
+                <span class="text-[#000A3A]/40 text-[10px] font-bold shrink-0 select-none">#</span>
+                <bdi class="truncate font-semibold text-[#000A3A]/60 text-[11px] leading-tight">${escapeHtml(item.tag)}</bdi>
               </div>
             `;
           }
@@ -627,6 +720,12 @@
       }, 130);
     }
 
+    input.addEventListener('click', (e) => {
+      if (typeof SmartInputEngine !== 'undefined') {
+        SmartInputEngine.handleSmartClick(e, input);
+      }
+    });
+
     input.addEventListener('input', () => {
       autoResizeInput();
       checkSpotlightTagTrigger();
@@ -802,8 +901,19 @@
         }
       }
 
+      if (typeof SmartInputEngine !== 'undefined') {
+        SmartInputEngine.handleSmartKeyDown(e, input, {
+          allowSubmitOnEnter: false
+        });
+        if (e.defaultPrevented) {
+          setTimeout(autoResizeInput, 0);
+          return;
+        }
+      }
+
       if (e.key === 'Enter') {
         if (e.shiftKey) {
+          setTimeout(autoResizeInput, 0);
           return;
         }
 
@@ -835,50 +945,31 @@
           const clean = (rawText || '').trim();
           if (!clean) return { title: 'Untitled Note', excerpt: '' };
 
+          // 1. Manual separator support: " // " or "::"
           if (clean.includes(' // ')) {
             const parts = clean.split(' // ');
-            const title = parts[0].trim();
+            const title = (parts[0] || '').trim();
             const rest = parts.slice(1).join(' // ').trim();
-            return { title: title || 'Note', excerpt: rest || title };
+            return { title: title || 'Note', excerpt: rest };
           }
           if (clean.includes('::')) {
             const parts = clean.split('::');
-            const title = parts[0].trim();
+            const title = (parts[0] || '').trim();
             const rest = parts.slice(1).join('::').trim();
-            return { title: title || 'Note', excerpt: rest || title };
+            return { title: title || 'Note', excerpt: rest };
           }
 
+          // 2. Multiline support (Shift+Enter or pasted multi-line thoughts)
+          // First line is Title, subsequent lines are Content
           if (clean.includes('\n')) {
-            const lines = clean.split('\n').map(l => l.trim()).filter(Boolean);
-            const title = lines[0];
-            const rest = lines.slice(1).join('\n') || title;
-            return { title, excerpt: rest };
+            const lines = clean.split('\n');
+            const title = (lines[0] || '').trim();
+            const rest = lines.slice(1).join('\n').trim();
+            return { title: title || 'Note', excerpt: rest };
           }
 
-          if (clean.length <= 40) {
-            return { title: clean, excerpt: clean };
-          }
-
-          const sentenceMatch = clean.match(/^([^\.\!\؟\n]{10,55})[\.\!\؟\n]/);
-          if (sentenceMatch) {
-            const title = sentenceMatch[1].trim();
-            return { title, excerpt: clean };
-          }
-
-          const words = clean.split(/\s+/);
-          if (words.length > 5) {
-            let titleWords = [];
-            let charCount = 0;
-            for (const w of words) {
-              if (titleWords.length >= 6 || charCount + w.length > 40) break;
-              titleWords.push(w);
-              charCount += w.length + 1;
-            }
-            const title = titleWords.join(' ') + '...';
-            return { title, excerpt: clean };
-          }
-
-          return { title: clean, excerpt: clean };
+          // 3. Single-line note: Title is the whole line, Content is empty (not duplicated)
+          return { title: clean, excerpt: '' };
         }
 
         const now = Date.now();

@@ -1,0 +1,1066 @@
+/**
+ * IdeaDrop - Neo-Brutalist Layout, Borders, Shadows & Interactive Styles
+ */
+
+/* Desktop Window Drag Regions */
+.titlebar-drag-region {
+  -webkit-app-region: drag;
+}
+.titlebar-no-drag {
+  -webkit-app-region: no-drag;
+}
+
+/* Hide default number input spinners / arrows */
+input[type=number]::-webkit-inner-spin-button,
+input[type=number]::-webkit-outer-spin-button {
+  -webkit-appearance: none !important;
+  margin: 0 !important;
+}
+input[type=number] {
+  -moz-appearance: textfield !important;
+  appearance: textfield !important;
+}
+
+/* Ensure borders/strokes are strictly on top of background fills across all components */
+button,
+input,
+textarea,
+select,
+.neo-btn,
+.neo-btn-primary,
+.neo-btn-secondary,
+.neo-btn-accent,
+.neo-btn-danger,
+.neo-btn-danger-outline,
+.neo-icon-btn,
+.neo-window-btn,
+.neo-card-base,
+.neo-border-main,
+.neo-border-card,
+.neo-modal {
+  background-clip: padding-box;
+}
+
+/* Neo-Brutalist Border & Shadow Utilities */
+.neo-border-main {
+  border: 1.5px solid #000A3A;
+}
+.neo-border-card {
+  border: 1.5px solid #000A3A;
+}
+.neo-border-input-bar {
+  border: 2px solid #000A3A;
+}
+.neo-border-pill {
+  border: 1px solid #000A3A;
+}
+.neo-shadow-window {
+  box-shadow: none !important;
+}
+.neo-shadow-card {
+  box-shadow: 0px 3px 0px #000A3A;
+}
+.neo-shadow-card-hover:hover {
+  transform: translateY(-1.5px);
+  box-shadow: 0px 3px 0px #000A3A;
+}
+.neo-shadow-pill {
+  box-shadow: 1.5px 1.5px 0px #000A3A;
+}
+.neo-shadow-bottom-bar {
+  box-shadow: 0px 3px 0px #000A3A;
+}
+.neo-shadow-modal {
+  box-shadow: 4px 4px 0px #000A3A;
+}
+.neo-shadow-popover {
+  box-shadow: 2px 2px 0px #000A3A;
+}
+
+/* Native Window Controls (Level 1 Rounded Window Buttons) */
+.neo-window-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.85rem;
+  height: 1.625rem;
+  border-radius: 8px;
+  border: 1px solid #000A3A;
+  background-color: #FFFFFF;
+  color: #000A3A;
+  box-shadow: none;
+  transform: translate(0, 0);
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.12s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.neo-window-btn:hover {
+  background-color: #FAF7F5;
+  transform: translate(-0.5px, -0.5px);
+  box-shadow: 1.5px 1.5px 0px #000A3A;
+}
+.neo-window-btn:active {
+  transform: translate(0.5px, 0.5px);
+  box-shadow: 0px 0px 0px transparent !important;
+}
+.neo-window-btn-close:hover {
+  background-color: #FF4D4D !important;
+  color: #FFFFFF !important;
+}
+
+/* ========================================================
+   Neo-Brutalist Checklist Squircle Button (.neo-checkbox-squircle)
+   Matches Window Controls & Review Button Identity
+   ======================================================== */
+.neo-checkbox-squircle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  min-width: 22px;
+  min-height: 22px;
+  border-radius: 7px;
+  border: 1.75px solid #000A3A;
+  background-color: #FFFFFF;
+  color: transparent;
+  box-shadow: none;
+  transform: translate(0, 0);
+  cursor: pointer !important;
+  user-select: none;
+  transition: all 0.12s cubic-bezier(0.16, 1, 0.3, 1);
+  flex-shrink: 0;
+  margin-top: 1px;
+  box-sizing: border-box;
+  outline: none;
+}
+.neo-checkbox-squircle:hover {
+  background-color: #FAF7F5;
+  transform: translate(-0.5px, -0.5px);
+  box-shadow: 1.5px 1.5px 0px #000A3A;
+}
+.neo-checkbox-squircle:active {
+  transform: translate(0.5px, 0.5px);
+  box-shadow: none !important;
+}
+.neo-checkbox-squircle.checked,
+.neo-checkbox-squircle[data-checked="true"] {
+  background-color: #FE8A5F !important;
+  color: #000A3A !important;
+}
+.neo-checkbox-squircle.checked:hover,
+.neo-checkbox-squircle[data-checked="true"]:hover {
+  background-color: #FE8A5F !important;
+  transform: translate(-0.5px, -0.5px);
+  box-shadow: 1.5px 1.5px 0px #000A3A;
+}
+
+/* Level 1: Standard Interactive Buttons */
+.neo-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  border: 1px solid #000A3A;
+  background-color: #FE8A5F;
+  color: #000A3A;
+  font-weight: 700;
+  box-shadow: none;
+  transform: translate(0, 0);
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.12s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.neo-btn-primary:hover {
+  background-color: #FE8A5F !important;
+  transform: translate(-1px, -1px);
+  box-shadow: 2px 2px 0px #000A3A;
+}
+.neo-btn-primary:active {
+  transform: translate(1px, 1px);
+  box-shadow: 0px 0px 0px transparent !important;
+}
+
+.neo-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  border: 1px solid #000A3A;
+  background-color: #FFFFFF;
+  color: #000A3A;
+  font-weight: 700;
+  box-shadow: none;
+  transform: translate(0, 0);
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.12s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.neo-btn-secondary:hover {
+  background-color: #FFFFFF !important;
+  transform: translate(-1px, -1px);
+  box-shadow: 2px 2px 0px #000A3A;
+}
+.neo-btn-secondary:active {
+  transform: translate(1px, 1px);
+  box-shadow: 0px 0px 0px transparent !important;
+}
+
+.neo-btn-accent {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  border: 1px solid #000A3A;
+  background-color: #C9C9FD;
+  color: #000A3A;
+  font-weight: 700;
+  box-shadow: none;
+  transform: translate(0, 0);
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.12s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.neo-btn-accent:hover {
+  background-color: #C9C9FD !important;
+  transform: translate(-1px, -1px);
+  box-shadow: 2px 2px 0px #000A3A;
+}
+.neo-btn-accent:active {
+  transform: translate(1px, 1px);
+  box-shadow: 0px 0px 0px transparent !important;
+}
+
+.neo-btn-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  border: 1px solid #000A3A;
+  background-color: #FF4D4D;
+  background-clip: padding-box;
+  color: #FFFFFF;
+  font-weight: 700;
+  box-shadow: none;
+  transform: translate(0, 0);
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.12s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.neo-btn-danger:hover {
+  background-color: #FF4D4D !important;
+  transform: translate(-1px, -1px);
+  box-shadow: 2px 2px 0px #000A3A;
+}
+.neo-btn-danger:active {
+  transform: translate(1px, 1px);
+  box-shadow: 0px 0px 0px transparent !important;
+}
+
+#btnOpenTagPicker:hover {
+  background-color: #FFFFFF !important;
+}
+
+.neo-btn-danger-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  border: 1px solid #000A3A;
+  background-color: #FFFFFF;
+  color: #DC2626;
+  font-weight: 700;
+  box-shadow: none;
+  transform: translate(0, 0);
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.12s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.neo-btn-danger-outline:hover {
+  background-color: #FFF1F1;
+  color: #B91C1C;
+  transform: translate(-1px, -1px);
+  box-shadow: 2px 2px 0px #000A3A;
+}
+.neo-btn-danger-outline:active {
+  transform: translate(1px, 1px);
+  box-shadow: 0px 0px 0px transparent !important;
+}
+
+/* Standardized 32px Neo-Brutalist Square Icon Buttons */
+.neo-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 12px;
+  border: 1px solid #000A3A;
+  background-color: #FFFFFF;
+  color: #000A3A;
+  box-shadow: none;
+  transform: translate(0, 0);
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.12s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.neo-icon-btn:hover {
+  background-color: #FFFFFF !important;
+  transform: translate(-1px, -1px);
+  box-shadow: 2px 2px 0px #000A3A;
+}
+.neo-icon-btn:active {
+  transform: translate(1px, 1px);
+  box-shadow: 0px 0px 0px transparent !important;
+}
+.neo-icon-btn.active,
+.neo-icon-btn-active {
+  background-color: #C9C9FD !important;
+  box-shadow: none;
+}
+.neo-icon-btn.active:hover,
+.neo-icon-btn-active:hover {
+  background-color: #b8b8fc !important;
+  transform: translate(-1px, -1px);
+  box-shadow: 2px 2px 0px #000A3A;
+}
+/* Beige Button Variants for Inverted Surfaces (Edit Tags Modal, etc.) */
+.neo-btn-beige,
+.neo-btn-secondary.neo-btn-beige {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  border: 1px solid #000A3A;
+  background-color: #FAF7F5 !important;
+  color: #000A3A;
+  font-weight: 700;
+  box-shadow: none;
+  transform: translate(0, 0);
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.12s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.neo-btn-beige:hover,
+.neo-btn-secondary.neo-btn-beige:hover {
+  background-color: #FAF7F5 !important;
+  transform: translate(-1px, -1px);
+  box-shadow: 2px 2px 0px #000A3A;
+}
+.neo-btn-beige:active,
+.neo-btn-secondary.neo-btn-beige:active {
+  transform: translate(1px, 1px);
+  box-shadow: 0px 0px 0px transparent !important;
+}
+
+.neo-icon-btn-beige,
+.neo-icon-btn.neo-icon-btn-beige {
+  background-color: #FAF7F5 !important;
+  color: #000A3A;
+}
+.neo-icon-btn-beige:hover,
+.neo-icon-btn.neo-icon-btn-beige:hover {
+  background-color: #FAF7F5 !important;
+  transform: translate(-1px, -1px);
+  box-shadow: 2px 2px 0px #000A3A;
+}
+.neo-icon-btn-beige:active,
+.neo-icon-btn.neo-icon-btn-beige:active {
+  transform: translate(1px, 1px);
+  box-shadow: 0px 0px 0px transparent !important;
+}
+
+/* Standardized Neo-Brutalist Close Button (Navy Static, Red Hover) */
+.neo-icon-btn-close,
+.neo-icon-btn.neo-icon-btn-close,
+.neo-icon-btn-beige.neo-icon-btn-close,
+.neo-icon-btn.neo-icon-btn-beige.neo-icon-btn-close {
+  color: #000A3A !important;
+}
+
+.neo-icon-btn-close:hover,
+.neo-icon-btn.neo-icon-btn-close:hover,
+.neo-icon-btn-beige.neo-icon-btn-close:hover,
+.neo-icon-btn.neo-icon-btn-beige.neo-icon-btn-close:hover {
+  background-color: #FF4D4D !important;
+  color: #FFFFFF !important;
+  transform: translate(-1px, -1px);
+  box-shadow: 2px 2px 0px #000A3A;
+}
+
+.neo-icon-btn-close:active,
+.neo-icon-btn.neo-icon-btn-close:active,
+.neo-icon-btn-beige.neo-icon-btn-close:active,
+.neo-icon-btn.neo-icon-btn-beige.neo-icon-btn-close:active {
+  transform: translate(1px, 1px);
+  box-shadow: 0px 0px 0px transparent !important;
+}
+
+/* In-Frame Modal Content Swipe & Fade Transitions */
+@keyframes tagViewSwipeOutLeft {
+  from { opacity: 1; transform: translateX(0); }
+  to { opacity: 0; transform: translateX(-24px); }
+}
+
+@keyframes tagViewSwipeInRight {
+  from { opacity: 0; transform: translateX(24px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes tagViewSwipeOutRight {
+  from { opacity: 1; transform: translateX(0); }
+  to { opacity: 0; transform: translateX(24px); }
+}
+
+@keyframes tagViewSwipeInLeft {
+  from { opacity: 0; transform: translateX(-24px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.modal-swipe-out-left,
+.tag-view-swipe-out-left {
+  animation: tagViewSwipeOutLeft 0.15s cubic-bezier(0.4, 0, 0.2, 1) forwards !important;
+}
+
+.modal-swipe-in-right,
+.tag-view-swipe-in-right {
+  animation: tagViewSwipeInRight 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+}
+
+.modal-swipe-out-right,
+.tag-view-swipe-out-right {
+  animation: tagViewSwipeOutRight 0.15s cubic-bezier(0.4, 0, 0.2, 1) forwards !important;
+}
+
+.modal-swipe-in-left,
+.tag-view-swipe-in-left {
+  animation: tagViewSwipeInLeft 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+}
+
+
+
+
+
+
+/* Grounded Inputs (Level 2: Bottom-Only Shadow for horizontal input bars) */
+.neo-input-grounded {
+  border: 1.5px solid #000A3A;
+  background-color: #FFFFFF;
+  box-shadow: none;
+  transition: box-shadow 0.15s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.15s;
+}
+.neo-input-grounded:hover:not(:focus):not(.search-active) {
+  box-shadow: 0px 1.5px 0px #000A3A;
+}
+.neo-input-grounded:focus,
+.neo-input-grounded:active,
+.neo-input-grounded.search-active {
+  box-shadow: 0px 3px 0px #000A3A !important;
+  outline: none;
+}
+
+
+/* Note Card Base & Hover Interaction (Bottom-Only Grounded Shadow) */
+.note-card {
+  background-color: #FFFFFF;
+  box-shadow: none;
+  transform: translateY(0);
+  transition: background-color 0.15s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.15s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.note-card:hover {
+  background-color: #EEEDFE !important;
+  transform: translateY(-1.5px);
+  box-shadow: 0px 3px 0px #000A3A !important;
+  z-index: 20;
+}
+
+/* Quick Capture Send Arrow Button with Shape Silhouette Drop-Shadow */
+.btn-send-arrow {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 0.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.12s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.btn-send-arrow svg {
+  transition: filter 0.12s cubic-bezier(0.16, 1, 0.3, 1);
+  filter: none;
+}
+.btn-send-arrow:hover {
+  transform: translate(-1.5px, -1.5px);
+}
+.btn-send-arrow:hover svg {
+  filter: drop-shadow(2px 2px 0px #000A3A);
+}
+.btn-send-arrow:active {
+  transform: translate(1px, 1px);
+}
+.btn-send-arrow:active svg {
+  filter: none;
+}
+
+
+
+/* Filter Tag Buttons */
+.filter-tag-btn {
+  background-color: #FFFFFF;
+  box-shadow: none;
+  transform: translate(0, 0);
+  cursor: pointer;
+  border: 1px solid #000A3A;
+  transition: background-color 0.12s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.12s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.12s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.filter-tag-btn:hover:not(.active-tag) {
+  background-color: #FFFFFF !important;
+  transform: translate(-1px, -1px);
+  box-shadow: 2px 2px 0px #000A3A !important;
+}
+.filter-tag-btn.active-tag {
+  background-color: #C9C9FD !important;
+  box-shadow: 1.5px 1.5px 0px #000A3A !important;
+  transform: translate(-0.5px, -0.5px);
+}
+.filter-tag-btn:active {
+  transform: translate(1px, 1px) !important;
+  box-shadow: 0px 0px 0px transparent !important;
+}
+
+/* Search Bar Active / Focus / Hover States */
+#searchInput {
+  box-shadow: none;
+  transition: box-shadow 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+}
+#searchInput:hover:not(:focus):not(.search-active) {
+  box-shadow: 0px 1.5px 0px #000A3A;
+}
+#searchInput:focus,
+#searchInput:active,
+#searchInput.search-active {
+  box-shadow: 0px 3px 0px #000A3A !important;
+  outline: none;
+}
+
+/* Sidebar Navigation Tabs */
+.sidebar-tab-btn {
+  background-color: #FFFFFF;
+  border: 1px solid #000A3A;
+  box-shadow: none;
+  transform: translate(0, 0);
+  cursor: pointer;
+  border-radius: 12px;
+  height: 2.5rem !important;
+  padding: 0 0.625rem !important;
+  overflow: hidden !important;
+  flex-shrink: 0 !important;
+  transition: width 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+              background-color 0.12s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.12s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.12s cubic-bezier(0.16, 1, 0.3, 1),
+              color 0.12s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.sidebar-tab-btn:hover:not(.active-tab) {
+  background-color: #FFFFFF !important;
+  transform: translate(-1px, -1px);
+  box-shadow: 2px 2px 0px #000A3A !important;
+  color: #000A3A !important;
+}
+.sidebar-tab-btn.active-tab {
+  background-color: #C9C9FD !important;
+  box-shadow: 2px 2px 0px #000A3A !important;
+  transform: translate(-1px, -1px);
+  color: #000A3A !important;
+}
+.sidebar-tab-btn:active {
+  transform: translate(1px, 1px) !important;
+  box-shadow: 0px 0px 0px transparent !important;
+}
+.sidebar-tab-btn svg {
+  width: 1.25rem !important;
+  height: 1.25rem !important;
+  flex-shrink: 0 !important;
+}
+
+/* Sidebar Tab Badge */
+.tab-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.45rem;
+  height: 1.45rem;
+  padding: 0 0.35rem;
+  border-radius: 6px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1;
+  border: 1px solid #000A3A;
+  cursor: pointer;
+  flex-shrink: 0 !important;
+  margin-left: 0.5rem;
+  transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.sidebar-tab-btn:not(.active-tab) .tab-badge {
+  background-color: #FAF7F5 !important;
+  color: #000A3A !important;
+  box-shadow: 1.5px 1.5px 0px #000A3A !important;
+  border-color: #000A3A !important;
+}
+.sidebar-tab-btn:not(.active-tab) .tab-badge.review-badge {
+  background-color: #FE8A5F !important;
+  color: #000A3A !important;
+}
+.sidebar-tab-btn:not(.active-tab) .tab-badge:hover {
+  transform: translate(-0.5px, -0.5px);
+  box-shadow: 2px 2px 0px #000A3A !important;
+}
+.sidebar-tab-btn.active-tab .tab-badge {
+  background-color: #000A3A !important;
+  color: #FFFFFF !important;
+  box-shadow: none !important;
+  border-color: #000A3A !important;
+}
+.sidebar-tab-btn.active-tab .tab-badge.review-badge {
+  background-color: #000A3A !important;
+  color: #FE8A5F !important;
+}
+
+/* Sidebar Toggle Button */
+#btnToggleSidebar {
+  background-color: #FFFFFF;
+  border: 1px solid #000A3A;
+  box-shadow: none;
+  transform: translate(0, 0);
+  cursor: pointer;
+  transition: all 0.12s cubic-bezier(0.16, 1, 0.3, 1);
+}
+#btnToggleSidebar:hover {
+  background-color: #FFFFFF !important;
+  transform: translate(-1px, -1px);
+  box-shadow: 2px 2px 0px #000A3A;
+}
+#btnToggleSidebar:active {
+  transform: translate(1px, 1px);
+  box-shadow: 0px 0px 0px transparent !important;
+}
+
+/* Sidebar Settings Button */
+#sidebarSettingsBtn {
+  background-color: #FFFFFF;
+  color: #000A3A;
+  border: 1px solid #000A3A;
+  box-shadow: none;
+  transform: translate(0, 0);
+  cursor: pointer;
+  transition: all 0.12s cubic-bezier(0.16, 1, 0.3, 1);
+}
+#sidebarSettingsBtn:hover {
+  background-color: #FFFFFF !important;
+  color: #000A3A !important;
+  transform: translate(-1px, -1px);
+  box-shadow: 2px 2px 0px #000A3A;
+}
+#sidebarSettingsBtn:active {
+  transform: translate(1px, 1px);
+  box-shadow: 0px 0px 0px transparent !important;
+}
+
+/* Sidebar Sizing & Left-Anchored Smooth Collapse */
+#appSidebar {
+  padding: 1.25rem 0.75rem !important;
+  align-items: flex-start !important;
+  transition: width 0.22s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+#appSidebar:not(.sidebar-compact) {
+  width: 16.5rem !important;
+  min-width: 16.5rem !important;
+}
+#appSidebar.sidebar-compact {
+  width: 4rem !important;
+  min-width: 4rem !important;
+  padding: 1.25rem 0.75rem !important;
+  align-items: flex-start !important;
+}
+
+#sidebarBrandTitle {
+  display: inline-block;
+  white-space: nowrap;
+  overflow: hidden;
+  max-width: 10rem;
+  transition: opacity 0.15s ease, max-width 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+#appSidebar.sidebar-compact #sidebarBrandTitle {
+  max-width: 0 !important;
+  opacity: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.sidebar-header {
+  width: 100% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+}
+#appSidebar.sidebar-compact .sidebar-header {
+  justify-content: flex-start !important;
+}
+#appSidebar.sidebar-compact #btnToggleSidebar {
+  width: 2.5rem !important;
+  height: 2.5rem !important;
+  border-radius: 12px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0 !important;
+}
+#appSidebar.sidebar-compact #btnToggleSidebar svg {
+  width: 1.15rem !important;
+  height: 1.15rem !important;
+}
+
+.sidebar-label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: clip;
+  opacity: 1;
+  transition: opacity 0.15s ease;
+}
+#appSidebar.sidebar-compact .sidebar-label {
+  opacity: 0 !important;
+  width: 0 !important;
+  max-width: 0 !important;
+  overflow: hidden !important;
+  display: inline-block !important;
+  pointer-events: none !important;
+}
+
+.sidebar-nav {
+  align-items: flex-start !important;
+  width: 100% !important;
+}
+#appSidebar.sidebar-compact .sidebar-nav {
+  align-items: flex-start !important;
+  width: 100% !important;
+}
+
+#appSidebar.sidebar-compact .sidebar-tab-btn {
+  width: 2.5rem !important;
+  height: 2.5rem !important;
+  padding: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 12px !important;
+  position: relative !important;
+}
+#appSidebar.sidebar-compact .sidebar-tab-btn svg {
+  width: 1.3rem !important;
+  height: 1.3rem !important;
+  flex-shrink: 0 !important;
+}
+#appSidebar.sidebar-compact #navHome svg {
+  width: 1.25rem !important;
+  height: 1.25rem !important;
+}
+#appSidebar.sidebar-compact #navArchive svg {
+  stroke-width: 1.85 !important;
+}
+
+.tab-content-wrapper {
+  justify-content: flex-start !important;
+  align-items: center !important;
+  width: 100% !important;
+  gap: 0.625rem !important;
+}
+#appSidebar.sidebar-compact .tab-content-wrapper {
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  width: 100% !important;
+  height: 100% !important;
+  gap: 0 !important;
+}
+#appSidebar.sidebar-compact #navHomeIconContainer,
+#appSidebar.sidebar-compact #navReviewIconContainer,
+#appSidebar.sidebar-compact #navArchiveIconContainer {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+#appSidebar.sidebar-compact .tab-badge {
+  position: absolute !important;
+  top: -0.25rem !important;
+  right: -0.25rem !important;
+  min-width: 1.15rem !important;
+  height: 1.15rem !important;
+  padding: 0 0.2rem !important;
+  font-size: 0.625rem !important;
+  font-weight: 800 !important;
+  border-radius: 9999px !important;
+  box-shadow: 1px 1px 0px #000A3A !important;
+  z-index: 10;
+  margin-left: 0 !important;
+}
+#appSidebar.sidebar-compact #reviewDueDot {
+  position: absolute !important;
+  top: 3px !important;
+  right: 3px !important;
+  z-index: 10;
+}
+
+.sidebar-footer {
+  width: 100% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 0.5rem !important;
+}
+#appSidebar.sidebar-compact .sidebar-footer {
+  justify-content: flex-start !important;
+  align-items: flex-start !important;
+}
+#appSidebar.sidebar-compact #sidebarUserCard {
+  display: none !important;
+}
+#appSidebar.sidebar-compact #sidebarSettingsBtn {
+  width: 2.5rem !important;
+  height: 2.5rem !important;
+  padding: 0 !important;
+  justify-content: center !important;
+  border-radius: 12px !important;
+  flex-shrink: 0 !important;
+}
+#appSidebar.sidebar-compact #sidebarSettingsBtn svg {
+  width: 1.25rem !important;
+  height: 1.25rem !important;
+}
+
+/* Grid & List Layouts */
+#notesContainer {
+  container-type: inline-size;
+}
+
+.notes-grid-2col {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 0.875rem !important;
+  align-items: stretch;
+}
+
+/* Automatic 1-column adaptation when container width is narrow (< 620px or viewport < 900px) */
+@container (max-width: 620px) {
+  .notes-grid-2col {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 0.75rem !important;
+  }
+}
+
+@media (max-width: 900px) {
+  .notes-grid-2col {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 0.75rem !important;
+  }
+}
+
+#notesContainer.auto-single-col .notes-grid-2col {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0.75rem !important;
+}
+
+.notes-list-1col {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0.75rem !important;
+}
+
+/* Interactive Buttons */
+.neo-btn {
+  transition: all 0.12s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.neo-btn:hover {
+  transform: translate(-1px, -1px);
+}
+.neo-btn:active {
+  transform: translate(1px, 1px);
+  box-shadow: 0px 0px 0px #000A3A !important;
+}
+
+/* Keyboard Key Badge */
+.neo-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.2rem 0.55rem;
+  font-size: 0.72rem;
+  font-family: inherit;
+  font-weight: 700;
+  color: #000A3A;
+  background-color: #FAF7F5;
+  border: 1.5px solid #000A3A;
+  border-radius: 6px;
+  box-shadow: 1.5px 1.5px 0px #000A3A;
+  min-width: 24px;
+  height: 25px;
+  line-height: 1;
+}
+
+/* Settings Tabs */
+.settings-tab-btn,
+.settings-sidebar-tab-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  width: 100%;
+  padding: 0.6rem 0.85rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #6B696F;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+  white-space: nowrap;
+  text-align: left;
+  transition: all 0.12s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.settings-tab-btn:hover:not(.active-settings-tab),
+.settings-sidebar-tab-btn:hover:not(.active-settings-tab) {
+  color: #000A3A;
+  background: #FFFFFF;
+  border-color: #000A3A;
+  box-shadow: 1.5px 1.5px 0px #000A3A;
+  transform: translate(-0.5px, -0.5px);
+}
+.settings-tab-btn.active-settings-tab,
+.settings-sidebar-tab-btn.active-settings-tab {
+  color: #000A3A;
+  background: #C9C9FD;
+  border-color: #000A3A;
+  box-shadow: 2px 2px 0px #000A3A;
+  transform: translate(-1px, -1px);
+}
+
+/* Modal Title Input: notebook paper underline style (dashed), strictly left-aligned */
+#noteDetailTitleInput {
+  text-align: left !important;
+  border-top: none !important;
+  border-left: none !important;
+  border-right: none !important;
+  border-bottom: 1.5px dashed rgba(0, 10, 58, 0.3) !important;
+  outline: none !important;
+  outline-width: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  -webkit-appearance: none !important;
+  padding-bottom: 2px !important;
+  cursor: text !important;
+  transition: border-color 0.15s ease, border-bottom-style 0.15s ease;
+}
+
+#noteDetailTitleInput:hover {
+  border-bottom: 1.5px dashed rgba(0, 10, 58, 0.65) !important;
+}
+
+#noteDetailTitleInput:focus,
+#noteDetailTitleInput:focus-visible,
+#noteDetailTitleInput:active {
+  border-bottom: 1.5px solid #000A3A !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+/* ========================================================
+   Neo-Brutalist Tactile Toggle Switch (.neo-toggle)
+   ======================================================== */
+.neo-toggle-track {
+  width: 2.75rem;
+  height: 1.5rem;
+  border-radius: 9999px;
+  border: 1.25px solid #000A3A;
+  background-color: #FFFFFF;
+  box-shadow: none !important;
+  position: relative;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.16s ease;
+}
+.neo-toggle-track:hover {
+  transform: none;
+  box-shadow: none !important;
+}
+.neo-toggle-track:active {
+  transform: none;
+  box-shadow: none !important;
+}
+.neo-toggle-thumb {
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: 9999px;
+  background-color: #EFECE6;
+  border: 1px solid #000A3A;
+  box-shadow: none !important;
+  position: absolute;
+  top: 1.5px;
+  left: 2px;
+  transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.16s ease;
+}
+input:checked + .neo-toggle-track {
+  background-color: #FE8A5F;
+}
+input:checked + .neo-toggle-track .neo-toggle-thumb {
+  transform: translateX(1.15rem);
+  background-color: #FFFFFF;
+}
+
+/* ========================================================
+   Compact Font Scale Chips (.font-scale-chip)
+   ======================================================== */
+.font-scale-chip {
+  padding: 0.45rem 0.5rem;
+  border-radius: 10px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #6B696F;
+  border: 1px solid transparent;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  cursor: pointer;
+  transition: all 0.12s cubic-bezier(0.16, 1, 0.3, 1);
+  white-space: nowrap;
+}
+.font-scale-chip:hover:not(.active-font-scale) {
+  color: #000A3A;
+  background: #FFFFFF;
+  border-color: #000A3A;
+  box-shadow: 1px 1px 0px #000A3A;
+  transform: translate(-0.5px, -0.5px);
+}
+.font-scale-chip.active-font-scale {
+  color: #000A3A;
+  background: #C9C9FD;
+  border: 1.25px solid #000A3A;
+  box-shadow: 1.5px 1.5px 0px #000A3A;
+}
+.font-scale-chip:active {
+  transform: translate(0.5px, 0.5px);
+  box-shadow: 0px 0px 0px transparent !important;
+}

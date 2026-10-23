@@ -1,0 +1,69 @@
+  <div id="migrationModal" class="absolute inset-0 bg-[#000A3A]/40 backdrop-blur-sm z-[110] hidden flex items-center justify-center p-4 select-none rounded-2xl">
+    <div class="w-full max-w-[580px] bg-[#FAF7F5] neo-border-main neo-shadow-modal rounded-2xl p-7 sm:p-8 pt-8 pb-7 flex flex-col items-center text-center gap-5 relative">
+      
+      <!-- View 1: Migration Prompt View -->
+      <div id="migrationPromptView" class="w-full flex flex-col items-center text-center gap-5">
+        <!-- Mascot Star Celebrating Image (Positioned cleanly INSIDE with breathing room) -->
+        <div class="w-16 h-16 flex items-center justify-center shrink-0 mb-0.5">
+          <img src="../assets/mascot/saved.svg" alt="Wisp Celebrating" class="w-16 h-16 object-contain select-none pointer-events-none drop-shadow-none" />
+        </div>
+        
+        <div class="space-y-3 text-center w-full px-1 mx-auto">
+          <h3 id="migrationModalTitle" class="font-display font-extrabold text-2xl sm:text-[26px] text-[#000A3A] tracking-tight">
+            Account Created Successfully!
+          </h3>
+          <p id="migrationPromptDesc" class="text-sm sm:text-[15px] font-semibold text-[#6B696F] leading-relaxed">
+            We found your existing notes saved on this device. Would you like to transfer them to your new cloud account?
+          </p>
+        </div>
+
+        <div class="flex flex-col gap-2.5 w-full pt-1">
+          <!-- Yes, Transfer Button -->
+          <button id="btnMigrateYes" onclick="handleMigrateLocalNotes(true)" class="w-full py-3 neo-btn-primary rounded-xl text-sm font-extrabold cursor-pointer select-none flex items-center justify-center gap-2">
+            <span id="btnMigrateYesText">✨ Transfer My Notes</span>
+            <span id="migrationLoadingSpinner" class="hidden animate-spin w-3.5 h-3.5 border-2 border-[#000A3A] border-t-transparent rounded-full"></span>
+          </button>
+
+          <!-- Don't Transfer Button -->
+          <button id="btnMigrateNo" type="button" onclick="showMigrationDiscardConfirm()" class="w-full py-3 neo-btn-secondary rounded-xl text-sm font-extrabold cursor-pointer select-none">
+            <span id="btnMigrateNoText">Don't Transfer Notes</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- View 2: Discard Warning Confirmation View -->
+      <div id="migrationDiscardConfirmView" class="hidden w-full flex flex-col items-center text-center gap-5">
+        <!-- Danger Warning Icon (Positioned cleanly INSIDE with breathing room) -->
+        <div class="w-14 h-14 rounded-2xl bg-red-50 border border-[#000A3A] flex items-center justify-center text-[#FF4D4D] shadow-[2px_2px_0px_#000A3A] shrink-0 mb-0.5">
+          <svg class="w-7 h-7 text-[#FF4D4D]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+            <line x1="12" y1="9" x2="12" y2="13"></line>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+          </svg>
+        </div>
+
+        <div class="space-y-3 text-center w-full px-1 mx-auto">
+          <h3 id="migrationDiscardTitle" class="font-display font-extrabold text-xl sm:text-2xl text-[#000A3A]">
+            Permanently Delete Local Notes?
+          </h3>
+          <p id="migrationDiscardDesc" class="text-sm sm:text-[15px] font-semibold text-[#6B696F] leading-relaxed">
+            Warning: If you choose not to transfer your notes now, they will be deleted from this device and cannot be recovered.
+          </p>
+        </div>
+
+        <div class="flex flex-col gap-2.5 w-full pt-1">
+          <!-- Delete Permanently Button -->
+          <button id="btnConfirmDiscardLegacy" onclick="handleMigrateLocalNotes(false)" class="w-full py-3 neo-btn-danger rounded-xl text-sm font-extrabold cursor-pointer select-none flex items-center justify-center gap-2">
+            <span id="btnConfirmDiscardText">Delete Permanently & Start Fresh</span>
+            <span id="migrationDiscardSpinner" class="hidden animate-spin w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full"></span>
+          </button>
+
+          <!-- Cancel & Back Button -->
+          <button id="btnCancelDiscardLegacy" type="button" onclick="cancelMigrationDiscardConfirm()" class="w-full py-3 neo-btn-secondary rounded-xl text-sm font-extrabold cursor-pointer select-none">
+            <span id="btnCancelDiscardText">Cancel & Go Back</span>
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
