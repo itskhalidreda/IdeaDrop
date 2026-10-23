@@ -3,7 +3,7 @@
     // ==========================================
     let currentUpdateState = 'idle'; // 'idle' | 'checking' | 'available' | 'downloading' | 'downloaded' | 'error'
     let availableUpdateInfo = null;
-    let appCurrentVersion = '1.2.0';
+    let appCurrentVersion = '2.0.0';
 
     // Clean SVG icons for changelog features
     const CHANGELOG_ICONS = {
@@ -18,6 +18,40 @@
 
     // Built-in rich highlights for versions (fallback & offline & instant display)
     const CHANGELOG_DATA = {
+      '2.0.0': {
+        title: "IdeaDrop 2.0 - Cloud Sync, Supabase Auth & Smart Canvas Engine",
+        date: "October 2026",
+        features: [
+          {
+            title: "Supabase Cloud Sync & Realtime Backup",
+            description: "Seamlessly backup and synchronize your notes across devices with instant realtime cloud updates, offline-first fallback, and conflict-free local caching."
+          },
+          {
+            title: "Multi-Account Authentication & User Profiles",
+            description: "Full user identity system supporting email OTP confirmation, secure password logins, Google OAuth, tactile account switcher popover, and profile customization."
+          },
+          {
+            title: "Smart Interactive Document Canvas",
+            description: "Notion-like fluid document editing engine with single-surface Ctrl+A full-text selection, smooth keyboard navigation, and natural selection without rigid block controls."
+          },
+          {
+            title: "Tactile Brutalist Squircle Checklists",
+            description: "Custom 22x22px squircle check boxes featuring dark navy brutalist borders, pointer cursor, smooth check animation, and warm peach/orange active state."
+          },
+          {
+            title: "Bi-Directional Checklist Flow",
+            description: "Intelligent RTL & LTR text alignment inheritance across checklist sequences, perfectly tailoring Arabic and English notes."
+          },
+          {
+            title: "Instant Markdown Dividers",
+            description: "Type '---', '***', or '___' to instantly spawn clean horizontal dividers and continue typing seamlessly below."
+          },
+          {
+            title: "Modular Architecture & High Performance",
+            description: "Completely decoupled modular controllers, ultra-fast memory management, and lightweight instant desktop launch."
+          }
+        ]
+      },
       '1.2.0': {
         title: "Smart Interactive Canvas & BiDi Checklist Polish",
         date: "October 2026",
@@ -381,8 +415,8 @@
       const primaryBtnText = document.getElementById('btnUpdateModalPrimaryText');
       const spinner = document.getElementById('btnUpdateModalSpinner');
 
-      const latestVer = (availableUpdateInfo && availableUpdateInfo.latestVersion) ? availableUpdateInfo.latestVersion : '1.2.0';
-      const currentVer = appCurrentVersion || '1.2.0';
+      const latestVer = (availableUpdateInfo && availableUpdateInfo.latestVersion) ? availableUpdateInfo.latestVersion : '2.0.0';
+      const currentVer = appCurrentVersion || '2.0.0';
 
       if (badge) badge.textContent = `v${latestVer}`;
       if (currentVerText) currentVerText.textContent = `Currently installed: v${currentVer}`;
@@ -545,7 +579,7 @@
         SoundEngine.playClick();
       }
 
-      const ver = version || appCurrentVersion || '1.2.0';
+      const ver = version || appCurrentVersion || '2.0.0';
       const modal = document.getElementById('whatsNewModal');
       const badge = document.getElementById('whatsNewVersionBadge');
       const subheading = document.getElementById('whatsNewSubheading');
@@ -558,7 +592,7 @@
 
       if (listContainer) {
         listContainer.innerHTML = '';
-        const data = CHANGELOG_DATA[ver] || CHANGELOG_DATA['1.2.0'] || CHANGELOG_DATA['1.1.1'] || CHANGELOG_DATA['1.1.0'] || CHANGELOG_DATA['1.0.3'] || CHANGELOG_DATA['1.0.1'];
+        const data = CHANGELOG_DATA[ver] || CHANGELOG_DATA['2.0.0'] || CHANGELOG_DATA['1.2.0'] || CHANGELOG_DATA['1.1.1'] || CHANGELOG_DATA['1.1.0'] || CHANGELOG_DATA['1.0.3'] || CHANGELOG_DATA['1.0.1'];
 
         if (data && Array.isArray(data.features)) {
           listContainer.innerHTML = `
@@ -595,7 +629,7 @@
 
       // Ensure current version is recorded as seen when user closes the modal
       try {
-        const ver = appCurrentVersion || '1.2.0';
+        const ver = appCurrentVersion || '2.0.0';
         markVersionAsSeen(ver);
       } catch (_) {}
     }
@@ -826,7 +860,7 @@
         if (btn) btn.disabled = false;
 
         if (res && res.success) {
-          const currentV = res.currentVersion || appCurrentVersion || '1.2.0';
+          const currentV = res.currentVersion || appCurrentVersion || '2.0.0';
           const latestV = res.latestVersion || currentV;
 
           if (res.hasUpdate) {

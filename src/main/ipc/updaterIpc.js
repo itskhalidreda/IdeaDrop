@@ -25,7 +25,7 @@ function sendUpdateStatus(status, data = {}) {
 
 function registerUpdaterIpc() {
   ipcMain.handle('app:getVersion', () => {
-    return app ? app.getVersion() : '1.2.0';
+    return app ? app.getVersion() : '2.0.0';
   });
 
   ipcMain.handle('updater:check', async (_event, options = {}) => {
