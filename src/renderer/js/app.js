@@ -392,7 +392,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       bodyEl.classList.remove('bg-transparent');
       bodyEl.classList.add('bg-[#EFECE6]');
     }
-    initAppUpdateWorkflow('2.0.0');
+    initAppUpdateWorkflow('2.0.1');
   }
 
   // Responsive adaptation for Split View / Narrow window snapping

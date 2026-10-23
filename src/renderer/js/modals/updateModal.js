@@ -3,7 +3,7 @@
     // ==========================================
     let currentUpdateState = 'idle'; // 'idle' | 'checking' | 'available' | 'downloading' | 'downloaded' | 'error'
     let availableUpdateInfo = null;
-    let appCurrentVersion = '2.0.0';
+    let appCurrentVersion = '2.0.1';
 
     // Clean SVG icons for changelog features
     const CHANGELOG_ICONS = {
@@ -18,6 +18,28 @@
 
     // Built-in rich highlights for versions (fallback & offline & instant display)
     const CHANGELOG_DATA = {
+      '2.0.1': {
+        title: "Official Brand Identity & Enhanced Auto-Updater",
+        date: "October 2026",
+        features: [
+          {
+            title: "New Official Brand Identity & Logos",
+            description: "Refreshed visual identity with official vector logo wordmark in the titlebar, full brand logo in the collapsible sidebar, and custom squircle app icon."
+          },
+          {
+            title: "Live Download Progress Tracking",
+            description: "Real-time percentage and progress bar for in-app updates with seamless auto-updater event listeners."
+          },
+          {
+            title: "Direct Browser Download Fallback",
+            description: "Direct download button in the update dialog providing an instant web download alternative if firewalls restrict background updater."
+          },
+          {
+            title: "Performance & UI Refinements",
+            description: "Fine-tuned sidebar collapse transitions and brutalist typography balance."
+          }
+        ]
+      },
       '2.0.0': {
         title: "IdeaDrop 2.0 - Cloud Sync, Supabase Auth & Smart Canvas Engine",
         date: "October 2026",
@@ -415,8 +437,8 @@
       const primaryBtnText = document.getElementById('btnUpdateModalPrimaryText');
       const spinner = document.getElementById('btnUpdateModalSpinner');
 
-      const latestVer = (availableUpdateInfo && availableUpdateInfo.latestVersion) ? availableUpdateInfo.latestVersion : '2.0.0';
-      const currentVer = appCurrentVersion || '2.0.0';
+      const latestVer = (availableUpdateInfo && availableUpdateInfo.latestVersion) ? availableUpdateInfo.latestVersion : '2.0.1';
+      const currentVer = appCurrentVersion || '2.0.1';
 
       if (badge) badge.textContent = `v${latestVer}`;
       if (currentVerText) currentVerText.textContent = `Currently installed: v${currentVer}`;
@@ -591,7 +613,7 @@
         SoundEngine.playClick();
       }
 
-      const ver = version || appCurrentVersion || '2.0.0';
+      const ver = version || appCurrentVersion || '2.0.1';
       const modal = document.getElementById('whatsNewModal');
       const badge = document.getElementById('whatsNewVersionBadge');
       const subheading = document.getElementById('whatsNewSubheading');
@@ -604,7 +626,7 @@
 
       if (listContainer) {
         listContainer.innerHTML = '';
-        const data = CHANGELOG_DATA[ver] || CHANGELOG_DATA['2.0.0'] || CHANGELOG_DATA['1.2.0'] || CHANGELOG_DATA['1.1.1'] || CHANGELOG_DATA['1.1.0'] || CHANGELOG_DATA['1.0.3'] || CHANGELOG_DATA['1.0.1'];
+        const data = CHANGELOG_DATA[ver] || CHANGELOG_DATA['2.0.1'] || CHANGELOG_DATA['2.0.0'] || CHANGELOG_DATA['1.2.0'] || CHANGELOG_DATA['1.1.1'] || CHANGELOG_DATA['1.1.0'] || CHANGELOG_DATA['1.0.3'] || CHANGELOG_DATA['1.0.1'];
 
         if (data && Array.isArray(data.features)) {
           listContainer.innerHTML = `
@@ -641,7 +663,7 @@
 
       // Ensure current version is recorded as seen when user closes the modal
       try {
-        const ver = appCurrentVersion || '2.0.0';
+        const ver = appCurrentVersion || '2.0.1';
         markVersionAsSeen(ver);
       } catch (_) {}
     }
@@ -872,7 +894,7 @@
         if (btn) btn.disabled = false;
 
         if (res && res.success) {
-          const currentV = res.currentVersion || appCurrentVersion || '2.0.0';
+          const currentV = res.currentVersion || appCurrentVersion || '2.0.1';
           const latestV = res.latestVersion || currentV;
 
           if (res.hasUpdate) {

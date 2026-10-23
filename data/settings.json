@@ -8,6 +8,6 @@
   "autoReviewReminderDays": 3,
   "runAtStartup": true,
   "currentShortcut": "CommandOrControl+Shift+Space",
-  "lastSeenVersion": "2.0.0",
+  "lastSeenVersion": "2.0.1",
   "legacyMigrated": true
 }

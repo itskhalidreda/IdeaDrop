@@ -688,11 +688,18 @@ select,
 }
 
 #sidebarBrandTitle {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
   white-space: nowrap;
   overflow: hidden;
   max-width: 10rem;
   transition: opacity 0.15s ease, max-width 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+#sidebarBrandTitle img {
+  display: block;
+  max-height: 1.5rem;
+  width: auto;
+  pointer-events: none;
 }
 #appSidebar.sidebar-compact #sidebarBrandTitle {
   max-width: 0 !important;

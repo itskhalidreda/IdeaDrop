@@ -59,7 +59,7 @@
       updateShortcutKbdUI(appSettings.shortcut || 'CommandOrControl+Shift+Space');
 
       // Keep version tags dynamically synced with package/appCurrentVersion
-      const versionStr = typeof appCurrentVersion !== 'undefined' ? `v${appCurrentVersion}` : 'v2.0.0';
+      const versionStr = typeof appCurrentVersion !== 'undefined' ? `v${appCurrentVersion}` : 'v2.0.1';
       const footerVer = document.getElementById('settingsFooterVersion');
       if (footerVer) footerVer.innerText = versionStr;
       const aboutVer = document.getElementById('aboutAppVersion');
