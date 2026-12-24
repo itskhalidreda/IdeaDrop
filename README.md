@@ -1,8 +1,12 @@
+<img src="logo.png" width="112" alt="IdeaDrop">
+
 # IdeaDrop
 
-Thought Capture & Review Desktop App.
+Drop a thought in two seconds, sort it later.
 
 ## Download
-Get the latest version from [Releases](https://github.com/itskhalidreda/IdeaDrop/releases/latest).
+
+- **Windows:** [latest version](https://github.com/itskhalidreda/IdeaDrop/releases/latest)
+- **Android:** [IdeaDrop-1.2.0.apk](https://github.com/itskhalidreda/IdeaDrop/releases/download/mobile-v1.2.0/IdeaDrop-1.2.0.apk) (Android 7 or newer). It keeps itself up to date after that.
 
 > Built by [@itskhalidreda](https://github.com/itskhalidreda)
